@@ -1,0 +1,65 @@
+[setup 00:06:18] 3DFlow-AMD setup  (steps: venv, comfyui, nodes, models, lato2, config)
+[setup 00:06:19] GPUs: Virtual Desktop Monitor; AMD  Radeon RX 7800 XT; AMD Radeon(TM) Graphics -> ROCm extra: gfx1101
+[setup 00:06:19] === step: venv
+[setup 00:06:19] creating venv with C:\Users\SeanS\AppData\Local\Programs\Python\Python312\python.exe
+[setup 00:06:19] $ C:\Users\SeanS\AppData\Local\Programs\Python\Python312\python.exe -m venv F:\Projects\3DFlow-AMD\venv
+[setup 00:06:25] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install --upgrade pip
+[setup 00:06:32] installing ROCm PyTorch (torch[device-gfx1101]==2.15.0+rocm10.2.0) from https://stable.repo.amd.com/rocm/whl-next/
+[setup 00:06:32] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ --extra-index-url https://pypi.org/simple torch[device-gfx1101]==2.15.0+rocm10.2.0 torchvision[device-gfx1101]==0.29.2+rocm10.2.0
+[setup 00:08:16] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -c import torch
+print('torch', torch.__version__, 'hip', torch.version.hip, 'gpu', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none')
+[setup 00:08:19] === step: comfyui
+[setup 00:08:19] cloning ComfyUI v0.49.0
+[setup 00:08:19] $ git clone --branch v0.49.0 --depth 1 https://github.com/comfyanonymous/ComfyUI.git F:\Projects\3DFlow-AMD\comfyui
+[setup 00:08:26] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD\comfyui\.flow-constraints.txt -r F:\Projects\3DFlow-AMD\comfyui\requirements.txt
+[setup 00:10:26] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD\comfyui\.flow-constraints.txt trimesh easydict psutil tqdm safetensors huggingface_hub hf-xet scipy numpy<2.3 einops timm kornia scikit-image pillow transformers
+[setup 00:10:45] ComfyUI requirements + pipeline extras installed
+[setup 00:10:45] === step: nodes
+[setup 00:10:45] cloning ComfyUI-VecShape <- https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD.git
+[setup 00:10:45] $ git clone --depth 1 https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-VecShape
+[setup 00:10:45] cloning ComfyUI-Direct3D-V3 <- https://github.com/DohmBoy64Bit/Direct3D-V3_Comfyui_Nodes_AMD.git
+[setup 00:10:45] $ git clone --depth 1 https://github.com/DohmBoy64Bit/Direct3D-V3_Comfyui_Nodes_AMD.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-Direct3D-V3
+[setup 00:10:46] cloning ComfyUI-WTiVo-WatertightVoxel-AMD <- https://github.com/DohmBoy64Bit/ComfyUI-WTiVo-WatertightVoxel-AMD.git
+[setup 00:10:46] $ git clone --depth 1 https://github.com/DohmBoy64Bit/ComfyUI-WTiVo-WatertightVoxel-AMD.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-WTiVo-WatertightVoxel-AMD
+[setup 00:10:48] cloning ComfyUI-Mesh-Quad-Reconstruct-AMD <- https://github.com/DohmBoy64Bit/ComfyUI-Mesh-Quad-Reconstruct.git
+[setup 00:10:48] $ git clone --depth 1 https://github.com/DohmBoy64Bit/ComfyUI-Mesh-Quad-Reconstruct.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-Mesh-Quad-Reconstruct-AMD
+[setup 00:10:48] cloning LODTailor-The-Mesh-Trimmer-ComfyuiNode <- https://github.com/DohmBoy64Bit/LODTailor-The-Mesh-Trimmer-ComfyuiNode.git
+[setup 00:10:48] $ git clone --depth 1 https://github.com/DohmBoy64Bit/LODTailor-The-Mesh-Trimmer-ComfyuiNode.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\LODTailor-The-Mesh-Trimmer-ComfyuiNode
+[setup 00:10:52] cloning LODTailor-Bake-Forger <- https://github.com/DohmBoy64Bit/LODTailor-Bake-Forger.git
+[setup 00:10:52] $ git clone --depth 1 https://github.com/DohmBoy64Bit/LODTailor-Bake-Forger.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\LODTailor-Bake-Forger
+[setup 00:10:52] cloning ComfyUI-SkinTokens <- https://github.com/Aero-Ex/ComfyUI-SkinTokens.git
+[setup 00:10:52] $ git clone --depth 1 https://github.com/Aero-Ex/ComfyUI-SkinTokens.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-SkinTokens
+[setup 00:10:54] cloning ComfyUI-LATO2 <- https://github.com/ZGltYQ/ComfyUI-LATO2.git
+[setup 00:10:54] $ git clone --depth 1 https://github.com/ZGltYQ/ComfyUI-LATO2.git F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-LATO2
+[setup 00:10:59] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD\comfyui\.flow-constraints.txt -r F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-VecShape\requirements.txt
+[setup 00:11:00] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD\comfyui\.flow-constraints.txt -r F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-Mesh-Quad-Reconstruct-AMD\requirements.txt
+[setup 00:11:04] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD\comfyui\.flow-constraints.txt -r F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-VecShape\requirements-amd-sage.txt
+[setup 00:11:21] === step: models
+[setup 00:11:21] reused 25 files from F:\Projects\Local3D\Lab-Runtime\ComfyUI-Instances\ComfyUI_portable_amd_v0.49.0\ComfyUI\models
+[setup 00:11:21] reused 11 files from F:\Projects\Local3D\Lab-Runtime\ComfyUI-Instances\ComfyUI_portable_amd_v0.49.0\ComfyUI\custom_nodes\ComfyUI-Direct3D-V3\models
+[setup 00:11:21] reused 236 files from F:\Projects\3DWorkFlow-AMD
+[setup 00:11:21] model present: text_encoders/qwen3vl_8b_int8_convrot.safetensors (9.35 GB)
+[setup 00:11:21] model present: diffusion_models/qwen_image_2.1_int8_convrot.safetensors (7.26 GB)
+[setup 00:11:21] model present: vae/qwen_image_2.1_vae_bf16.safetensors (0.68 GB)
+[setup 00:11:21] model present: vae/qwen_image_vae.safetensors (0.25 GB)
+[setup 00:11:21] model present: text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (9.38 GB)
+[setup 00:11:21] model present: loras/qwen-image-edit-2511-multiple-angles-lora.safetensors (0.30 GB)
+[setup 00:11:21] model present: loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors (0.85 GB)
+[setup 00:11:21] model present: diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors (20.50 GB)
+[setup 00:11:21] model present: vae/ultratex_flux2_vae_fp32.safetensors (0.34 GB)
+[setup 00:11:21] model present: embeddings/flux-2-klein-9b_empty_prompt.safetensors (0.03 GB)
+[setup 00:11:21] model present: loras/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors (1.96 GB)
+[setup 00:11:21] model present: loras/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors (0.48 GB)
+[setup 00:11:21] model present: loras/ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors (0.48 GB)
+[setup 00:11:21] model present: diffusion_models/flux-2-klein-base-9b_int8_convrot.safetensors (9.44 GB)
+[setup 00:11:21] model present: checkpoints/skintokens_int8_convrot.safetensors (0.70 GB)
+[setup 00:11:21] model present: background_removal/birefnet.safetensors (0.44 GB)
+[setup 00:11:21] model present: facebook/dinov2-large
+[setup 00:11:21] model present: VecShape_int8
+[setup 00:11:21] Direct3D-V3 models present
+[setup 00:11:21] === step: lato2
+[setup 00:11:21] LATO.2 weights reused from --reuse-models; installing code/config only (image-to-mesh helper models not fetched)
+[setup 00:11:21] $ F:\Projects\3DFlow-AMD\venv\Scripts\python.exe F:\Projects\3DFlow-AMD\comfyui\custom_nodes\ComfyUI-LATO2\install_lato2.py --models-dir F:\Projects\3DFlow-AMD\comfyui\models\lato2 --only repo,env,config
+[setup 00:11:35] === step: config
+[setup 00:11:35] wrote F:\Projects\3DFlow-AMD\config.local.json  (blender_path = C:\Program Files\Blender Foundation\Blender 5.2\blender.exe)
+[setup 00:11:35] setup finished. Next: python scripts/check.py  ->  python scripts/run_pipeline.py

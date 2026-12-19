@@ -1,0 +1,210 @@
+{
+ "workflow": "e2e_partA_concept_to_cleanup",
+ "rows": [
+  [
+   "g1",
+   "g1s",
+   "g2"
+  ],
+  [
+   "g3a",
+   "g3b"
+  ],
+  [
+   "g4",
+   "g5",
+   "g6",
+   "g7"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "1 · CONCEPT — Qwen Image 2.1 (text input)",
+   "color": "#31679e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ]
+  },
+  "g1s": {
+   "title": "1B · IMAGE INPUT",
+   "color": "#b03a5a",
+   "nodes": [
+    "74"
+   ]
+  },
+  "g2": {
+   "title": "2a · A-POSE EDIT — source selector + Qwen 2.1 Edit",
+   "color": "#1c8a8a",
+   "nodes": [
+    "75",
+    "76",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ]
+  },
+  "g3a": {
+   "title": "2b · 2511 MODEL STACK — Edit-2511 + Angles LoRA + Lightning",
+   "color": "#6f8f2e",
+   "nodes": [
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28"
+   ]
+  },
+  "g3b": {
+   "title": "2c · TURNAROUND VIEWS ×4 — back · right side · three-quarter · left side",
+   "color": "#4f8a3a",
+   "nodes": [
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86"
+   ]
+  },
+  "g4": {
+   "title": "3 · MASKS — BiRefNet",
+   "color": "#9a8a2e",
+   "nodes": [
+    "60",
+    "61",
+    "62",
+    "63"
+   ]
+  },
+  "g5": {
+   "title": "3a · VECSHAPE — coarse shape (512)",
+   "color": "#a03a8a",
+   "nodes": [
+    "64",
+    "65",
+    "66",
+    "67"
+   ]
+  },
+  "g6": {
+   "title": "3b · DIRECT3D-V3 — refine 1536",
+   "color": "#b5562a",
+   "nodes": [
+    "68"
+   ]
+  },
+  "g7": {
+   "title": "4 · CLEANUP — MeshQuad → WTiVo → Trimmer 300k",
+   "color": "#6a55b0",
+   "nodes": [
+    "70",
+    "71",
+    "72",
+    "73"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Qwen 2.1 UNet · int8_convrot",
+  "2": "KV Cache · auto",
+  "3": "CLIP · Qwen3-VL 8B int8",
+  "4": "VAE · Qwen 2.1",
+  "5": "Prompt · Concept",
+  "6": "Empty Latent 1408 × 1408",
+  "7": "KSampler · 25 st · cfg 1",
+  "8": "VAE Decode",
+  "9": "SAVE · 01 source image",
+  "10": "Prompt · A-pose edit",
+  "11": "KSampler · 25 st · s7001",
+  "12": "VAE Decode",
+  "13": "SAVE · 02 front A-pose",
+  "74": "1B · Upload / pick source image (cp_source_image.png)",
+  "75": "OFF Text (1) · ON Image (1B)",
+  "76": "Selected source → 2a + SAVE 01",
+  "20": "Edit-2511 UNet · int8_convrot",
+  "21": "+ Multiple-Angles LoRA 0.9",
+  "22": "AuraFlow shift 3.1",
+  "23": "+ Lightning 4-step LoRA",
+  "24": "CFGNorm",
+  "25": "CLIP · Qwen2.5-VL 7B",
+  "26": "VAE · Qwen Image",
+  "27": "Image Scale · Kontext",
+  "28": "VAE Encode · A-pose",
+  "30": "Pos prompt · back view",
+  "31": "Ref · timestep zero",
+  "32": "Neg prompt · empty",
+  "33": "Ref · timestep zero",
+  "34": "KSampler · 4 st · s7102",
+  "35": "VAE Decode",
+  "36": "SAVE · back view",
+  "40": "Pos prompt · right side",
+  "41": "Ref · timestep zero",
+  "42": "Neg prompt · empty",
+  "43": "Ref · timestep zero",
+  "44": "KSampler · 4 st · s7101",
+  "45": "VAE Decode",
+  "46": "SAVE · right side",
+  "50": "Pos prompt · 3/4 view",
+  "51": "Ref · timestep zero",
+  "52": "Neg prompt · empty",
+  "53": "Ref · timestep zero",
+  "54": "KSampler · 4 st · s7103",
+  "55": "VAE Decode",
+  "56": "SAVE · three-quarter",
+  "80": "Pos prompt · left side",
+  "81": "Ref · timestep zero",
+  "82": "Neg prompt · empty",
+  "83": "Ref · timestep zero",
+  "84": "KSampler · 4 st · s7104",
+  "85": "VAE Decode",
+  "86": "SAVE · left side",
+  "60": "BiRefNet loader",
+  "61": "Mask · front A-pose",
+  "62": "Mask · back view",
+  "63": "Mask · right side",
+  "64": "VecShape loader · int8",
+  "65": "VecShape sampler · 50 st",
+  "66": "VecShape decode · 512",
+  "67": "SAVE · 03 coarse GLB",
+  "68": "Direct3D-V3 Multiview · 1536 DC (~32 min)",
+  "70": "MeshQuad Reconstruct · 512",
+  "71": "WTiVo Watertight · 512",
+  "72": "LODTailor Trimmer → 300k",
+  "73": "SAVE · 04 clean 300k GLB"
+ }
+}

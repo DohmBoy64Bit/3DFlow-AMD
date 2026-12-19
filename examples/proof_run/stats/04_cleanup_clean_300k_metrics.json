@@ -1,0 +1,45 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD\\04_cleanup\\clean_raw_300k.glb",
+ "output": "F:\\Projects\\3DFlow-AMD\\04_cleanup\\character_clean_300k.glb",
+ "ratio": 0.005,
+ "before": {
+  "verts": 150008,
+  "faces": 299998,
+  "boundary_edges": 6,
+  "nonmanifold_edges": 0,
+  "components": 4,
+  "component_sizes": [
+   299992,
+   4,
+   1,
+   1
+  ],
+  "watertight": false,
+  "winding_consistent": true,
+  "euler": 6,
+  "extents": [
+   0.9018,
+   0.9554,
+   0.3131
+  ]
+ },
+ "after": {
+  "verts": 149998,
+  "faces": 299992,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "components": 1,
+  "component_sizes": [
+   299992
+  ],
+  "watertight": true,
+  "winding_consistent": true,
+  "euler": 2,
+  "extents": [
+   0.9018,
+   0.9554,
+   0.3131
+  ]
+ },
+ "out_mb": 5.4
+}

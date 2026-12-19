@@ -1,0 +1,112 @@
+{
+ "workflow": "02b_turnaround_views",
+ "rows": [
+  [
+   "g0"
+  ],
+  [
+   "g1"
+  ],
+  [
+   "g2"
+  ]
+ ],
+ "groups": {
+  "g0": {
+   "title": "2b · INPUT — front A-pose (cp_front_apose.png) → scale → encode",
+   "color": "#2f5d8a",
+   "nodes": [
+    "10",
+    "11",
+    "12"
+   ]
+  },
+  "g1": {
+   "title": "2b · 2511 MODEL STACK — Qwen-Image-Edit-2511 + Angles LoRA + Lightning 4-step + CFGNorm",
+   "color": "#6f8f2e",
+   "nodes": [
+    "1",
+    "2",
+    "5",
+    "4",
+    "3",
+    "13",
+    "14"
+   ]
+  },
+  "g2": {
+   "title": "2c · TURNAROUND VIEWS ×4 — back · right side · three-quarter · left side (1024², 4 steps)",
+   "color": "#4f8a3a",
+   "nodes": [
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Edit-2511 UNet · int8_convrot",
+  "2": "+ Multiple-Angles LoRA 0.9",
+  "3": "AuraFlow shift 3.1",
+  "4": "CLIP · Qwen2.5-VL 7B",
+  "5": "VAE · Qwen Image",
+  "13": "+ Lightning 4-step LoRA",
+  "14": "CFGNorm",
+  "10": "A-pose front (cp_front_apose.png)",
+  "11": "Image Scale · Kontext",
+  "12": "VAE Encode · A-pose",
+  "30": "Pos prompt · back view",
+  "31": "Ref · timestep zero",
+  "32": "Neg prompt · empty",
+  "33": "Ref · timestep zero",
+  "34": "KSampler · 4 st · s7102",
+  "35": "VAE Decode",
+  "36": "SAVE · back",
+  "40": "Pos prompt · right side",
+  "41": "Ref · timestep zero",
+  "42": "Neg prompt · empty",
+  "43": "Ref · timestep zero",
+  "44": "KSampler · 4 st · s7101",
+  "45": "VAE Decode",
+  "46": "SAVE · right side",
+  "50": "Pos prompt · 3/4 view",
+  "51": "Ref · timestep zero",
+  "52": "Neg prompt · empty",
+  "53": "Ref · timestep zero",
+  "54": "KSampler · 4 st · s7103",
+  "55": "VAE Decode",
+  "56": "SAVE · three-quarter",
+  "60": "Pos prompt · left side",
+  "61": "Ref · timestep zero",
+  "62": "Neg prompt · empty",
+  "63": "Ref · timestep zero",
+  "64": "KSampler · 4 st · s7104",
+  "65": "VAE Decode",
+  "66": "SAVE · left side"
+ }
+}

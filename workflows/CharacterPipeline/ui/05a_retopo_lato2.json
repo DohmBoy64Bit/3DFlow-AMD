@@ -1,0 +1,694 @@
+{
+ "id": "b2da720e-adb7-45c8-8ed6-d3bdaaf8c48f",
+ "revision": 0,
+ "last_node_id": 4,
+ "last_link_id": 3,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "Load3DAdvanced",
+   "pos": [
+    46,
+    80
+   ],
+   "size": [
+    319.448828125,
+    600
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Load3DAdvanced",
+    "Camera Config": {
+     "cameraType": "perspective",
+     "fov": 35,
+     "hasCustomUp": false
+    },
+    "Light Config": {
+     "intensity": 3,
+     "hdri": {
+      "enabled": false,
+      "hdriPath": "",
+      "showAsBackground": false,
+      "intensity": 1
+     }
+    },
+    "Scene Config": {
+     "showGrid": true,
+     "backgroundColor": "#282828",
+     "backgroundImage": "",
+     "backgroundRenderMode": "tiled",
+     "models": []
+    }
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_file",
+     "locked": null,
+     "name": "model_file",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "model_file"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "viewport_state",
+     "locked": null,
+     "name": "viewport_state",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD_3D_ADVANCED",
+     "widget": {
+      "name": "viewport_state"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      1
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d_info",
+     "locked": null,
+     "name": "model_3d_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_MODEL_INFO",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "camera_info",
+     "locked": null,
+     "name": "camera_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_CAMERA",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    }
+   ],
+   "title": "Input clean 300k GLB (cp_clean_300k.glb)",
+   "widgets_values": [
+    "cp_clean_300k.glb",
+    "",
+    1024,
+    1024
+   ],
+   "widgets_values_named": {
+    "model_file": "cp_clean_300k.glb",
+    "viewport_state": "",
+    "width": 1024,
+    "height": 1024
+   },
+   "color": "#1c8a8a"
+  },
+  {
+   "id": 2,
+   "type": "Get3DComponents",
+   "pos": [
+    411.4,
+    80
+   ],
+   "size": [
+    174.103125,
+    26
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Get3DComponents"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+     "pos": null,
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      2
+     ]
+    }
+   ],
+   "color": "#1c8a8a"
+  },
+  {
+   "id": 3,
+   "type": "LATO2Remesh",
+   "pos": [
+    631.6,
+    80
+   ],
+   "size": [
+    450.2203125,
+    362
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LATO2Remesh"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vertex_count",
+     "locked": null,
+     "name": "vertex_count",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "vertex_count"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "seed",
+     "locked": null,
+     "name": "seed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MESH,FILE_3D,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_PLY,FILE_3D_STL",
+     "pos": null,
+     "link": 2
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_file",
+     "locked": null,
+     "name": "model_file",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "model_file"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "input_path",
+     "locked": null,
+     "name": "input_path",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "input_path"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vflow_steps",
+     "locked": null,
+     "name": "vflow_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "INT",
+     "widget": {
+      "name": "vflow_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "tflow_steps",
+     "locked": null,
+     "name": "tflow_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "INT",
+     "widget": {
+      "name": "tflow_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "cfg",
+     "locked": null,
+     "name": "cfg",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "remove_inner_walls",
+     "locked": null,
+     "name": "remove_inner_walls",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "remove_inner_walls"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "rebuild_surface",
+     "locked": null,
+     "name": "rebuild_surface",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "rebuild_surface"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      3
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D_GLB",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "glb_path",
+     "locked": null,
+     "name": "glb_path",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    }
+   ],
+   "title": "LATO.2 Low-Poly Remesh · 5000 verts · rebuilt closed surface",
+   "widgets_values": [
+    5000,
+    42,
+    "none",
+    "",
+    "lato2_character",
+    24,
+    50,
+    3,
+    true,
+    true,
+    true
+   ],
+   "widgets_values_named": {
+    "vertex_count": 5000,
+    "seed": 42,
+    "control_after_generate": "none",
+    "model_file": "",
+    "input_path": "lato2_character",
+    "filename_prefix": 24,
+    "vflow_steps": 50,
+    "tflow_steps": 3,
+    "cfg": true,
+    "remove_inner_walls": true,
+    "rebuild_surface": true
+   },
+   "color": "#1c8a8a"
+  },
+  {
+   "id": 4,
+   "type": "SaveGLB",
+   "pos": [
+    1127.8,
+    80
+   ],
+   "size": [
+    400,
+    550
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveGLB"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+     "pos": null,
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PREVIEW_3D",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "title": "SAVE · 05_retopo/lato2",
+   "widgets_values": [
+    "05_retopo/lato2",
+    ""
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "05_retopo/lato2",
+    "image": ""
+   },
+   "color": "#1c8a8a"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "FILE_3D"
+  ],
+  [
+   3,
+   3,
+   0,
+   4,
+   0,
+   "MESH"
+  ],
+  [
+   2,
+   2,
+   0,
+   3,
+   2,
+   "MESH"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "5a · RETOPO (variant A) — LATO.2 Low-Poly Remesh · ZGltYQ/ComfyUI-LATO2 (AMD pure-PyTorch stand-ins)",
+   "bounding": [
+    0,
+    0,
+    1573.8,
+    726
+   ],
+   "color": "#1c8a8a",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.5,
+   "offset": [
+    40,
+    40
+   ]
+  },
+  "reroutes": null
+ },
+ "version": 0.4
+}

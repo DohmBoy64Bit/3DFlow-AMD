@@ -1,0 +1,54 @@
+{
+ "file": "03_image_to_3d\\direct3d_refined.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 6702956,
+   "polys": 13529800,
+   "tris": 13529800,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 0,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.4485788941383362,
+  -0.15390372276306152,
+  -0.4742693603038788
+ ],
+ "bbox_max": [
+  0.44956839084625244,
+  0.15550217032432556,
+  0.47782039642333984
+ ],
+ "extents": [
+  0.8981472849845886,
+  0.3094058930873871,
+  0.952089786529541
+ ],
+ "materials": 1,
+ "images": 0,
+ "render_mode": "clay-override",
+ "view_transform": "AgX",
+ "exposure": 0.0,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage3_direct3d_front.png": {
+   "mean": 90.5,
+   "p99": 154.0,
+   "frac_gt_250": 0.0,
+   "max": 184
+  },
+  "stage3_direct3d_three_quarter.png": {
+   "mean": 91.5,
+   "p99": 154.0,
+   "frac_gt_250": 0.0,
+   "max": 163
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "texture": {
+    "glb": "07_texture\\character_highpoly_textured.glb",
+    "mb": 48.98,
+    "pngs": [
+      "albedo_00001.png",
+      "metallic_00001.png",
+      "roughness_00001.png",
+      "views_albedo_00001.png",
+      "views_albedo_00002.png",
+      "views_albedo_00003.png",
+      "views_albedo_00004.png",
+      "views_albedo_00005.png",
+      "views_albedo_00006.png"
+    ],
+    "seconds": 286.9
+  },
+  "bake": {
+    "maps_mb": {
+      "basecolor": 9.75,
+      "normal": 10.53,
+      "roughness": 1.23,
+      "metallic": 0.01
+    },
+    "ao_png_mb": 2.89,
+    "final_lowpoly": "08_bake\\character_final_textured_lowpoly.glb",
+    "final_mb": 24.54,
+    "seconds": 64.3
+  },
+  "rig": {
+    "glb": "09_rig\\character_rigged.glb",
+    "mb": 24.66,
+    "seconds": 8.2
+  },
+  "animation": {
+    "glb": "10_animation\\cinder_warden.glb",
+    "mb": 25.09,
+    "clips": "10_animation\\cinder_warden_clips.json",
+    "proof_frames": 36,
+    "seconds": 38.1
+  },
+  "finalize": {
+    "final": {
+      "cinder_warden_animated.glb": 25.09,
+      "cinder_warden_clips.json": 0.0,
+      "cinder_warden_rigged_textured.glb": 24.66
+    },
+    "previews": {
+      "textured": "previews/final_textured_*.png",
+      "rigged": "previews/final_rigged_*.png"
+    },
+    "seconds": 21.5
+  },
+  "_total_seconds": 488.6,
+  "_steps": [
+    "texture",
+    "bake",
+    "rig",
+    "animation",
+    "finalize"
+  ],
+  "_failed": null
+}

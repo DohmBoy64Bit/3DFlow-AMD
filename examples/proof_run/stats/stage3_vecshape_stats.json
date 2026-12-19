@@ -1,0 +1,54 @@
+{
+ "file": "03_image_to_3d\\vecshape_coarse.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 744293,
+   "polys": 1488870,
+   "tris": 1488870,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 0,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.943852961063385,
+  -0.32192516326904297,
+  -1.0004628896713257
+ ],
+ "bbox_max": [
+  0.9444458484649658,
+  0.3302805423736572,
+  0.9993133544921875
+ ],
+ "extents": [
+  1.888298749923706,
+  0.6522057056427002,
+  1.9997762441635132
+ ],
+ "materials": 1,
+ "images": 0,
+ "render_mode": "clay-override",
+ "view_transform": "AgX",
+ "exposure": 0.0,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage3_vecshape_front.png": {
+   "mean": 90.6,
+   "p99": 154.0,
+   "frac_gt_250": 0.0,
+   "max": 183
+  },
+  "stage3_vecshape_three_quarter.png": {
+   "mean": 91.5,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 164
+  }
+ }
+}

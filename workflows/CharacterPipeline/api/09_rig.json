@@ -1,0 +1,50 @@
+{
+ "1": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_rig_input.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "2": {
+  "class_type": "SkinTokensModelLoader",
+  "inputs": {
+   "model_name": "skintokens_int8_convrot.safetensors"
+  }
+ },
+ "3": {
+  "class_type": "SkinTokensGenerator",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "model_3d": [
+    "1",
+    0
+   ],
+   "seed": 0,
+   "num_beams": 10,
+   "top_k": 5,
+   "top_p": 0.95,
+   "temperature": 1.0,
+   "repetition_penalty": 2.0,
+   "use_skeleton": false,
+   "bone_names": "mixamo",
+   "postprocess": false,
+   "skeleton_style": "articulation"
+  }
+ },
+ "4": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "3",
+    0
+   ],
+   "filename_prefix": "09_rig/rigged"
+  }
+ }
+}

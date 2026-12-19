@@ -1,0 +1,44 @@
+{
+  "_comment": "Default configuration. Copy to config.local.json (or let setup.py create it) and edit there; config.local.json is git-ignored. Relative paths are resolved against the repository root. Environment overrides: THREEDFLOW_COMFYUI_DIR, THREEDFLOW_VENV_DIR, THREEDFLOW_MODELS_DIR, THREEDFLOW_BLENDER_PATH, THREEDFLOW_PORT.",
+  "comfyui_dir": "comfyui",
+  "venv_dir": "venv",
+  "models_dir": "comfyui/models",
+  "blender_path": "blender",
+  "port": 8188,
+  "server_start_timeout_s": 300,
+  "pipeline": {
+    "character": "cinder_warden",
+    "retopo_variants": ["quadriflow", "lato2"],
+    "lowpoly_for_texture": "quadriflow",
+    "steps": ["concept", "turnaround", "image_to_3d", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
+  },
+  "retopo": {
+    "quadriflow_faces": 4400,
+    "lato2": {
+      "vertex_count": 5000,
+      "seed": 42,
+      "vflow_steps": 24,
+      "tflow_steps": 50,
+      "cfg": 3.0,
+      "remove_inner_walls": true,
+      "rebuild_surface": true
+    }
+  },
+  "uv": {
+    "dirs": 14,
+    "low_min_faces": 20,
+    "high_min_faces": 400,
+    "low_check_res": 512,
+    "low_samples": 10
+  },
+  "ao": {
+    "res": 2048,
+    "samples": 64,
+    "distance": 0.25,
+    "cage": 0.03
+  },
+  "animation": {
+    "proof_res": 320,
+    "proof_samples": 8
+  }
+}

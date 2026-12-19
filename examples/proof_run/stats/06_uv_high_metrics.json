@@ -1,0 +1,23 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD\\04_cleanup\\character_clean_300k.glb",
+ "verts": 149998,
+ "faces": 299992,
+ "direction_buckets": 14,
+ "charts_after_direction_split": 8626,
+ "charts_after_merge": 189,
+ "min_faces_merge": 400,
+ "uv_islands": 189,
+ "uv_signed_area_sum": 0.43449263586919495,
+ "uv_inverted_faces": 0,
+ "uv_atlas_coverage_1024": 0.4344,
+ "uv_min": [
+  0.003,
+  0.003
+ ],
+ "uv_max": [
+  0.9949,
+  0.9971
+ ],
+ "uv_faces_outside_0_1": 0,
+ "seconds": 28.7
+}

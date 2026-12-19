@@ -1,0 +1,260 @@
+# HUMAN_GUIDE — running the CharacterPipeline by hand (or with one command)
+
+This guide lets a person run every stage of the character pipeline on an AMD GPU (ROCm) without an AI agent. There are
+two ways to run it: the **one-command runner** (`scripts/run_pipeline.py`), or **manually** — running each ComfyUI
+workflow (from the terminal or directly in the ComfyUI UI) and each Blender/Python script in order. Both do the same
+operations and produce the same files in the same stage folders.
+
+All paths are relative to the repository root (the folder containing `setup.py`). Commands shown for PowerShell
+(`pwsh`); on Linux use `venv/bin/python` and `pwsh` is not needed.
+
+---
+
+## 0. Prerequisites
+
+- Windows 11 (proven) or Linux, with an **AMD GPU** (proven on Radeon RX 7800 XT 16 GB, gfx1101; ROCm 10.2).
+- **Python 3.12** (to create the venv; the proven ROCm wheels are cp312; `setup.py` also accepts 3.10+ with a warning).
+- **git**, ~110 GB free disk for the full install (models ~67 GB + INT8 3D models ~9 GB + LATO.2 ~6 GB + venv ~8 GB +
+  working outputs), 32 GB RAM recommended, 16 GB VRAM recommended.
+- **Blender 5.2 LTS** installed (Cycles HIP uses the AMD GPU). `setup.py` auto-detects it in the standard install
+  location or on `PATH`; otherwise set `blender_path` in `config.local.json` (or `THREEDFLOW_BLENDER_PATH`).
+- Internet access to GitHub, Hugging Face and AMD's wheel index (`https://stable.repo.amd.com/rocm/whl-next/`).
+
+## 1. Setup (once)
+
+```powershell
+python setup.py
+```
+
+`setup.py` runs these steps in order, everything **inside this folder** (nothing is installed outside it):
+
+| step | what it does |
+|---|---|
+| `venv` | creates `venv/` (Python 3.12) and installs `torch[device-<gfx>]==2.15.0+rocm10.2.0` + `torchvision[device-<gfx>]==0.29.2+rocm10.2.0` from the AMD ROCm index. `<gfx>` is detected from the GPU name (e.g. RX 7800 XT → gfx1101); force it with `--gfx gfx1100`. |
+| `comfyui` | `git clone --branch v0.49.0` into `comfyui/`; installs `comfyui/requirements.txt` with torch pinned, then pipeline extras (`trimesh`, `easydict`, `huggingface_hub`, `scipy`, `numpy<2.3`, `timm`, `kornia`, `einops`, `scikit-image`, ...). |
+| `nodes` | clones the 8 custom nodes into `comfyui/custom_nodes/` (see list below), installs their `requirements.txt`, and on Windows installs `ComfyUI-VecShape/requirements-amd-sage.txt` (optional SageAttention-ROCm + triton-windows; skip with `--no-sage`). |
+| `models` | downloads every model file **sequentially, one at a time** into `comfyui/models/` (list below), then runs `ComfyUI-Direct3D-V3/setup_amd.py --stages 1536` for the INT8 Direct3D stage + DINOv3 encoder. |
+| `lato2` | runs `ComfyUI-LATO2/install_lato2.py --models-dir comfyui/models/lato2`: clones LATO.2 code at its pinned commit, checks the ROCm venv as the runtime (no CUDA env is built on AMD), downloads LATO.2 weights (3.4 GB), DINOv2 (1.15 GB) and the image-to-mesh helper models (1.7 GB), writes `ComfyUI-LATO2/lato2_config.json`. |
+| `config` | writes `config.local.json` with `blender_path` and the default repo-relative paths. |
+
+Useful flags: `--only venv,comfyui,nodes,models,lato2,config` (run a subset), `--reuse-models DIR` (repeatable: hardlink
+files you already have under a previous `ComfyUI/models` folder, a `ComfyUI-Direct3D-V3/models` folder, or a folder
+containing `repos/LATO.2-AMD/ckpt` + `dino_hub`), `--skip-models`, `--torch-index-url URL`, `--blender-path PATH`. The
+log is written to `logs/setup.log`.
+
+Files installed under `comfyui/models/`:
+
+- `diffusion_models/`: `qwen_image_2.1_int8_convrot`, `qwen_image_edit_2511_int8_convrot`, `flux-2-klein-base-9b_int8_convrot`
+- `text_encoders/`: `qwen3vl_8b_int8_convrot`, `qwen_2.5_vl_7b_fp8_scaled`
+- `vae/`: `qwen_image_2.1_vae_bf16`, `qwen_image_vae`, `ultratex_flux2_vae_fp32`
+- `loras/`: `qwen-image-edit-2511-multiple-angles-lora`, `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16`,
+  `flux-2-klein-9b_distill_lora_avg_rank_345_bf16`, `ultratex_flux2_klein_9b_albedo_lora_bf16`,
+  `ultratex_flux2_klein_9b_metallic_roughness_lora_bf16`
+- `embeddings/flux-2-klein-9b_empty_prompt.safetensors`; `checkpoints/skintokens_int8_convrot.safetensors`;
+  `background_removal/birefnet.safetensors`; `facebook/dinov2-large/`; `VecShape_int8/` (INT8 DiT + VEA, from
+  `MostAadTech/VecShape_int8`); `lato2/` (LATO.2 weights + DINOv2).
+- `comfyui/custom_nodes/ComfyUI-Direct3D-V3/models/Direct3D-V3/` (INT8 stage 1536 + DINOv3 encoder).
+
+Custom nodes (cloned from GitHub): `ComfyUI-VecShape` (our AMD fork), `ComfyUI-Direct3D-V3` (our AMD fork),
+`ComfyUI-WTiVo-WatertightVoxel-AMD` (our fork with prebuilt ROCm `build/`), `ComfyUI-Mesh-Quad-Reconstruct-AMD` (our
+fork with pure-PyTorch `cumesh/` shim), `LODTailor-The-Mesh-Trimmer-ComfyuiNode` (our fork), `LODTailor-Bake-Forger`
+(our fork with `FILE_3D` inputs), `ComfyUI-SkinTokens` (upstream), `ComfyUI-LATO2` (ZGltYQ upstream). `ComfyUI-GGUF`
+is not needed and not installed.
+
+## 2. Start the server and validate
+
+```powershell
+venv\Scripts\python.exe scripts\serve.py start        # start (logs: logs/comfy_server.log, .err.log, pid file)
+venv\Scripts\python.exe scripts\serve.py status       # up/down
+venv\Scripts\python.exe scripts\serve.py restart      # after installing nodes/models
+venv\Scripts\python.exe scripts\check.py --live       # static checks + live /object_info validation + model check
+```
+
+`serve.py` launches `venv\Scripts\python.exe -u main.py --listen 127.0.0.1 --port 8188 --cache-none` inside `comfyui/`
+with `PYTHONUNBUFFERED=1` and `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1`. **Do not** set
+`PYTORCH_HIP_ALLOC_CONF`/`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` — it hangs this ROCm/Windows torch.
+
+Open ComfyUI at http://127.0.0.1:8188 — the laid-out UI workflows are in the workflow sidebar under
+`CharacterPipeline/` (copied there by `scripts/layout_ui.py`). To regenerate them: `scripts\layout_ui.py --all`
+(needs Playwright with Edge/Chromium; `.ps1` users can use the checked-in `workflows/CharacterPipeline/ui/*.json`
+directly, e.g. drag the file onto the ComfyUI canvas).
+
+## 3. One-command run
+
+```powershell
+pwsh -NoProfile -File scripts\run_pipeline.ps1
+# equivalent: venv\Scripts\python.exe -I scripts\run_pipeline.py
+```
+
+It starts the server if needed, runs `concept → turnaround → image_to_3d → cleanup → retopo → uv → texture → bake →
+rig → animation → finalize`, stages every `cp_*` input into `comfyui/input/`, substitutes the configured Blender path
+into the workflows, writes results into the stage folders and `final/`, and records timings/metrics in
+`logs/pipeline_run.json`. Flags: `--only texture,bake,rig`, `--from cleanup --to rig`, `--retopo both|quadriflow|lato2`,
+`--lowpoly quadriflow|lato2`, `--no-previews`, `--no-server`, `--keep-server`, `--port N`, `--config PATH`.
+
+Outputs: `final/cinder_warden_animated.glb`, `final/cinder_warden_rigged_textured.glb`,
+`final/cinder_warden_clips.json`, plus per-stage results and previews (`previews/final_textured_*.png`,
+`previews/final_rigged_*.png`, `previews/anim_sheet1..3.png`).
+
+## 4. Manual run (stage by stage)
+
+Run the stages in order. Before each ComfyUI workflow, copy the listed files into `comfyui/input/` with the `cp_*`
+names (the runner does this for you). Submit API workflows with:
+
+```powershell
+venv\Scripts\python.exe -I scripts\comfy_run.py workflows\CharacterPipeline\api\<name>.json --timeout 7200 --blender-path "<blender exe>"
+# add --validate to check node classes/inputs against the running server first
+```
+
+Or open `workflows/CharacterPipeline/ui/<name>.json` in ComfyUI (drag the file onto the canvas, or pick it from the
+sidebar). Pick the `cp_*` files in the `Load Image` / `Load 3D` widgets, set the `blender_path` widget in the
+trimmer/BakeForger nodes if Blender is not on `PATH`, and press **Queue**. ComfyUI writes to `comfyui/output/…`.
+
+**One heavy GPU job at a time.** Don't sample while a multi-GB download is running.
+
+### Stage 1 — Concept
+- Workflow: `01_concept` (Qwen Image 2.1 text-to-image, 1408², 25 steps, cfg 1.0, euler/simple, seed 101, prompt in
+  node 5). Output: `comfyui/output/01_concept/concept_*.png`.
+- Copy to `01_concept/concept.png` and to `comfyui/input/cp_concept.png`.
+- Optional (article step): make 3 distinct designs by changing prompt + seed (e.g. seeds 202/303) and pick the best.
+
+### Stage 2 — Turnaround
+Two graphs, run in order (the runner restarts ComfyUI between them so the 19.5 GB Qwen-Image-Edit-2511 stack gets
+all the VRAM/RAM to itself; do not queue them back-to-back on a 16 GB card with other apps open).
+- `02a_front_apose` — input `comfyui/input/cp_concept.png` (= chosen concept). Qwen 2.1 Edit A-pose (seed 7001,
+  25 steps, cfg 1.0, 1408²) → `comfyui/output/02_turnaround/front_apose_*.png`. Copy to `02_turnaround/front_apose.png`
+  and to `comfyui/input/cp_front_apose.png`. **Restart the server** (`scripts\serve.py restart`) before the next graph.
+- `02b_turnaround_views` — input `comfyui/input/cp_front_apose.png`. Qwen-Image-Edit-2511 + Multiple-Angles LoRA 0.9
+  + Lightning 4-step LoRA 1.0, AuraFlow shift 3.1, CFGNorm, 4 steps, cfg 1.0, 1024², seeds back 7102 / right_side 7101 /
+  three_quarter 7103 / left_side 7104 → outputs `02_turnaround/{back,right_side,three_quarter,left_side}_*.png`.
+- Copy outputs to `02_turnaround/{back,right_side,three_quarter,left_side}.png` and into `comfyui/input/` as
+  `cp_back.png`, `cp_right_side.png`, `cp_three_quarter.png`, `cp_left_side.png`.
+
+### Stage 3 — Image to 3D
+- Workflow: `03_image_to_3d`. Inputs: `cp_front_apose.png`, `cp_back.png`, `cp_right_side.png`.
+- BiRefNet masks → `VecShapeModelLoader` (`VecShape_int8`, dinov2 `facebook/dinov2-large`) → `VecShapeSampler`
+  (50 steps, guidance 5.0, 4096 latents, seed 0) → `VecShapeDecode` (512) → `SaveGLB` (`03_image_to_3d/vecshape_coarse`).
+- `Direct3DV3RefineMultiview` (1536, 8 steps, guidance 4.0, `sharp_edges` = dual contouring, max_tokens 150000,
+  fit_large_meshes, front + back + right) → `SaveGLB` (`03_image_to_3d/direct3d_refined`). ~32 min on RX 7800 XT.
+- Copy outputs to `03_image_to_3d/vecshape_coarse.glb` and `03_image_to_3d/direct3d_refined.glb`; copy the refined GLB
+  to `comfyui/input/cp_refined.glb`.
+- Inspect: `blender --background --factory-startup --python scripts\blender_preview.py -- <glb> previews\stage3 --views front,three_quarter`.
+
+### Stage 4 — Cleanup
+- Workflow: `04_cleanup`. Input `cp_refined.glb` → `MeshReconstructWithQuad` (512, band 1.0) →
+  `WTiVoNativeMeshToMesh` (512/512, keep_all) → `LODTailorTheMeshTrimmer` (300k tris, 3 passes, voxel rebuild;
+  `blender_path` widget) → `SaveGLB` (`04_cleanup/clean_raw_300k`).
+- Copy to `04_cleanup/clean_raw_300k.glb`, then remove floaters + check manifold:
+  ```powershell
+  venv\Scripts\python.exe -I scripts\cleanup_islands.py 04_cleanup\clean_raw_300k.glb 04_cleanup\character_clean_300k.glb 0.005
+  ```
+  Result: `04_cleanup/character_clean_300k.glb` (299,992 faces, watertight). Copy to `comfyui/input/cp_clean_300k.glb`.
+
+### Stage 5 — Retopo (two equal variants, run one or both)
+- **Variant A — LATO.2** (node, geometry only): workflow `05a_retopo_lato2`, input `cp_clean_300k.glb` →
+  `LATO2Remesh` (vertex_count 5000, seed 42, rebuild_surface on) → `SaveGLB` (`05_retopo/lato2`). Copy output to
+  `05_retopo/character_lowpoly_lato2.glb`. Check the `LATO2SetupCheck` node if it fails and run
+  `venv\Scripts\python.exe comfyui\custom_nodes\ComfyUI-LATO2\install_lato2.py --models-dir comfyui\models\lato2`.
+- **Variant B — QuadriFlow** (script):
+  ```powershell
+  blender --background --factory-startup --python scripts\blender_quadriflow.py -- 04_cleanup\character_clean_300k.glb 05_retopo\character_lowpoly --faces 4400
+  ```
+  → `05_retopo/character_lowpoly_quadriflow.glb` + `.blend` + `_quadriflow.json` (4,080 quads = 8,160 tris, closed).
+- Preview either: `blender --background --factory-startup --python scripts\blender_preview.py -- <glb> previews\stage5 --wire`.
+- The downstream stages use one chosen low-poly (`--lowpoly quadriflow` or `lato2`; config
+  `pipeline.lowpoly_for_texture`). The original deliverable used QuadriFlow.
+
+### Stage 6 — UVs (scripts)
+```powershell
+# low-poly (chosen variant) -> UV atlas + checker renders
+blender --background --factory-startup --python scripts\blender_uv_chart.py -- 05_retopo\character_lowpoly_quadriflow.glb 06_uv\character_lowpoly_uv.glb 06_uv\character_lowpoly_uv.blend 06_uv\uv_low --dirs 14 --min-faces 20 --check-res 512 --samples 10
+# high-poly 300k (for texturing)
+blender --background --factory-startup --python scripts\blender_uv_chart.py -- 04_cleanup\character_clean_300k.glb 06_uv\character_highpoly_uv.glb 06_uv\character_highpoly_uv.blend 06_uv\uv_high --dirs 14 --min-faces 400 --no-render
+```
+Targets: low-poly <100 islands, >50% coverage, 0 inverted faces; inspect `06_uv/uv_low_checker_*.png`.
+Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
+
+### Stage 7 — Texture (UltraTex, extra views ON)
+- Inputs in `comfyui/input/`: `cp_highpoly_uv.glb`, `cp_front_apose.png` (reference, resized+padded to 512 + BiRefNet
+  mask), **and all three extra views** `cp_right_side.png`, `cp_back.png`, `cp_left_side.png` (wired to
+  `UltraTexConditioning.extra_views.right/back/left` directly at their native 1024×1024 — downscaling them to 512
+  caused flat grey dropouts on the back view tile in a probe run, see `docs/PROOF.md`).
+- Workflow: `07_texture` (see CLAUDE.md for the node stack: FLUX.2 klein 9B + distill/albedo/MR LoRAs, SLA 20%,
+  6 orbit views, albedo 4 steps seed 1, MR 8 steps seed 4, bake 4096, ApplyTextureToMesh, SaveGLB).
+- Outputs under `comfyui/output/07_texture/`: `textured_*.glb`, `albedo_*.png`, `roughness_*.png`, `metallic_*.png`,
+  `views_albedo_*.png`. Copy them to `07_texture/`; name the GLB `07_texture/character_highpoly_textured.glb` and
+  copy it to `comfyui/input/cp_textured.glb`. Inspect with `blender_preview.py --keep-materials --exposure 0.9`.
+
+### Stage 8 — Bake + AO + Assemble
+- `comfyui/input/`: `cp_textured.glb` (textured 300k) and `cp_lowpoly_uv.glb` (UV'd low-poly).
+- Workflow `08a_bake` → `BakeForger` maps (`comfyui/output/08_bake/basecolor_*.png`, `normal_*.png`,
+  `roughness_*.png`, `metallic_*.png`) and the node's own folder `comfyui/output/LODTailorBakeForger/latest/`.
+  Copy PNGs to `08_bake/bake_basecolor.png`, `bake_normal.png`, `bake_roughness.png`, `bake_metallic.png` and into
+  `comfyui/input/` as `cp_basecolor.png`, `cp_normal.png`, `cp_roughness.png`, `cp_metallic.png`; copy `latest/` to
+  `08_bake/bakeforger_latest/`.
+- Cycles AO:
+  ```powershell
+  blender --background --factory-startup --python scripts\blender_bake_ao.py -- 07_texture\character_highpoly_textured.glb 06_uv\character_lowpoly_uv.glb 08_bake\cycles_ao --res 2048 --samples 64 --distance 0.25 --cage 0.03
+  ```
+  Copy `08_bake/cycles_ao_ao.png` → `08_bake/cycles_ao_ao.png` (done) and `comfyui/input/cp_ao.png`.
+- Workflow `08b_assemble` (inputs `cp_lowpoly_uv.glb` + `cp_basecolor/normal/roughness/metallic/ao.png`) →
+  `SaveGLB` (`08_bake/final_lowpoly`). Copy to `08_bake/character_final_textured_lowpoly.glb` and to
+  `comfyui/input/cp_rig_input.glb`. Look at the maps and a textured render before accepting.
+
+### Stage 9 — Rig
+- Workflow `09_rig`, input `cp_rig_input.glb` → `SkinTokensModelLoader(skintokens_int8_convrot)` →
+  `SkinTokensGenerator` (Mixamo, articulation, seed 0, 10 beams) → `SaveGLB` (`09_rig/rigged`). Copy to
+  `09_rig/character_rigged.glb`.
+
+### Stage 10 — Animation + final deliverables
+```powershell
+blender --background --factory-startup --python scripts\blender_animate.py -- 09_rig\character_rigged.glb 10_animation\cinder_warden
+blender --background --factory-startup --python scripts\blender_anim_proof.py -- 10_animation\cinder_warden.blend previews\anim_frames 320 8
+venv\Scripts\python.exe -I scripts\contact_sheets.py previews\anim_frames previews\anim_sheet --cols 4 --max 36
+```
+Outputs: `10_animation/cinder_warden.glb` (10 clips), `cinder_warden_clips.json`, `cinder_warden.blend`,
+`previews/anim_frames/*.png`, `previews/anim_sheet1..3.png`. Verify in the log that Walk/Run foot slide is < 1 cm/s.
+Copy final deliverables to `final/` (`cinder_warden_animated.glb`, `cinder_warden_rigged_textured.glb`,
+`cinder_warden_clips.json`); the runner does this in its `finalize` step.
+
+### End-to-end graphs
+- `e2e_partA_concept_to_cleanup`: one graph for stages 1–4. `comfyui/input/cp_source_image.png` is the 1B input; the
+  `PrimitiveBoolean` switch (node 75, OFF by default) selects text concept (lane 1) vs uploaded image (lane 1B).
+  It writes everything under `comfyui/output/e2e/` (`01_concept_source`, `02_front_apose`, `02_back`, `02_right_side`,
+  `02_three_quarter`, `02_left_side`, `03_vecshape_coarse`, `04_clean_300k`). ~55–70 min on RX 7800 XT.
+- `e2e_partB_bake_assemble_rig`: stages 8–9 in one graph (inputs `cp_textured.glb`, `cp_lowpoly_uv.glb`, `cp_ao.png`;
+  the AO PNG must be produced first with `blender_bake_ao.py`). Output `comfyui/output/e2e/final_rigged_*.glb` (~45 s).
+
+## 5. Preview and measure
+
+```powershell
+# geometry proof (mid-grey clay, AgX, lights 0.25x): prints IMGSTATS (clipping check) and writes JSON stats
+blender --background --factory-startup --python scripts\blender_preview.py -- <mesh.glb> previews\name --views front,three_quarter,back --wire --json previews\name_stats.json
+# textured proof
+blender --background --factory-startup --python scripts\blender_preview.py -- <mesh.glb> previews\name --keep-materials --exposure 0.9
+```
+A job that finished without an error is not a checked result: open the PNGs and check `IMGSTATS` (fraction of clipped
+pixels), tri/vert counts, boundary/non-manifold edges (printed by the Blender scripts as `STATS`/`QFSTATS`), UV
+metrics JSON, clip JSON and foot slide.
+
+## 6. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `venv python missing` / `ComfyUI missing` | run `python setup.py` (see step 1) |
+| Server exits at start | read `logs/comfy_server.err.log`; check `venv\Scripts\python.exe -c "import torch;print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"` |
+| GPU not visible in torch | wrong `--gfx` extra during setup; delete `venv/` and re-run `python setup.py --only venv,comfyui,...` with `--gfx <your arch>` (e.g. gfx1100, gfx1101, gfx1201) |
+| `PROMPT REJECTED` / missing node class | run `scripts\check.py --live`; a node failed to import — see `logs/comfy_server.log`; restart server after installing nodes |
+| `LATO.2 is not set up` | run `venv\Scripts\python.exe comfyui\custom_nodes\ComfyUI-LATO2\install_lato2.py --models-dir comfyui\models\lato2 --python venv\Scripts\python.exe`, restart server, run `LATO2SetupCheck` |
+| Blender path error in Trimmer/BakeForger | set `blender_path` in `config.local.json` (or pass `--blender-path` to `comfy_run.py`; the runner substitutes the config value automatically) |
+| Out of VRAM / extremely slow iteration | another heavy job is running, or a model download was active while sampling; run one heavy job at a time and always launch the server through `serve.py` (`--cache-none`). On a 16 GB card with a busy desktop, restart the server between heavy graphs (`scripts\serve.py restart` or `run_pipeline.py --restart-between-steps`): a 300 s/it A-pose edit is usually the 19.5 GB 2511 stack competing for VRAM/RAM |
+| Host RAM balloons / hangs | `PYTORCH_HIP_ALLOC_CONF` or `PYTORCH_CUDA_ALLOC_CONF` has `expandable_segments:True` — remove it from your environment |
+| White patches in baked maps | keep the wider cage/ray factors and `fallback_bake_mode="ALWAYS"` already set in `08a_bake` |
+
+## 7. Resetting
+
+- Re-run a stage: `python scripts\run_pipeline.py --only <step>` (results are overwritten inside that stage folder).
+- Clean runtime: stop the server (`scripts\serve.py stop`) and delete `venv/`, `comfyui/`, `downloads/`, `logs/`,
+  `previews/`, `final/`, `config.local.json` and the contents of `01_concept/` … `10_animation/` (keep `.gitkeep`).
+- Separate module pipelines (props, image-only, ...) live in sibling folders under `workflows/` — see
+  `docs/MODULES.md`.

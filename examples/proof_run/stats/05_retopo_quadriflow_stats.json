@@ -1,0 +1,27 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD\\04_cleanup\\character_clean_300k.glb",
+ "target_faces": 4400,
+ "seed": 0,
+ "before": {
+  "verts": 149998,
+  "faces": 299992,
+  "tris_total": 299992,
+  "quads": 0,
+  "tris": 299992,
+  "ngons": 0,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0
+ },
+ "after": {
+  "verts": 4082,
+  "faces": 4080,
+  "tris_total": 8160,
+  "quads": 4080,
+  "tris": 0,
+  "ngons": 0,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0
+ },
+ "seconds": 5.6,
+ "op": "{'FINISHED'}"
+}

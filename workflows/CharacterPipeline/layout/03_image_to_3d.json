@@ -1,0 +1,58 @@
+{
+ "workflow": "03_image_to_3d",
+ "rows": [
+  [
+   "g1",
+   "g2",
+   "g3"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "3 · INPUTS + MASKS — front · back · right views → BiRefNet",
+   "color": "#9a8a2e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ]
+  },
+  "g2": {
+   "title": "3a · VECSHAPE — coarse shape (512, 50 steps, guidance 5.0)",
+   "color": "#a03a8a",
+   "nodes": [
+    "8",
+    "9",
+    "10",
+    "11"
+   ]
+  },
+  "g3": {
+   "title": "3b · DIRECT3D-V3 — multiview refine 1536, dual contouring (~32 min)",
+   "color": "#b5562a",
+   "nodes": [
+    "12",
+    "13"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Front A-pose (cp_front_apose.png)",
+  "2": "Back view (cp_back.png)",
+  "3": "Right side (cp_right_side.png)",
+  "4": "BiRefNet loader",
+  "5": "Mask · front",
+  "6": "Mask · back",
+  "7": "Mask · right side",
+  "8": "VecShape loader · int8",
+  "9": "VecShape sampler · 50 st",
+  "10": "VecShape decode · 512",
+  "11": "SAVE · 03_image_to_3d/vecshape_coarse",
+  "12": "Direct3D-V3 Refine Multiview · 1536 DC (front+back+right)",
+  "13": "SAVE · 03_image_to_3d/direct3d_refined"
+ }
+}

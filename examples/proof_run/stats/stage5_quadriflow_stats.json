@@ -1,0 +1,78 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD\\05_retopo\\character_lowpoly_quadriflow.glb",
+ "objects": [
+  {
+   "name": "CharacterLowPolyQF",
+   "verts": 4082,
+   "polys": 8160,
+   "tris": 8160,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 0,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.45059725642204285,
+  -0.15449771285057068,
+  -0.4773746728897095
+ ],
+ "bbox_max": [
+  0.45080187916755676,
+  0.15766005218029022,
+  0.4736105799674988
+ ],
+ "extents": [
+  0.9013991355895996,
+  0.3121577501296997,
+  0.9509852528572083
+ ],
+ "materials": 1,
+ "images": 0,
+ "render_mode": "clay-override",
+ "view_transform": "AgX",
+ "exposure": 0.0,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage5_quadriflow_front.png": {
+   "mean": 91.9,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 184
+  },
+  "stage5_quadriflow_front_wire.png": {
+   "mean": 86.2,
+   "p99": 152.0,
+   "frac_gt_250": 0.0,
+   "max": 185
+  },
+  "stage5_quadriflow_three_quarter.png": {
+   "mean": 92.3,
+   "p99": 156.0,
+   "frac_gt_250": 0.0,
+   "max": 164
+  },
+  "stage5_quadriflow_three_quarter_wire.png": {
+   "mean": 86.9,
+   "p99": 153.0,
+   "frac_gt_250": 0.0,
+   "max": 165
+  },
+  "stage5_quadriflow_back.png": {
+   "mean": 88.5,
+   "p99": 147.0,
+   "frac_gt_250": 0.0,
+   "max": 177
+  },
+  "stage5_quadriflow_back_wire.png": {
+   "mean": 83.4,
+   "p99": 145.0,
+   "frac_gt_250": 0.0,
+   "max": 176
+  }
+ }
+}

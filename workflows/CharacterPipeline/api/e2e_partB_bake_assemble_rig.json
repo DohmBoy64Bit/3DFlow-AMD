@@ -1,0 +1,152 @@
+{
+ "1": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_textured.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "2": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_lowpoly_uv.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "3": {
+  "class_type": "LODTailorBakeForger",
+  "inputs": {
+   "high_poly": [
+    "1",
+    0
+   ],
+   "low_poly": [
+    "2",
+    0
+   ],
+   "blender_path": "blender",
+   "prefer_gpu_baking": true,
+   "hybrid_cpu_gpu_baking": true,
+   "bake_sample_count": 1,
+   "bake_normal_detail": true,
+   "normal_map_resolution": 4096,
+   "copy_base_color_texture": true,
+   "base_color_resolution": 4096,
+   "bake_roughness_texture": true,
+   "roughness_resolution": 2048,
+   "bake_metallic_texture": true,
+   "metallic_resolution": 2048,
+   "bake_emission_texture": false,
+   "emission_resolution": 1024,
+   "bake_ao_texture": false,
+   "ao_resolution": 1024,
+   "brighter": false,
+   "auto_bake_margin": true,
+   "bake_margin_pixels": 16,
+   "bake_margin_minimum_pixels": 16,
+   "bake_margin_resolution_divisor": 256,
+   "fallback_bake_mode": "ALWAYS",
+   "coverage_probe_sample_count": 4096,
+   "extended_ray_sample_ratio": 0.005,
+   "fallback_minimum_recoverable_samples": 8,
+   "tight_cage_extrusion_factor": 0.006,
+   "tight_max_ray_distance_factor": 0.06,
+   "far_cage_extrusion_factor": 0.04,
+   "far_max_ray_distance_factor": 0.16,
+   "coverage_alpha_threshold": 0.5,
+   "normal_length_tolerance": 0.35,
+   "neutral_normal_color": "0.5,0.5,1.0,1.0",
+   "material_base_color": "0.8,0.8,0.8,1.0",
+   "material_roughness": 0.9,
+   "material_metallic": 0.0,
+   "material_specular_level": 0.5
+  }
+ },
+ "10": {
+  "class_type": "Get3DComponents",
+  "inputs": {
+   "model_3d": [
+    "2",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_ao.png"
+  }
+ },
+ "12": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "10",
+    0
+   ],
+   "base_color": [
+    "3",
+    1
+   ],
+   "normal_map": [
+    "3",
+    2
+   ],
+   "roughness": [
+    "3",
+    3
+   ],
+   "metallic": [
+    "3",
+    4
+   ],
+   "occlusion": [
+    "11",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SkinTokensModelLoader",
+  "inputs": {
+   "model_name": "skintokens_int8_convrot.safetensors"
+  }
+ },
+ "14": {
+  "class_type": "SkinTokensGenerator",
+  "inputs": {
+   "model": [
+    "13",
+    0
+   ],
+   "model_3d": [
+    "12",
+    0
+   ],
+   "seed": 0,
+   "num_beams": 10,
+   "top_k": 5,
+   "top_p": 0.95,
+   "temperature": 1.0,
+   "repetition_penalty": 2.0,
+   "use_skeleton": false,
+   "bone_names": "mixamo",
+   "postprocess": false,
+   "skeleton_style": "articulation"
+  }
+ },
+ "15": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "14",
+    0
+   ],
+   "filename_prefix": "e2e/final_rigged"
+  }
+ }
+}

@@ -1,0 +1,937 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "3",
+    0
+   ],
+   "prompt": "A hulking armoured brute warrior called the Cinder Warden. Soot-blackened iron plate armour with riveted edges, a round glowing ember-orange core embedded in the centre of the breastplate casting warm orange light on the surrounding metal, a horned iron great-helm with a narrow glowing eye slit, heavy layered pauldrons, thick gauntlets, a short tattered crimson waist cloth to mid-thigh, iron greaves and heavy boots. Ash-grey skin visible at the upper arms, short dark beard. Palette: charcoal black, burnt iron grey, ember orange glow, crimson cloth accents. Full-body character concept art, front view, standing in a clean A-pose: arms straight and angled 45 degrees away from the torso, hands open and empty, legs shoulder-width apart with a clear gap between the legs, feet flat on the ground, entire character visible from head to toe and centered. Square 1:1 composition, plain flat neutral mid-grey background, soft even studio lighting, no cast shadows, no text, no watermark. Stylized hand-painted game character, chunky heroic proportions, strong readable silhouette, clean painted colour blocks with soft gradients and crisp edges.",
+   "negative_prompt": "",
+   "resolution": 1024
+  }
+ },
+ "6": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1408,
+   "height": 1408,
+   "batch_size": 1
+  }
+ },
+ "7": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "6",
+    0
+   ],
+   "seed": 101,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "7",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "76",
+    0
+   ],
+   "filename_prefix": "e2e/01_concept_source"
+  }
+ },
+ "74": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_source_image.png"
+  }
+ },
+ "75": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": false
+  }
+ },
+ "76": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "75",
+    0
+   ],
+   "on_false": [
+    "8",
+    0
+   ],
+   "on_true": [
+    "74",
+    0
+   ]
+  }
+ },
+ "10": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "3",
+    0
+   ],
+   "prompt": "Edit this character into a clean neutral A-pose for 3D modeling: arms straight and angled 45 degrees away from the torso, hands open with fingers slightly spread and empty, legs shoulder-width apart with a clear gap between them, feet flat and facing forward, body upright and facing the camera. Keep the exact same character design, armour, colours, glowing chest core, helmet and proportions. Keep the entire character visible from head to toe, centered on a plain flat neutral grey background with soft even lighting and no cast shadows. No weapon, no text, square image.",
+   "negative_prompt": "",
+   "vae": [
+    "4",
+    0
+   ],
+   "resolution": 1408,
+   "images.image_1": [
+    "76",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "10",
+    0
+   ],
+   "negative": [
+    "10",
+    1
+   ],
+   "latent_image": [
+    "10",
+    2
+   ],
+   "seed": 7001,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "12": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "11",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "12",
+    0
+   ],
+   "filename_prefix": "e2e/02_front_apose"
+  }
+ },
+ "20": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "21": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "20",
+    0
+   ],
+   "lora_name": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+   "strength_model": 0.9
+  }
+ },
+ "22": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "21",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "23": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "22",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "24": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "model": [
+    "23",
+    0
+   ],
+   "strength": 1.0,
+   "pre_cfg": false
+  }
+ },
+ "25": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "26": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "27": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "12",
+    0
+   ]
+  }
+ },
+ "28": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "27",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ]
+  }
+ },
+ "30": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": "<sks> back view eye-level shot medium shot"
+  }
+ },
+ "31": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "30",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "32": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "33": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "32",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "34": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "24",
+    0
+   ],
+   "positive": [
+    "31",
+    0
+   ],
+   "negative": [
+    "33",
+    0
+   ],
+   "latent_image": [
+    "28",
+    0
+   ],
+   "seed": 7102,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "35": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "34",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ]
+  }
+ },
+ "36": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "35",
+    0
+   ],
+   "filename_prefix": "e2e/02_back"
+  }
+ },
+ "40": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot"
+  }
+ },
+ "41": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "40",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "42": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "43": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "42",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "44": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "24",
+    0
+   ],
+   "positive": [
+    "41",
+    0
+   ],
+   "negative": [
+    "43",
+    0
+   ],
+   "latent_image": [
+    "28",
+    0
+   ],
+   "seed": 7101,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "45": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "44",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ]
+  }
+ },
+ "46": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "45",
+    0
+   ],
+   "filename_prefix": "e2e/02_right_side"
+  }
+ },
+ "50": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot medium shot"
+  }
+ },
+ "51": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "50",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "52": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "53": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "52",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "54": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "24",
+    0
+   ],
+   "positive": [
+    "51",
+    0
+   ],
+   "negative": [
+    "53",
+    0
+   ],
+   "latent_image": [
+    "28",
+    0
+   ],
+   "seed": 7103,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "55": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "54",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ]
+  }
+ },
+ "56": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "55",
+    0
+   ],
+   "filename_prefix": "e2e/02_three_quarter"
+  }
+ },
+ "80": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": "<sks> left side view eye-level shot medium shot"
+  }
+ },
+ "81": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "80",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "82": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "25",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ],
+   "image1": [
+    "27",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "83": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "82",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "84": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "24",
+    0
+   ],
+   "positive": [
+    "81",
+    0
+   ],
+   "negative": [
+    "83",
+    0
+   ],
+   "latent_image": [
+    "28",
+    0
+   ],
+   "seed": 7104,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "85": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "84",
+    0
+   ],
+   "vae": [
+    "26",
+    0
+   ]
+  }
+ },
+ "86": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "85",
+    0
+   ],
+   "filename_prefix": "e2e/02_left_side"
+  }
+ },
+ "60": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "61": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "60",
+    0
+   ],
+   "image": [
+    "12",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "62": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "60",
+    0
+   ],
+   "image": [
+    "35",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "63": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "60",
+    0
+   ],
+   "image": [
+    "45",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "64": {
+  "class_type": "VecShapeModelLoader",
+  "inputs": {
+   "model": "VecShape_int8",
+   "dit_attention": "auto",
+   "decoder_attention": "auto",
+   "dit_matmul": "fp16_accum",
+   "decoder_matmul": "fp16_accum",
+   "dinov2": "facebook/dinov2-large"
+  }
+ },
+ "65": {
+  "class_type": "VecShapeSampler",
+  "inputs": {
+   "vecshape_model": [
+    "64",
+    0
+   ],
+   "image": [
+    "12",
+    0
+   ],
+   "seed": 0,
+   "steps": 50,
+   "guidance_scale": 5.0,
+   "num_latents": 4096,
+   "mask_mode": "foreground is white (RemoveBackground)",
+   "keep_on_gpu": false,
+   "mask": [
+    "61",
+    0
+   ]
+  }
+ },
+ "66": {
+  "class_type": "VecShapeDecode",
+  "inputs": {
+   "vecshape_model": [
+    "64",
+    0
+   ],
+   "latents": [
+    "65",
+    0
+   ],
+   "resolution": 512,
+   "chunk_size": 32768,
+   "band_width": 0.95,
+   "marching_cubes": "auto",
+   "keep_on_gpu": false
+  }
+ },
+ "67": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "66",
+    0
+   ],
+   "filename_prefix": "e2e/03_vecshape_coarse"
+  }
+ },
+ "68": {
+  "class_type": "Direct3DV3RefineMultiview",
+  "inputs": {
+   "resolution": 1536,
+   "start_from": "same as resolution",
+   "steps": 8,
+   "guidance": 4.0,
+   "seed": 0,
+   "speed": "lossless",
+   "max_tokens": 150000,
+   "fit_large_meshes": true,
+   "sharp_edges": true,
+   "save_file": true,
+   "file_format": "glb",
+   "filename_prefix": "3d/e2e_direct3d_refined",
+   "multiview_speed": "quality",
+   "guidance_method": "cfg",
+   "skip_guidance_last_steps": 0,
+   "mesh": [
+    "66",
+    0
+   ],
+   "image": [
+    "12",
+    0
+   ],
+   "mask": [
+    "61",
+    0
+   ],
+   "back_image": [
+    "35",
+    0
+   ],
+   "back_mask": [
+    "62",
+    0
+   ],
+   "right_image": [
+    "45",
+    0
+   ],
+   "right_mask": [
+    "63",
+    0
+   ]
+  }
+ },
+ "70": {
+  "class_type": "MeshReconstructWithQuad",
+  "inputs": {
+   "mesh": [
+    "68",
+    0
+   ],
+   "remesh_band": 1.0,
+   "resolution": 512,
+   "remove_floaters": true,
+   "remove_inner_faces": false
+  }
+ },
+ "71": {
+  "class_type": "WTiVoNativeMeshToMesh",
+  "inputs": {
+   "mesh": [
+    "70",
+    0
+   ],
+   "input_res": 512,
+   "final_res": 512,
+   "proxy_points": 1000000,
+   "proxy_eps_scale": 1.0,
+   "proxy_feature_weight": 1.5,
+   "lambda_fill": 20.0,
+   "threads": 8,
+   "thin_iso_vox": 0.0,
+   "faithc_component_mode": "keep_all"
+  }
+ },
+ "72": {
+  "class_type": "LODTailorTheMeshTrimmer",
+  "inputs": {
+   "mesh": [
+    "71",
+    0
+   ],
+   "blender_path": "blender",
+   "target_tris": 300000,
+   "passes": 3,
+   "tolerance": 1.05,
+   "intermediate_ratio": 0.5,
+   "last_ratio": 0.25,
+   "final_ratio": 0.2,
+   "triangulate": true,
+   "symmetry": false,
+   "voxel_rebuild": true,
+   "relative_voxel_size": 0.0015,
+   "minimum_voxel_size": 1e-06,
+   "seal_distance": 0.0001,
+   "seal_max_steps": 100,
+   "seal_keep_trying": true,
+   "timeout_seconds": 1800
+  }
+ },
+ "73": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "72",
+    0
+   ],
+   "filename_prefix": "e2e/04_clean_300k"
+  }
+ }
+}

@@ -1,0 +1,189 @@
+# PROOF — 3DFlow-AMD CharacterPipeline proof run
+
+Workflow reproduced from the PixelArtistry local character pipeline (https://pixel-artistry.com/blog/local-character-pipeline/,
+stages 1–9; article stage 10 "Game" out of scope). This ledger records the run that proved **this repository as shipped**:
+a fresh `venv`, a fresh ComfyUI `v0.49.0` clone, fresh clones of the 8 custom-node repositories and fresh config, all
+installed by `setup.py` inside the repository folder itself, driven by `scripts/run_pipeline.py` stage by stage. Model
+weights were hardlinked from the machine's earlier proof setup with `setup.py --reuse-models` (same files, no copy), so
+the clean-download path of `setup.py` was configured/validated but not re-downloaded during this run (see "Honest
+gaps" at the end).
+
+Machine: Windows 11, Ryzen 5 7600, 32 GB RAM, **AMD Radeon RX 7800 XT 16 GB (gfx1101)**, ROCm 10.2 / HIP 7.17.26434,
+torch 2.15.0+rocm10.2.0 / torchvision 0.29.2+rocm10.2.0, ComfyUI v0.49.0, Blender 5.2.1 LTS (Cycles HIP).
+Small artefacts: [`examples/proof_run/`](../examples/proof_run/) (previews, stats JSONs, clips JSON, logs).
+
+## Result — finished character
+
+| Deliverable (deleted from the cleaned repo; produced by the run) | Size / facts |
+|---|---|
+| `final/cinder_warden_animated.glb` | 25.09 MB · 1 mesh (5,609 v / 8,160 tris) · 1 skin / 25 joints · 1 material / 3 images · **10 animations** (Idle, Walk, Run, Jump, LightAttack, Combo, HeavyAttack, Roar, HitReact, Death) |
+| `final/cinder_warden_rigged_textured.glb` | 24.66 MB · same mesh, material, textures, 25-joint Mixamo skin (rest pose) |
+| `final/cinder_warden_clips.json` | 10 clips; Walk/Run foot slide **0.0 / 0.0 cm/s**, ground speed 0.383 / 1.25 units·s⁻¹ |
+
+Total stage time **6,990 s (116.5 min)**, of which 3,273 s was the 1408 px A-pose edit slowed by desktop apps holding
+~6 GB VRAM (see Stage 2). On a quiet desktop that stage ran in ~575 s in the earlier proof. Per-stage timings:
+[`examples/proof_run/stats/pipeline_run.json`](../examples/proof_run/stats/pipeline_run.json).
+
+## Setup (fresh runtime in this folder)
+
+`python setup.py --reuse-models <old ComfyUI/models> --reuse-models <old Direct3D-V3/models> --reuse-models <old repo>`
+finished in ~5 min (`examples/proof_run/logs/setup.log`):
+
+- `venv/` created with Python 3.12; `torch[device-gfx1101]==2.15.0+rocm10.2.0` and `torchvision[device-gfx1101]==0.29.2+rocm10.2.0`
+  installed from `https://stable.repo.amd.com/rocm/whl-next/`; GPU visible (`torch 2.15.0+rocm10.2.0 HIP 7.17.26434 gpu True AMD Radeon RX 7800 XT`).
+- ComfyUI cloned at tag `v0.49.0`; its `requirements.txt` installed with torch pinned by a constraints file; pipeline extras installed.
+- Custom nodes cloned: `ComfyUI-VecShape` (fork), `ComfyUI-Direct3D-V3` (fork, sparse clone of its node subfolder),
+  `ComfyUI-WTiVo-WatertightVoxel-AMD` (fork with prebuilt ROCm `build/`), `ComfyUI-Mesh-Quad-Reconstruct-AMD` (fork
+  with pure-PyTorch `cumesh/` shim), `LODTailor-The-Mesh-Trimmer-ComfyuiNode` (fork), `LODTailor-Bake-Forger` (fork,
+  `FILE_3D` inputs), `ComfyUI-SkinTokens` (upstream), `ComfyUI-LATO2` (ZGltYQ upstream). `ComfyUI-GGUF` not installed.
+- Models hardlinked: 16 Hugging Face files (Qwen 2.1, Qwen-Edit-2511, UltraTex/FLUX.2 klein, SkinTokens, BiRefNet),
+  `facebook/dinov2-large`, `VecShape_int8` (MostAadTech INT8), Direct3D-V3 weights (1536 stage + encoder, all stages present).
+- LATO.2: `install_lato2.py --models-dir comfyui/models/lato2 --only repo,env,config` detected the ROCm venv as its
+  runtime (`PyTorch 2.15.0+rocm10.2.0 ROCm 7.17.26434 AMD Radeon RX 7800 XT`), pinned the LATO.2 code and wrote
+  `ComfyUI-LATO2/lato2_config.json` pointing at `venv/Scripts/python.exe`.
+- Blender 5.2 auto-detected and written to `config.local.json`.
+
+Validation: `scripts/check.py --live` → **static checks: OK · model check: OK · live check: done** (every node class of
+the 8 custom nodes loaded by the server, every API input name in schema, no absolute paths in workflows, no node
+overlaps / outside-group nodes in any UI workflow, all API workflows have UI + layout files).
+
+UI workflows: `scripts/layout_ui.py --all` generated 12 laid-out UI workflows (11 CharacterPipeline + ModuleTemplate
+example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 titleOverflow=0 -> OK`; screenshots in
+`examples/proof_run/previews/ui_previews/`.
+
+## Stage-by-stage evidence
+
+### Stage 1 — Concept (Qwen Image 2.1 text-to-image) — PROVEN
+- `01_concept.json` (1408², 25 steps, cfg 1.0, euler/simple, seed 101, prompt enhancer off): **310.4 s** (10 s/it),
+  `01_concept/concept.png` (2.34 MB). Inspected: horned iron great-helm, ember-orange chest core, layered pauldrons,
+  crimson waist cloth, full body on plain grey, centred.
+
+### Stage 2 — Turnaround (Qwen 2.1 Edit + Qwen-Image-Edit-2511) — PROVEN (split into 02a + 02b)
+- Decision: the first run executed a combined A-pose+views graph (`02_turnaround`) and ran at **112 s/it** — with
+  desktop apps (DWM, a Blender window, browser, Steam) holding ~6 GB of the 16 GB VRAM, the 2511 stack's loaders
+  competed with the 2.1 edit model. The stage was split into the two graphs the original proof used:
+  `02a_front_apose` and `02b_turnaround_views` (identical nodes, parameters, seeds), and the runner restarts ComfyUI
+  between them (`--restart-between-steps` does this between every stage).
+- 02a (Qwen 2.1 Edit, seed 7001, 25 steps, cfg 1.0, 1408²): **3,272.7 s** (~120 s/it — still slowed by the ~6 GB VRAM
+  held by other desktop apps; on a quiet desktop the earlier proof measured 25.6 s/it ≈ 575 s). Output
+  `02_turnaround/front_apose.png` (2.54 MB). Inspected: same Cinder Warden, arms 45°, open hands, legs apart, centred.
+- 02b (Qwen-Image-Edit-2511 int8 + Angles LoRA 0.9 + Lightning 4-step LoRA 1.0, AuraFlow 3.1, CFGNorm, 4 steps,
+  cfg 1.0, 1024², seeds 7102/7101/7103/7104): **443.6 s total** (19.5 GB model load + four 4-step samplings at ~3.6 s/it
+  and VAE decodes). Outputs `back.png`, `right_side.png`, `three_quarter.png`, `left_side.png` — all four inspected:
+  consistent turnaround of the same character (armour, ember core in three-quarter/side, crimson cloth, horned helm).
+
+### Stage 3 — Image to 3D (VecShape → Direct3D-V3 multiview) — PROVEN
+- `03_image_to_3d.json`: BiRefNet masks of front/back/right → VecShape (INT8 `VecShape_int8`, `facebook/dinov2-large`,
+  50 steps, guidance 5.0, 4096 latents, decode 512; SageAttention active, 49 steps at ~26 it/s ≈ 4 s) → coarse
+  `03_image_to_3d/vecshape_coarse.glb` 25.56 MB · **744,293 verts / 1,488,870 tris** (identical to the original proof).
+- `Direct3DV3RefineMultiview` 1536, 8 steps, guidance 4.0, dual contouring, max_tokens 150k, fit_large_meshes, views
+  front+back+right → `03_image_to_3d/direct3d_refined.glb` 231.55 MB · **6,702,956 verts / 13,529,800 tris** (identical
+  to the original proof; mesh output via SaveGLB). Whole stage **2,269.8 s**.
+- Preview renders inspected: `stage3_vecshape_three_quarter.png`, `stage3_direct3d_front.png` — clean Cinder Warden
+  clay (helm, horn, pauldrons, chest-core recess, layered plates, cloth, fingers, boots); IMGSTATS 0 clipped pixels
+  (max 163–184). Stats JSONs in `examples/proof_run/stats/stage3_*.json`.
+
+### Stage 4 — Cleanup (MeshQuad → WTiVo → Trimmer → cleanup_islands.py) — PROVEN
+- `04_cleanup.json` (MeshReconstructWithQuad res 512 band 1.0 → WTiVoNativeMeshToMesh 512/512 keep_all → LODTailor Trimmer
+  300k 3 passes voxel rebuild, configured Blender substituted for the portable `"blender"` placeholder), then
+  `cleanup_islands.py 0.005`: **69.3 s** total.
+- Raw: 299,998 faces, 4 components (299,992 + 4 + 1 + 1), 6 boundary edges. After: **149,998 verts / 299,992 faces,
+  1 component, 0 boundary edges, 0 non-manifold, watertight, winding consistent, Euler 2** (identical to the original proof).
+  Metrics: `examples/proof_run/stats/04_cleanup_clean_300k_metrics.json`, log `logs/cleanup_islands.log`.
+
+### Stage 5 — Retopo — BOTH variants PROVEN (equal variants)
+- **Variant A · LATO.2** via the ZGltYQ/ComfyUI-LATO2 node (`05a_retopo_lato2.json`, `LATO2Remesh` on the ROCm venv,
+  vertex_count 5000, seed 42, rebuild_surface on): **133.1 s** → `05_retopo/character_lowpoly_lato2.glb` 0.18 MB ·
+  **5,194 verts / 10,384 faces**, 0 boundary edges, 0 non-manifold, watertight, Euler 2; 2 closed components
+  (10,288 + 96 faces); winding not fully consistent (the node's docs note ~10% of edges may join opposite faces).
+  Clay + wire previews inspected (`stage5_lato2_front.png`, `stage5_lato2_front_wire.png`): smooth closed low-poly with
+  the Cinder Warden silhouette, chest recess, pauldrons and cloth.
+- **Variant B · QuadriFlow** (`scripts/blender_quadriflow.py --faces 4400`): **8.5 s** (operator 5.6 s) →
+  `05_retopo/character_lowpoly_quadriflow.glb` **4,082 verts / 4,080 quads = 8,160 tris**, 1 component, 0 boundary,
+  0 non-manifold, watertight, winding consistent, Euler 2. Preview inspected (`stage5_quadriflow_three_quarter_wire.png`).
+- `config.local.json` / `--lowpoly` selects which low-poly feeds UV/texture/rig; the proof used **quadriflow** (the
+  variant of the original deliverable). Metrics: `examples/proof_run/stats/05_retopo_*`.
+
+### Stage 6 — UVs (custom directional charting) — PROVEN
+- `scripts/blender_uv_chart.py` low-poly (`--dirs 14 --min-faces 20 --check-res 512 --samples 10`, 6.4 s):
+  **93 UV islands, 55.9% atlas coverage, 0 inverted faces, 0 faces outside 0–1**; checker renders inspected
+  (`previews/…/uv_low_checker_*.png`, uniform texel density).
+- High-poly 300k (`--min-faces 400 --no-render`, 29.3 s): **189 islands, 43.4% coverage, 0 inverted, 0 outside**.
+  Metrics: `examples/proof_run/stats/06_uv_{low,high}_metrics.json`.
+
+### Stage 7 — Texture (UltraTex, extra views ON) — PROVEN, with a documented model limitation
+- `07_texture.json`: FLUX.2 klein base 9B int8 + distill 0.5 + albedo LoRA / MR LoRA, SLA keep 20%, 6 orbit normal
+  views 1024, `EmptyFlux2LatentImage` batch 6, albedo 4 steps seed 1, MR 8 steps seed 4, `BakeTextureFromViews` 4096,
+  `UltraTexConditioning` **extra_views = "on"** with `extra_views.right` (`cp_right_side.png`), `extra_views.back`
+  (`cp_back.png`), `extra_views.left` (`cp_left_side.png`) all three connected (required by the workflow and check.py).
+- Accepted run: **286.9 s** → `07_texture/character_highpoly_textured.glb` 48.98 MB (300k high-poly, 1 material,
+  UV layer), `albedo_00001.png` 8.95 MB (4096²), `roughness_00001.png` 3.08 MB, `metallic_00001.png` 2.98 MB,
+  `views_albedo_00001..6.png`. Six-view sheet: `examples/proof_run/previews/stage7_views_sheet.png`; final textured
+  renders inspected (front/three-quarter clean full Cinder Warden; back shows the back plate cloth).
+- **Reference resolution finding:** with the three extra references first resized+padded to 512 (`ResizeAndPadImage`),
+  the back view tile came out with flat light-grey "torn" dropouts (upper back plate + cloth centre; reproduced across
+  seeds 1/2, SLA 20/60, with a rendered-albedo reference, and independent of which image occupied the back slot). At
+  native 1024×1024 the same inputs reproduce the baseline back view: no grey/white dropout, only the soft brown smear
+  over the back plate/cloth centre that is **also present in the original proof's back view with extra_views OFF**
+  (the earlier setup's `stage7_ultratex_views_albedo_00003.png` was compared side by side). The shipped
+  workflow therefore wires the extra references at native 1024. The smear is a limitation of UltraTex + this mesh
+  (not removed by seeds, reference source, or SLA density); on the low-poly bake it reads as worn/mottled dark iron
+  and is visible in the back render.
+
+### Stage 8 — Bake + Cycles AO + Assemble — PROVEN
+- `08a_bake.json` (BakeForger, high = textured 300k, low = UV low-poly, normal/base colour 4096, roughness/metallic
+  2048, emission/AO off, fallback ALWAYS, cage 0.006 / ray 0.06 / far 0.04 / 0.16, margin 16): maps
+  `bake_basecolor.png` 9.75 MB, `bake_normal.png` 10.53 MB, `bake_roughness.png` 1.23 MB, `bake_metallic.png` 0.01 MB
+  (near-black metallic map, same note as the original proof: black = non-metal), plus the node's own
+  `LODTailorBakeForger/latest/`.
+- `scripts/blender_bake_ao.py --res 2048 --samples 64 --distance 0.25 --cage 0.03` (Cycles, HIP GPU): `cycles_ao_ao.png` 2.89 MB.
+- `08b_assemble.json` (ApplyTextureToMesh base colour + normal + roughness + metallic + occlusion) →
+  `08_bake/character_final_textured_lowpoly.glb` 24.54 MB. Bake stage total **64.3 s**.
+- Final textured low-poly + rigged previews inspected (`final_textured_*`, `final_rigged_*`): IMGSTATS 0 clipped
+  pixels (max 211–220), dark iron armour, glowing ember core, crimson cloth, skin arms, readable back plate.
+
+### Stage 9 — Rig (SkinTokens) — PROVEN
+- `09_rig.json` (SkinTokens int8, Mixamo, articulation, seed 0, 10 beams): **8.2 s** → `09_rig/character_rigged.glb`
+  24.66 MB: 1 mesh 5,609 v / 8,160 tris, UV layer, **25 vertex groups / 25 joints** (Hips…Toe_End), 1 material,
+  3 images; preview stats `examples/proof_run/stats/final_rigged_stats.json`.
+
+### Stage 10 — Animation (Blender Python, 10 clips) — PROVEN
+- `scripts/blender_animate.py` + `blender_anim_proof.py` + `contact_sheets.py`: **38.1 s**.
+  Clips: Idle 96 (loop), Walk 24 (loop, 0.383 u/s, **slide mean 0.0 / max 0.0 cm/s**), Run 16 (loop, 1.25 u/s, **0.0 / 0.0**),
+  Jump 36, LightAttack 20, Combo 36, HeavyAttack 44, Roar 54, HitReact 16, Death 48 (24 fps).
+  `10_animation/cinder_warden.glb` 25.09 MB with **10 glTF animations**, 25-joint skin, 1 material, 3 images.
+- 36 proof frames rendered; contact sheets `anim_sheet1..3.png` inspected — Idle/Walk/Run/Jump/attacks/Roar/HitReact/Death
+  poses read correctly, full textures visible, 0 clipped pixels. Clips JSON: `examples/proof_run/stats/10_animation_clips.json`.
+
+## End-to-end graphs and module template
+- `e2e_partA_concept_to_cleanup.json` (66 nodes: text concept **or 1B uploaded image** selector 74/75/76 → A-pose edit →
+  4× 2511 views → masks → VecShape → Direct3D multiview → MeshQuad → WTiVo → Trimmer) and
+  `e2e_partB_bake_assemble_rig.json` (9 nodes) pass the static checks, the live `/object_info` check and the UI layout
+  check. They were **not executed as single graphs** in this proof run: stages 1–10 were executed individually through
+  the stage workflows with identical nodes/settings (Part B's nodes are a subset of stages 8–9; Part A combines both
+  Qwen stacks in one queue, which on this 16 GB card with other apps open is slower than the split stage graphs).
+- `ModuleTemplate` example text-to-image workflow passes the same checks (`ui/example_text_to_image.json`, screenshot in
+  `ui_previews/example_text_to_image.png`); it was not executed in this run.
+
+## Deviations / decisions vs. the original proof setup
+1. Stage 2 shipped as two workflows (`02a_front_apose`, `02b_turnaround_views`) instead of one combined graph (memory
+   isolation on 16 GB; identical proven parameters).
+2. Stage 7 runs with `extra_views = "on"` and all three views (right/back/left) wired at native 1024 (new requirement;
+   see Stage 7 finding).
+3. Retopology variant A uses the ZGltYQ/ComfyUI-LATO2 node (upstream, native AMD support on the ROCm venv) instead of
+   the retired local LATO.2 port; QuadriFlow remains the second equal variant.
+4. `setup.py` installs ComfyUI/AI models from public sources into the repo; on this machine the weights were hardlinked
+   from the earlier proof setup instead of re-downloaded (same files).
+5. Sample timings differ from the original proof only where noted (A-pose edit slowed by desktop VRAM use; 2511 views
+   443.6 s here vs ~115 s per view earlier; texture with extra views 286.9 s vs 162.4 s without).
+
+## Honest gaps
+- `setup.py` was exercised in `--reuse-models` mode: venv creation, ROCm torch install, ComfyUI clone + requirements,
+  node clones + requirements, LATO.2 code/config and config.local.json were all executed fresh; the Hugging Face download
+  loop, Direct3D INT8 `setup_amd.py` download and the LATO.2 weights/DINOv2/image-model download were skipped because
+  the files were present (their manifests and presence are checked by `check.py`). A clean machine running plain
+  `python setup.py` performs those documented downloads sequentially but that exact path was not re-run here.
+- The Direct3D-V3 model files used in the proof are the original-format weights from the earlier setup, not the INT8
+  MostAadTech checkpoints that `setup.py`'s clean path downloads; both are what the AMD fork's README covers.
+- e2e graphs and the ModuleTemplate example were validated but not executed as whole graphs (see above).
+- The back-view soft brown smear is a visible texture limitation of the accepted output (present in the original proof too).

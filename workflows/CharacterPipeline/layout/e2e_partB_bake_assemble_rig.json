@@ -1,0 +1,57 @@
+{
+ "workflow": "e2e_partB_bake_assemble_rig",
+ "rows": [
+  [
+   "g1",
+   "g2",
+   "g3",
+   "g4"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "7–8 · INPUTS",
+   "color": "#2f5d8a",
+   "nodes": [
+    "1",
+    "2",
+    "11"
+   ]
+  },
+  "g2": {
+   "title": "8 · BAKE — LODTailor BakeForger",
+   "color": "#a04a2f",
+   "nodes": [
+    "3"
+   ]
+  },
+  "g3": {
+   "title": "8 · ASSEMBLE — ApplyTextureToMesh",
+   "color": "#8a2f7a",
+   "nodes": [
+    "10",
+    "12"
+   ]
+  },
+  "g4": {
+   "title": "9 · RIG — SkinTokens → SaveGLB",
+   "color": "#5a4aa0",
+   "nodes": [
+    "13",
+    "14",
+    "15"
+   ]
+  }
+ },
+ "titles": {
+  "1": "High-poly · UltraTex textured 300k GLB (cp_textured.glb)",
+  "2": "Low-poly · UV-unwrapped GLB (cp_lowpoly_uv.glb)",
+  "11": "AO map · Cycles 2048 PNG (cp_ao.png)",
+  "3": "BakeForger · high → low (cage 0.006 / ray 0.06 · fallback ALWAYS)",
+  "10": "Get 3D Components · low-poly mesh",
+  "12": "Apply Texture To Mesh · base colour + normal + roughness + metallic + AO",
+  "13": "SkinTokens model · int8_convrot",
+  "14": "SkinTokens Rig Generator · Mixamo / articulation / 10 beams",
+  "15": "SAVE · e2e/final_rigged"
+ }
+}

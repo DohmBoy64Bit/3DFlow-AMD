@@ -1,0 +1,19 @@
+{
+ "file": "05_retopo/character_lowpoly_quadriflow.glb",
+ "verts": 4082,
+ "faces": 8160,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "components": 1,
+ "component_face_sizes": [
+  8160
+ ],
+ "watertight": true,
+ "winding_consistent": true,
+ "euler": 2,
+ "extents": [
+  0.9014,
+  0.951,
+  0.3122
+ ]
+}

@@ -1,0 +1,8 @@
+3DFlow-AMD pipeline: concept, turnaround, image_to_3d, cleanup, retopo, uv, texture, bake, rig, animation, finalize  (port 8188, blender C:\Program Files\Blender Foundation\Blender 5.2\blender.exe)
+== concept
+submitted 01_concept.json -> prompt_id 340edfc9-dda2-4276-b608-3260fc4d29aa (queue 0)
+status=success completed=True elapsed=310.4s
+  output node 9 [images]: {"filename": "concept_00001_.png", "subfolder": "01_concept", "type": "output", "metadata": {"kind": "image", "width": 1408, "height": 1408}}
+  [01_concept.json] 310.4s
+== turnaround
+submitted 02_turnaround.json -> prompt_id 62fc6c56-2bb0-4e20-ae62-7850b2f5c9e3 (queue 1)

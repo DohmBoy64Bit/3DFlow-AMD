@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""One-shot, self-contained setup for 3DFlow-AMD (Windows or Linux, AMD ROCm GPU, Python 3.10+ to launch).
+
+    python setup.py                          # full setup: venv + ROCm PyTorch, ComfyUI v0.49.0, custom nodes, models, LATO.2
+    python setup.py --reuse-models DIR ...   # link model files already downloaded elsewhere (hardlinks), then fetch what is missing
+    python setup.py --only venv,nodes        # run selected steps only (venv, comfyui, nodes, models, lato2, config)
+    python setup.py --gfx gfx1101            # force the ROCm GPU architecture extra (auto-detected from the GPU name)
+    python setup.py --no-sage                # skip the optional SageAttention-ROCm / triton-windows packages
+
+Everything is installed INSIDE this folder:
+    venv/            Python 3.12 virtual environment with ROCm PyTorch (torch 2.15.0+rocm10.2.0, torchvision 0.29.2+rocm10.2.0)
+    comfyui/         ComfyUI at tag v0.49.0 (git clone) + its requirements in the venv
+    comfyui/custom_nodes/  custom nodes (public forks + upstream) cloned from GitHub
+    comfyui/models/  model weights
+    config.local.json  machine-local paths (git-ignored); Blender is detected and can be overridden there
+
+Downloads are strictly sequential (one file at a time). Nothing outside this folder (except Blender, which is used
+from its existing install) is required afterwards. Run with a system Python; the script only needs the standard
+library and drives the venv's Python for all package/model work.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+IS_WIN = os.name == "nt"
+PY_EXE = "Scripts/python.exe" if IS_WIN else "bin/python"
+
+COMFY_REPO = "https://github.com/comfyanonymous/ComfyUI.git"
+COMFY_TAG = "v0.49.0"
+TORCH_INDEX = "https://stable.repo.amd.com/rocm/whl-next/"
+TORCH_VERSION = "2.15.0+rocm10.2.0"
+TORCHVISION_VERSION = "0.29.2+rocm10.2.0"
+
+# folder name in comfyui/custom_nodes -> git url
+NODES = [
+    ("ComfyUI-VecShape", "https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD.git"),
+    ("ComfyUI-Direct3D-V3", "https://github.com/DohmBoy64Bit/Direct3D-V3_Comfyui_Nodes_AMD.git"),
+    ("ComfyUI-WTiVo-WatertightVoxel-AMD", "https://github.com/DohmBoy64Bit/ComfyUI-WTiVo-WatertightVoxel-AMD.git"),
+    ("ComfyUI-Mesh-Quad-Reconstruct-AMD", "https://github.com/DohmBoy64Bit/ComfyUI-Mesh-Quad-Reconstruct.git"),
+    ("LODTailor-The-Mesh-Trimmer-ComfyuiNode", "https://github.com/DohmBoy64Bit/LODTailor-The-Mesh-Trimmer-ComfyuiNode.git"),
+    ("LODTailor-Bake-Forger", "https://github.com/DohmBoy64Bit/LODTailor-Bake-Forger.git"),
+    ("ComfyUI-SkinTokens", "https://github.com/Aero-Ex/ComfyUI-SkinTokens.git"),
+    ("ComfyUI-LATO2", "https://github.com/ZGltYQ/ComfyUI-LATO2.git"),   # upstream; AMD/ROCm supported natively
+]
+
+# (repo_id, file path in repo, destination relative to the models dir)
+SINGLE_FILES = [
+    ("Comfy-Org/Qwen-Image-2.1", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders/qwen3vl_8b_int8_convrot.safetensors"),
+    ("Comfy-Org/Qwen-Image-2.1", "diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "diffusion_models/qwen_image_2.1_int8_convrot.safetensors"),
+    ("Comfy-Org/Qwen-Image-2.1", "vae/qwen_image_2.1_vae_bf16.safetensors", "vae/qwen_image_2.1_vae_bf16.safetensors"),
+    ("Comfy-Org/Qwen-Image_ComfyUI", "split_files/vae/qwen_image_vae.safetensors", "vae/qwen_image_vae.safetensors"),
+    ("Comfy-Org/Qwen-Image_ComfyUI", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors"),
+    ("fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA", "qwen-image-edit-2511-multiple-angles-lora.safetensors", "loras/qwen-image-edit-2511-multiple-angles-lora.safetensors"),
+    ("lightx2v/Qwen-Image-Edit-2511-Lightning", "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"),
+    ("Comfy-Org/Qwen-Image-Edit_ComfyUI", "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", "diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors"),
+    ("Comfy-Org/UltraTex", "vae/ultratex_flux2_vae_fp32.safetensors", "vae/ultratex_flux2_vae_fp32.safetensors"),
+    ("Comfy-Org/UltraTex", "embeddings/flux-2-klein-9b_empty_prompt.safetensors", "embeddings/flux-2-klein-9b_empty_prompt.safetensors"),
+    ("Comfy-Org/UltraTex", "loras/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors", "loras/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors"),
+    ("Comfy-Org/UltraTex", "loras/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors", "loras/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors"),
+    ("Comfy-Org/UltraTex", "loras/ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors", "loras/ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors"),
+    ("Comfy-Org/UltraTex", "diffusion_models/flux-2-klein-base-9b_int8_convrot.safetensors", "diffusion_models/flux-2-klein-base-9b_int8_convrot.safetensors"),
+    ("Aero-Ex/ComfyUI-SkinToken", "checkpoints/skintokens_int8_convrot.safetensors", "checkpoints/skintokens_int8_convrot.safetensors"),
+    ("Comfy-Org/BiRefNet", "background_removal/birefnet.safetensors", "background_removal/birefnet.safetensors"),
+]
+
+# (repo_id, destination relative to models dir, allow_patterns)
+SNAPSHOTS = [
+    ("facebook/dinov2-large", "facebook/dinov2-large", ["config.json", "preprocessor_config.json", "model.safetensors"]),
+    ("MostAadTech/VecShape_int8", "VecShape_int8", ["config.json", "model_index.json", "quantization.json", "dit/*", "vea/*"]),
+]
+
+GFX_BY_NAME = [
+    (r"RX\s*79(00|10)", "gfx1100"), (r"RX\s*78(00)|RX\s*77(00)", "gfx1101"), (r"RX\s*76(00)|RX\s*75(00)", "gfx1102"),
+    (r"RX\s*9(07|06)0", "gfx1201"), (r"R9700|AI\s*PRO\s*R9700", "gfx1201"),
+    (r"W7900|W7800", "gfx1100"), (r"W7700", "gfx1102"), (r"W6800|W6900", "gfx1030"),
+    (r"RX\s*6950|RX\s*6900|RX\s*6800|RX\s*6750|RX\s*6700|RX\s*6650|RX\s*6600", "gfx1030"),
+]
+
+LOG_FILE = None
+
+
+def log(msg: str) -> None:
+    line = f"[setup {time.strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    if LOG_FILE:
+        with open(LOG_FILE, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+
+
+def run(cmd, cwd=None, check=True, timeout=None):
+    cmd = [str(c) for c in cmd]
+    log("$ " + " ".join(cmd)[:260])
+    p = subprocess.run(cmd, cwd=str(cwd) if cwd else None, timeout=timeout)
+    if p.returncode != 0 and check:
+        raise SystemExit(f"command failed ({p.returncode}): {' '.join(cmd[:3])}")
+    return p.returncode
+
+
+def vpy() -> Path:
+    return ROOT / "venv" / PY_EXE
+
+
+def comfy() -> Path:
+    return ROOT / "comfyui"
+
+
+def models() -> Path:
+    return comfy() / "models"
+
+
+def pip_install(packages, constraints=None, extra_args=()):
+    cmd = [str(vpy()), "-m", "pip", "install", *extra_args]
+    if constraints:
+        cmd += ["-c", str(constraints)]
+    cmd += list(packages)
+    run(cmd)
+
+
+def detect_gpu_names() -> list[str]:
+    names = []
+    try:
+        if IS_WIN:
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                  "(Get-CimInstance Win32_VideoController).Name"], capture_output=True, text=True, timeout=30).stdout
+        else:
+            out = subprocess.run(["sh", "-c", "lspci 2>/dev/null | grep -i -E 'vga|display'"], capture_output=True, text=True, timeout=30).stdout
+        names = [x.strip() for x in out.splitlines() if x.strip()]
+    except Exception:
+        pass
+    return names
+
+
+def detect_gfx(explicit=None) -> str | None:
+    if explicit:
+        return explicit if explicit.startswith("gfx") else "gfx" + explicit
+    if os.environ.get("THREEDFLOW_GFX"):
+        return os.environ["THREEDFLOW_GFX"]
+    for name in detect_gpu_names():
+        for pat, gfx in GFX_BY_NAME:
+            if re.search(pat, name, re.I):
+                return gfx
+    return None
+
+
+def detect_blender(explicit=None) -> str:
+    if explicit:
+        return explicit
+    env = os.environ.get("THREEDFLOW_BLENDER_PATH") or os.environ.get("BLENDER_PATH")
+    if env:
+        return env
+    w = shutil.which("blender")
+    if w:
+        return w
+    candidates = []
+    if IS_WIN:
+        bases = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", ""), os.environ.get("LOCALAPPDATA", "")]
+        for base in bases:
+            if not base:
+                continue
+            root = Path(base) / "Blender Foundation"
+            if root.is_dir():
+                candidates += sorted(root.glob("Blender */blender.exe"), reverse=True)
+    else:
+        candidates += [Path("/usr/bin/blender"), Path("/usr/local/bin/blender"), Path("/snap/bin/blender")]
+        if Path("/opt").is_dir():
+            candidates += sorted(Path("/opt").glob("blender*/blender"), reverse=True)
+    for c in candidates:
+        if Path(c).is_file():
+            return str(c)
+    return "blender"
+
+
+def step_venv(a):
+    install_root = detect_gfx(a.gfx)
+    if not vpy().is_file():
+        base = None
+        if sys.version_info[:2] == (3, 12):
+            base = [sys.executable]
+        elif IS_WIN:
+            r = subprocess.run(["py", "-3.12", "-c", "import sys;print(sys.executable)"], capture_output=True, text=True, timeout=30)
+            if r.returncode == 0 and r.stdout.strip():
+                base = [r.stdout.strip()]
+        else:
+            w = shutil.which("python3.12")
+            if w:
+                base = [w]
+        if base is None:
+            base = [sys.executable]
+            log(f"WARNING: Python 3.12 not found, using {sys.version.split()[0]} (the proven ROCm wheels are cp312)")
+        log(f"creating venv with {base[0]}")
+        run(base + ["-m", "venv", str(ROOT / "venv")])
+    else:
+        log("venv already exists")
+    run([str(vpy()), "-m", "pip", "install", "--upgrade", "pip"])
+    dev = f"torch[device-{install_root}]=={TORCH_VERSION}" if install_root else f"torch=={TORCH_VERSION}"
+    devv = f"torchvision[device-{install_root}]=={TORCHVISION_VERSION}" if install_root else f"torchvision=={TORCHVISION_VERSION}"
+    if not install_root:
+        log("WARNING: AMD GPU architecture not recognised; installing generic ROCm wheels (pass --gfx gfxXXXX if needed)")
+    log(f"installing ROCm PyTorch ({dev}) from {TORCH_INDEX}")
+    pip_install([dev, devv], extra_args=["--index-url", TORCH_INDEX, "--extra-index-url", "https://pypi.org/simple"])
+    code = ("import torch\nprint('torch', torch.__version__, 'hip', torch.version.hip, 'gpu', torch.cuda.is_available(), "
+            "torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none')")
+    rc = run([str(vpy()), "-c", code], check=False)
+    if rc != 0:
+        log("WARNING: could not import torch in the new venv")
+
+
+def step_comfyui(a):
+    if not (comfy() / "main.py").is_file():
+        if not (comfy() / ".git").is_dir():
+            log(f"cloning ComfyUI {COMFY_TAG}")
+            run(["git", "clone", "--branch", COMFY_TAG, "--depth", "1", COMFY_REPO, str(comfy())])
+    else:
+        log("ComfyUI already present")
+    ver = "unknown"
+    try:
+        ver = subprocess.run([str(vpy()), "-c", "import torch,torchvision;print(torch.__version__);print(torchvision.__version__)"],
+                             capture_output=True, text=True, timeout=120).stdout.split()
+        lines = [x.strip() for x in ver if x.strip()]
+        constraints = comfy() / ".flow-constraints.txt"
+        constraints.write_text("\n".join(f"{n}=={v}" for n, v in zip(("torch", "torchvision"), lines[:2])) + "\n", encoding="utf-8")
+    except Exception:
+        constraints = None
+    extras = ["trimesh", "easydict", "psutil", "tqdm", "safetensors", "huggingface_hub", "hf-xet", "scipy", "numpy<2.3",
+              "einops", "timm", "kornia", "scikit-image", "pillow", "transformers"]
+    pip_install(["-r", str(comfy() / "requirements.txt")], constraints=constraints)
+    pip_install(extras, constraints=constraints)
+    log("ComfyUI requirements + pipeline extras installed")
+
+
+def step_nodes(a):
+    cn = comfy() / "custom_nodes"
+    cn.mkdir(parents=True, exist_ok=True)
+    for folder, url in NODES:
+        d = cn / folder
+        if folder == "ComfyUI-Direct3D-V3":
+            # this fork is a distribution repo: the node itself lives in its ComfyUI-Direct3D-V3/ subfolder
+            if not (d / "__init__.py").is_file() or (d / "ComfyUI-Direct3D-V3").is_dir():
+                tmp = ROOT / "downloads" / "_git_Direct3D-V3"
+                if tmp.exists():
+                    shutil.rmtree(tmp)
+                log(f"fetching {folder} <- {url} (sparse: ComfyUI-Direct3D-V3/)")
+                run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", url, str(tmp)])
+                run(["git", "-C", str(tmp), "sparse-checkout", "set", "ComfyUI-Direct3D-V3"])
+                if d.exists():
+                    shutil.rmtree(d)
+                shutil.copytree(tmp / "ComfyUI-Direct3D-V3", d)
+                shutil.rmtree(tmp, ignore_errors=True)
+            else:
+                log(f"node present: {folder}")
+            continue
+        if d.is_dir():
+            log(f"node present: {folder}")
+        else:
+            log(f"cloning {folder} <- {url}")
+            run(["git", "clone", "--depth", "1", url, str(d)])
+    torch_vers = subprocess.run([str(vpy()), "-c", "import torch,torchvision;print(torch.__version__);print(torchvision.__version__)"],
+                                capture_output=True, text=True, timeout=120).stdout.split()
+    constraints = comfy() / ".flow-constraints.txt"
+    if len([x for x in torch_vers if x.strip()]) >= 2:
+        lines = [x.strip() for x in torch_vers if x.strip()]
+        constraints.write_text("\n".join(f"{n}=={v}" for n, v in zip(("torch", "torchvision"), lines[:2])) + "\n", encoding="utf-8")
+    for folder, _ in NODES:
+        if folder == "ComfyUI-LATO2":
+            continue   # installed by its own installer in the lato2 step (AMD/ROCm uses the ComfyUI venv)
+        req = cn / folder / "requirements.txt"
+        if req.is_file():
+            pip_install(["-r", str(req)], constraints=constraints)
+    sage = cn / "ComfyUI-VecShape" / "requirements-amd-sage.txt"
+    if sage.is_file() and IS_WIN and not a.no_sage:
+        rc = run([str(vpy()), "-m", "pip", "install", "-c", str(constraints), "-r", str(sage)], check=False)
+        if rc != 0:
+            log("WARNING: optional SageAttention-ROCm packages failed to install; VecShape falls back to SDPA (auto)")
+    elif sage.is_file():
+        log("SageAttention extra skipped (non-Windows or --no-sage); VecShape uses SDPA fallback")
+
+
+def _link(src: Path, dst: Path):
+    if not src.is_file():
+        return False
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        return True
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+    return True
+
+
+def _link_tree(src_dir: Path, dst_dir: Path):
+    count = 0
+    if not src_dir.is_dir():
+        return 0
+    for p in src_dir.rglob("*"):
+        if p.is_file():
+            if _link(p, dst_dir / p.relative_to(src_dir)):
+                count += 1
+    return count
+
+
+def reuse_models(sources):
+    """Link model files that already exist under one of the given directories."""
+    if not sources:
+        return
+    for root in [Path(s) for s in sources]:
+        if not root.is_dir():
+            log(f"reuse path not found: {root}")
+            continue
+        n = 0
+        for _, _, dest in SINGLE_FILES:
+            n += int(_link(root / dest, models() / dest))
+        for _, dest, _ in SNAPSHOTS:
+            n += _link_tree(root / dest, models() / dest)
+        n += _link_tree(root / "Direct3D-V3", comfy() / "custom_nodes" / "ComfyUI-Direct3D-V3" / "models" / "Direct3D-V3")
+        for cand in (root / "repos" / "LATO.2-AMD", root):
+            if (cand / "ckpt").is_dir() and (cand / "ckpt" / "tflow.pt").is_file():
+                n += _link_tree(cand / "ckpt", models() / "lato2")
+                for p in (cand / "dino_hub" / "checkpoints").glob("*.pth") if (cand / "dino_hub" / "checkpoints").is_dir() else []:
+                    n += int(_link(p, models() / "lato2" / "dinov2" / "checkpoints" / p.name))
+                n += _link_tree(cand / "dino_hub" / "facebookresearch_dinov2_main",
+                                models() / "lato2" / "dinov2" / "facebookresearch_dinov2_main")
+                break
+        if n:
+            log(f"reused {n} files from {root}")
+
+
+def _hf_fetch(a):
+    py = str(vpy())
+    code = "import sys\nfrom huggingface_hub import hf_hub_download\nhf_hub_download(repo_id=sys.argv[1], filename=sys.argv[2], local_dir=sys.argv[3])\n"
+    for repo, fname, dest in SINGLE_FILES:
+        dst = models() / dest
+        if dst.is_file() and dst.stat().st_size > 0:
+            log(f"model present: {dest} ({dst.stat().st_size/1e9:.2f} GB)")
+            continue
+        log(f"downloading {dest}  ({repo} :: {fname})")
+        t0 = time.time()
+        run([py, "-c", code, repo, fname, str(dst.parent)])
+        if dst.is_file():
+            log(f"  done {dst.stat().st_size/1e9:.2f} GB in {time.time()-t0:.0f}s ({dst.stat().st_size/1e6/max(time.time()-t0,1):.1f} MB/s)")
+    snap_code = ("import sys\nfrom huggingface_hub import snapshot_download\n"
+                 "snapshot_download(sys.argv[1], local_dir=sys.argv[2], allow_patterns=sys.argv[3].split(','))\n")
+    for repo, dest, allow in SNAPSHOTS:
+        target = models() / dest
+        if target.is_dir() and any(target.rglob("*.safetensors")):
+            log(f"model present: {dest}")
+            continue
+        log(f"downloading snapshot {dest}  ({repo})")
+        run([py, "-c", snap_code, repo, str(target), ",".join(allow)])
+
+
+def step_models(a):
+    for d in ("diffusion_models", "text_encoders", "vae", "loras", "embeddings", "checkpoints",
+              "background_removal", "facebook", "lato2"):
+        (models() / d).mkdir(parents=True, exist_ok=True)
+    reuse_models(a.reuse_models or [])
+    if a.skip_models:
+        log("model download skipped (--skip-models)")
+        return
+    _hf_fetch(a)
+    # Direct3D-V3 checkpoints via the node's own AMD downloader (MostAadTech/Direct3D-V3-INT8 + DINOv3 encoder)
+    d3 = comfy() / "custom_nodes" / "ComfyUI-Direct3D-V3"
+    dd_dir = d3 / "models" / "Direct3D-V3"
+    need = [dd_dir / "image_encoder" / "model.safetensors", dd_dir / "shape_transformers_1536" / "model.safetensors"]
+    if all(p.is_file() for p in need):
+        log("Direct3D-V3 models present")
+    else:
+        log("downloading Direct3D-V3 INT8 models (1536 stage + DINOv3 encoder, ~4.8 GB)")
+        run([str(vpy()), str(d3 / "setup_amd.py"), "--stages", "1536"], cwd=d3)
+
+
+def step_lato2(a):
+    node = comfy() / "custom_nodes" / "ComfyUI-LATO2"
+    inst = node / "install_lato2.py"
+    if not inst.is_file():
+        raise SystemExit("ComfyUI-LATO2 is missing; run the nodes step first")
+    lato_models = models() / "lato2"
+    have_weights = (lato_models / "tflow.pt").is_file()
+    have_dino = any((lato_models / "dinov2").glob("checkpoints/*.pth")) if (lato_models / "dinov2").exists() else False
+    # the installer detects ROCm PyTorch in this venv Python and uses the venv itself as the LATO.2 runtime (no CUDA env)
+    if a.reuse_models and have_weights and have_dino:
+        steps = "repo,env,config"
+        log("LATO.2 weights reused from --reuse-models; installing code/config only (image-to-mesh helper models not fetched)")
+    else:
+        steps = "repo,env,models,config"
+        log("installing LATO.2 (code + weights 3.4 GB + DINOv2 1.1 GB + image helper models 1.7 GB)")
+    run([str(vpy()), str(inst), "--models-dir", str(lato_models), "--only", steps], cwd=node)
+
+
+def step_config(a):
+    local = ROOT / "config.local.json"
+    data = json.loads(local.read_text(encoding="utf-8")) if local.is_file() else {}
+    b = detect_blender(a.blender_path) if a.blender_path or not data.get("blender_path") else data["blender_path"]
+    if b and b != "blender" and not data.get("blender_path"):
+        data["blender_path"] = b
+    elif b == "blender":
+        data.setdefault("blender_path", "blender")
+    data.setdefault("comfyui_dir", "comfyui")
+    data.setdefault("venv_dir", "venv")
+    data.setdefault("models_dir", "comfyui/models")
+    data.setdefault("port", 8188)
+    local.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    log(f"wrote {local}  (blender_path = {data.get('blender_path')})")
+    if not Path(data.get("blender_path") or "").is_file() and data.get("blender_path") != "blender":
+        log("WARNING: Blender executable not found at blender_path; install Blender 5.2 LTS or edit config.local.json")
+
+
+STEPS = {"venv": step_venv, "comfyui": step_comfyui, "nodes": step_nodes, "models": step_models, "lato2": step_lato2, "config": step_config}
+DEFAULT_ORDER = ["venv", "comfyui", "nodes", "models", "lato2", "config"]
+
+
+def main():
+    global LOG_FILE
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", default=None, help="comma separated steps: " + ",".join(DEFAULT_ORDER))
+    ap.add_argument("--reuse-models", action="append", default=[], metavar="DIR",
+                    help="directory with already-downloaded models to hardlink from (repeatable)")
+    ap.add_argument("--gfx", default=None, help="ROCm GPU architecture for the torch extra (e.g. gfx1101)")
+    ap.add_argument("--torch-index-url", default=TORCH_INDEX)
+    ap.add_argument("--no-sage", action="store_true", help="skip optional SageAttention-ROCm/triton packages")
+    ap.add_argument("--skip-models", action="store_true", help="do not download models (reuse links only)")
+    ap.add_argument("--blender-path", default=None, help="Blender executable or folder to record in config.local.json")
+    a = ap.parse_args()
+    if a.torch_index_url != TORCH_INDEX:
+        globals()["TORCH_INDEX"] = a.torch_index_url
+    (ROOT / "logs").mkdir(exist_ok=True)
+    LOG_FILE = ROOT / "logs" / "setup.log"
+    steps = [s.strip() for s in (a.only.split(",") if a.only else DEFAULT_ORDER) if s.strip()]
+    unknown = [s for s in steps if s not in STEPS]
+    if unknown:
+        raise SystemExit(f"unknown steps: {unknown}; valid: {list(STEPS)}")
+    log(f"3DFlow-AMD setup  (steps: {', '.join(steps)})")
+    names = detect_gpu_names()
+    log("GPUs: " + ("; ".join(names) if names else "not detected") + f" -> ROCm extra: {detect_gfx(a.gfx) or 'auto'}")
+    for s in steps:
+        log(f"=== step: {s}")
+        STEPS[s](a)
+    log("setup finished. Next: python scripts/check.py  ->  python scripts/run_pipeline.py")
+
+
+if __name__ == "__main__":
+    main()

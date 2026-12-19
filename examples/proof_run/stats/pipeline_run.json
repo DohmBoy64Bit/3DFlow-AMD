@@ -1,0 +1,107 @@
+{
+ "note": "Merged proof-run timings from the stage-by-stage run in this repo (RX 7800 XT, ROCm 10.2, ComfyUI v0.49.0, Blender 5.2, fresh venv + ComfyUI + nodes, models hardlinked from the earlier proof setup). Other desktop apps held ~6 GB VRAM during the run, so the 1408 px Qwen 2.1 A-pose edit ran at ~120 s/it (48 min) instead of ~10 min on a quiet desktop; the 2511 views and later stages ran at normal speed on fresh server processes.",
+ "concept": {
+  "seconds": 310.4,
+  "note": "first run, logs/run_console_concept_attempt.log"
+ },
+ "turnaround": {
+  "seconds": 3736.9,
+  "front_apose_seconds": 3272.7,
+  "views_seconds": 443.6,
+  "note": "02a A-pose edit 3272.7 s; server restart; 02b four 2511 views 443.6 s"
+ },
+ "image_to_3d": {
+  "seconds": 2269.8,
+  "coarse_mb": 26.8,
+  "refined_mb": 242.8,
+  "note": "VecShape coarse + Direct3D-V3 multiview 1536"
+ },
+ "cleanup": {
+  "seconds": 69.3,
+  "raw_mb": 7.2,
+  "clean_mb": 5.4,
+  "after": {
+   "verts": 149998,
+   "faces": 299992,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "components": 1,
+   "watertight": true,
+   "winding_consistent": true,
+   "euler": 2
+  }
+ },
+ "retopo": {
+  "quadriflow": {
+   "glb": "05_retopo/character_lowpoly_quadriflow.glb",
+   "seconds": 8.5
+  },
+  "lato2": {
+   "glb": "05_retopo/character_lowpoly_lato2.glb",
+   "seconds": 133.1
+  },
+  "chosen": "quadriflow",
+  "seconds": 141.6
+ },
+ "uv": {
+  "low": "06_uv/character_lowpoly_uv.glb",
+  "high": "06_uv/character_highpoly_uv.glb",
+  "low_mb": 0.23,
+  "high_mb": 32.39,
+  "seconds": 42.7
+ },
+ "texture": {
+  "glb": "07_texture\\character_highpoly_textured.glb",
+  "mb": 48.98,
+  "pngs": [
+   "albedo_00001.png",
+   "metallic_00001.png",
+   "roughness_00001.png",
+   "views_albedo_00001.png",
+   "views_albedo_00002.png",
+   "views_albedo_00003.png",
+   "views_albedo_00004.png",
+   "views_albedo_00005.png",
+   "views_albedo_00006.png"
+  ],
+  "seconds": 286.9,
+  "note": "accepted run: UltraTex extra_views ON, right/back/left references at native 1024; 286.9 s. (An earlier run with 512-resized extra references produced grey dropouts on the back tile; see docs/PROOF.md.)"
+ },
+ "bake": {
+  "maps_mb": {
+   "basecolor": 9.75,
+   "normal": 10.53,
+   "roughness": 1.23,
+   "metallic": 0.01
+  },
+  "ao_png_mb": 2.89,
+  "final_lowpoly": "08_bake\\character_final_textured_lowpoly.glb",
+  "final_mb": 24.54,
+  "seconds": 64.3
+ },
+ "rig": {
+  "glb": "09_rig\\character_rigged.glb",
+  "mb": 24.66,
+  "seconds": 8.2
+ },
+ "animation": {
+  "glb": "10_animation\\cinder_warden.glb",
+  "mb": 25.09,
+  "clips": "10_animation\\cinder_warden_clips.json",
+  "proof_frames": 36,
+  "seconds": 38.1
+ },
+ "finalize": {
+  "final": {
+   "cinder_warden_animated.glb": 25.09,
+   "cinder_warden_clips.json": 0.0,
+   "cinder_warden_rigged_textured.glb": 24.66
+  },
+  "previews": {
+   "textured": "previews/final_textured_*.png",
+   "rigged": "previews/final_rigged_*.png"
+  },
+  "seconds": 21.5
+ },
+ "_total_stage_seconds": 6989.7
+}

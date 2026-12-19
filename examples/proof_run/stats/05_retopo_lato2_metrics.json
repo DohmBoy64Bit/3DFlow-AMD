@@ -1,0 +1,20 @@
+{
+ "file": "05_retopo/character_lowpoly_lato2.glb",
+ "verts": 5194,
+ "faces": 10384,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "components": 2,
+ "component_face_sizes": [
+  10288,
+  96
+ ],
+ "watertight": true,
+ "winding_consistent": false,
+ "euler": 2,
+ "extents": [
+  0.9082,
+  0.9514,
+  0.3185
+ ]
+}

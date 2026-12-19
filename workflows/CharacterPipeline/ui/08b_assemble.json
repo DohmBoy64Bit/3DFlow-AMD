@@ -1,0 +1,1014 @@
+{
+ "id": "d9a34c55-fd1e-42fa-850f-f8fd9d2dd111",
+ "revision": 0,
+ "last_node_id": 21,
+ "last_link_id": 8,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "Load3DAdvanced",
+   "pos": [
+    46,
+    80
+   ],
+   "size": [
+    300,
+    600
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Load3DAdvanced",
+    "Camera Config": {
+     "cameraType": "perspective",
+     "fov": 35,
+     "hasCustomUp": false
+    },
+    "Light Config": {
+     "intensity": 3,
+     "hdri": {
+      "enabled": false,
+      "hdriPath": "",
+      "showAsBackground": false,
+      "intensity": 1
+     }
+    },
+    "Scene Config": {
+     "showGrid": true,
+     "backgroundColor": "#282828",
+     "backgroundImage": "",
+     "backgroundRenderMode": "tiled",
+     "models": []
+    }
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_file",
+     "locked": null,
+     "name": "model_file",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "model_file"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "viewport_state",
+     "locked": null,
+     "name": "viewport_state",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD_3D_ADVANCED",
+     "widget": {
+      "name": "viewport_state"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      1
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d_info",
+     "locked": null,
+     "name": "model_3d_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_MODEL_INFO",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "camera_info",
+     "locked": null,
+     "name": "camera_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_CAMERA",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    }
+   ],
+   "title": "Low-poly UV GLB (cp_lowpoly_uv.glb)",
+   "widgets_values": [
+    "cp_lowpoly_uv.glb",
+    "",
+    1024,
+    1024
+   ],
+   "widgets_values_named": {
+    "model_file": "cp_lowpoly_uv.glb",
+    "viewport_state": "",
+    "width": 1024,
+    "height": 1024
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 2,
+   "type": "Get3DComponents",
+   "pos": [
+    558,
+    80
+   ],
+   "size": [
+    283.8,
+    26
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Get3DComponents"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+     "pos": null,
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      2
+     ]
+    }
+   ],
+   "title": "Get 3D Components · low-poly mesh",
+   "color": "#8a2f7a"
+  },
+  {
+   "id": 10,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    724
+   ],
+   "size": [
+    270,
+    102
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      3
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Base colour (cp_basecolor.png)",
+   "widgets_values": [
+    "cp_basecolor.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_basecolor.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 11,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    870
+   ],
+   "size": [
+    270,
+    102
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      4
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Normal (cp_normal.png)",
+   "widgets_values": [
+    "cp_normal.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_normal.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 12,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    1016
+   ],
+   "size": [
+    270,
+    102
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      5
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Roughness (cp_roughness.png)",
+   "widgets_values": [
+    "cp_roughness.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_roughness.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 13,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    1162
+   ],
+   "size": [
+    270,
+    102
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      6
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Metallic (cp_metallic.png)",
+   "widgets_values": [
+    "cp_metallic.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_metallic.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 14,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    1308
+   ],
+   "size": [
+    270,
+    102
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      7
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Occlusion · Cycles AO (cp_ao.png)",
+   "widgets_values": [
+    "cp_ao.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_ao.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 20,
+   "type": "ApplyTextureToMesh",
+   "pos": [
+    887.8,
+    80
+   ],
+   "size": [
+    192.4234375,
+    126
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ApplyTextureToMesh"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "link": 2
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "base_color",
+     "locked": null,
+     "name": "base_color",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "metallic",
+     "locked": null,
+     "name": "metallic",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 6
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "roughness",
+     "locked": null,
+     "name": "roughness",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 5
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "occlusion",
+     "locked": null,
+     "name": "occlusion",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 7
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "normal_map",
+     "locked": null,
+     "name": "normal_map",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      8
+     ]
+    }
+   ],
+   "title": "Apply Texture To Mesh",
+   "color": "#8a2f7a"
+  },
+  {
+   "id": 21,
+   "type": "SaveGLB",
+   "pos": [
+    1126.2,
+    80
+   ],
+   "size": [
+    400,
+    550
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveGLB"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+     "pos": null,
+     "link": 8
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PREVIEW_3D",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "title": "SAVE · 08_bake/final_lowpoly",
+   "widgets_values": [
+    "08_bake/final_lowpoly",
+    ""
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "08_bake/final_lowpoly",
+    "image": ""
+   },
+   "color": "#8a2f7a"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "FILE_3D"
+  ],
+  [
+   2,
+   2,
+   0,
+   20,
+   0,
+   "MESH"
+  ],
+  [
+   3,
+   10,
+   0,
+   20,
+   1,
+   "IMAGE"
+  ],
+  [
+   4,
+   11,
+   0,
+   20,
+   5,
+   "IMAGE"
+  ],
+  [
+   5,
+   12,
+   0,
+   20,
+   3,
+   "IMAGE"
+  ],
+  [
+   6,
+   13,
+   0,
+   20,
+   2,
+   "IMAGE"
+  ],
+  [
+   7,
+   14,
+   0,
+   20,
+   4,
+   "IMAGE"
+  ],
+  [
+   8,
+   20,
+   0,
+   21,
+   0,
+   "MESH"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "8 · INPUTS — low GLB + maps",
+   "bounding": [
+    0,
+    0,
+    392,
+    1456
+   ],
+   "color": "#2f5d8a",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "8b · ASSEMBLE — ApplyTextureToMesh (+AO)",
+   "bounding": [
+    512,
+    0,
+    1060.2,
+    676
+   ],
+   "color": "#8a2f7a",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.5,
+   "offset": [
+    40,
+    40
+   ]
+  },
+  "reroutes": null
+ },
+ "version": 0.4
+}

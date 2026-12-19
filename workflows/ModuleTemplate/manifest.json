@@ -1,0 +1,10 @@
+{
+  "name": "ModuleTemplate",
+  "description": "Copy this folder to workflows/<YourPipeline>/ to add a new pipeline (props, image generation only, ...). Each pipeline is a folder with api/, ui/, layout/ and a manifest.json; scripts/build_workflows.py-style generators, scripts/layout_ui.py and the runner look at workflows/*/.",
+  "entrypoint": "api/example_text_to_image.json",
+  "workflows": [
+    {"id": "example_text_to_image", "title": "Example — text-to-image with Qwen Image 2.1 (same node stack as 01_concept)",
+     "api": "api/example_text_to_image.json", "ui": "ui/example_text_to_image.json", "layout": "layout/example_text_to_image.json",
+     "stages_in": [], "outputs": ["module_example/prop"]}
+  ]
+}

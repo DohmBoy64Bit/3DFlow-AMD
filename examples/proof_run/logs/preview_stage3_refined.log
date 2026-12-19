@@ -1,0 +1,18 @@
+02:32:59 | INFO: Data are loaded, start creating Blender stuff
+02:32:59 | INFO: Blender create Mesh node 0
+02:33:06 | INFO: glTF import finished in 7.54s
+F:\Projects\3DFlow-AMD\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(name); mat.use_nodes = True
+F:\Projects\3DFlow-AMD\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+00:13.312  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:21.718  render           | Saved: 'C:\previews\stage3_direct3d_front.png'
+00:28.984  render           | Saved: 'C:\previews\stage3_direct3d_three_quarter.png'
+RENDERED previews\stage3_direct3d_front.png
+RENDERED previews\stage3_direct3d_three_quarter.png
+IMGSTATS {"stage3_direct3d_front.png": {"mean": 90.5, "p99": 154.0, "frac_gt_250": 0.0, "max": 184}, "stage3_direct3d_three_quarter.png": {"mean": 91.5, "p99": 154.0, "frac_gt_250": 0.0, "max": 163}}
+STATS {"file": "03_image_to_3d\\direct3d_refined.glb", "armatures": [], "actions": [], "bbox_min": [-0.4485788941383362, -0.15390372276306152, -0.4742693603038788], "bbox_max": [0.44956839084625244, 0.15550217032432556, 0.47782039642333984], "extents": [0.8981472849845886, 0.3094058930873871, 0.952089786529541], "materials": 1, "images": 0, "render_mode": "clay-override", "view_transform": "AgX", "exposure": 0.0, "light_scale_total": 0.25, "image_stats": {"stage3_direct3d_front.png": {"mean": 90.5, "p99": 154.0, "frac_gt_250": 0.0, "max": 184}, "stage3_direct3d_three_quarter.png": {"mean": 91.5, "p99": 154.0, "frac_gt_250": 0.0, "max": 163}}}
+OBJSTATS [{"name": "Mesh_0", "verts": 6702956, "polys": 13529800, "tris": 13529800, "materials": ["Material_0"], "uv_layers": 0, "vertex_groups": 0, "modifiers": []}]
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

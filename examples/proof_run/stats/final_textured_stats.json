@@ -1,0 +1,60 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD\\08_bake\\character_final_textured_lowpoly.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 5609,
+   "polys": 8160,
+   "tris": 8160,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.45059725642204285,
+  -0.15449771285057068,
+  -0.4773746728897095
+ ],
+ "bbox_max": [
+  0.45080187916755676,
+  0.15766005218029022,
+  0.4736105799674988
+ ],
+ "extents": [
+  0.9013991355895996,
+  0.3121577501296997,
+  0.9509852528572083
+ ],
+ "materials": 1,
+ "images": 3,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "final_textured_front.png": {
+   "mean": 89.4,
+   "p99": 118.0,
+   "frac_gt_250": 0.0,
+   "max": 223
+  },
+  "final_textured_three_quarter.png": {
+   "mean": 91.9,
+   "p99": 121.0,
+   "frac_gt_250": 0.0,
+   "max": 221
+  },
+  "final_textured_back.png": {
+   "mean": 88.9,
+   "p99": 117.0,
+   "frac_gt_250": 0.0,
+   "max": 217
+  }
+ }
+}

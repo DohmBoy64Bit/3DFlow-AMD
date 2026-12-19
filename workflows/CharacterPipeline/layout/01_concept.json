@@ -1,0 +1,36 @@
+{
+ "workflow": "01_concept",
+ "rows": [
+  [
+   "g1"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "1 · CONCEPT — Qwen Image 2.1 text-to-image (1408², 25 steps, cfg 1.0)",
+   "color": "#31679e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Qwen 2.1 UNet · int8_convrot",
+  "2": "KV Cache · auto",
+  "3": "CLIP · Qwen3-VL 8B int8",
+  "4": "VAE · Qwen 2.1",
+  "5": "Prompt · Concept › negative empty",
+  "6": "Empty Latent 1408 × 1408",
+  "7": "KSampler · 25 st · cfg 1 · seed 101",
+  "8": "VAE Decode",
+  "9": "SAVE · 01_concept/concept"
+ }
+}

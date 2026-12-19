@@ -1,0 +1,78 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD\\05_retopo\\character_lowpoly_lato2.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 5194,
+   "polys": 10384,
+   "tris": 10384,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 0,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.45416706800460815,
+  -0.15815843641757965,
+  -0.4728095531463623
+ ],
+ "bbox_max": [
+  0.45402249693870544,
+  0.16033609211444855,
+  0.47863227128982544
+ ],
+ "extents": [
+  0.9081895351409912,
+  0.3184945285320282,
+  0.9514418244361877
+ ],
+ "materials": 1,
+ "images": 0,
+ "render_mode": "clay-override",
+ "view_transform": "AgX",
+ "exposure": 0.0,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage5_lato2_front.png": {
+   "mean": 91.8,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 187
+  },
+  "stage5_lato2_front_wire.png": {
+   "mean": 85.2,
+   "p99": 151.0,
+   "frac_gt_250": 0.0,
+   "max": 183
+  },
+  "stage5_lato2_three_quarter.png": {
+   "mean": 92.6,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 164
+  },
+  "stage5_lato2_three_quarter_wire.png": {
+   "mean": 86.4,
+   "p99": 152.0,
+   "frac_gt_250": 0.0,
+   "max": 165
+  },
+  "stage5_lato2_back.png": {
+   "mean": 88.7,
+   "p99": 148.0,
+   "frac_gt_250": 0.0,
+   "max": 179
+  },
+  "stage5_lato2_back_wire.png": {
+   "mean": 83.2,
+   "p99": 144.0,
+   "frac_gt_250": 0.0,
+   "max": 179
+  }
+ }
+}

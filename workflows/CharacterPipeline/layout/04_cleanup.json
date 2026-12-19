@@ -1,0 +1,30 @@
+{
+ "workflow": "04_cleanup",
+ "rows": [
+  [
+   "g1"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "4 · CLEANUP — MeshQuad Reconstruct → WTiVo Watertight → LODTailor Trimmer 300k",
+   "color": "#6a55b0",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Input refined GLB (cp_refined.glb)",
+  "2": "Get 3D Components",
+  "3": "MeshQuad Reconstruct · res 512, band 1.0",
+  "4": "WTiVo Watertight · 512 → 512, keep_all",
+  "5": "LODTailor Trimmer → 300k · 3 passes · voxel rebuild",
+  "6": "SAVE · 04_cleanup/clean_raw_300k"
+ }
+}

@@ -1,0 +1,86 @@
+# 3DFlow-AMD — Local Character Pipeline for AMD GPUs (ROCm)
+
+Concept image → turnaround → image-to-3D → cleanup → retopology → UVs → AI texturing (UltraTex) → baking → rigging →
+animation, run entirely on a local AMD GPU with ComfyUI + Blender. Self-contained: `setup.py` installs the Python venv
+(ROCm PyTorch), ComfyUI v0.49.0, every custom node and every model **inside this folder**.
+
+Proven end to end on an **AMD Radeon RX 7800 XT 16 GB (gfx1101, ROCm 10.2 / HIP 7.17, Windows 11)** with ComfyUI
+v0.49.0 and Blender 5.2 LTS — producing the "Cinder Warden" character (8,160 tris, 25-bone Mixamo skin, 10 animation
+clips, 3 PBR textures). Evidence: [`docs/PROOF.md`](docs/PROOF.md) and [`examples/proof_run/`](examples/proof_run/).
+
+## Quick start
+
+```powershell
+# 0. Prerequisites: Python 3.12, git, Blender 5.2 LTS (in its standard install location or on PATH), AMD GPU with current driver
+python setup.py                     # one-shot setup: venv + ROCm torch, ComfyUI v0.49.0, nodes, models, LATO.2, config
+python scripts/serve.py start       # start ComfyUI (venv Python, --cache-none, unbuffered, ROCm env)
+python scripts/check.py --live      # static + live validation (node classes, inputs, workflows, models)
+python scripts/run_pipeline.py      # one command: concept -> turnaround -> 3D -> cleanup -> retopo -> UV -> texture -> bake -> rig -> animation
+```
+
+or after setup, just: `pwsh -NoProfile -File scripts\run_pipeline.ps1` (Linux: `sh scripts/run_pipeline.sh`).
+Setup flags: `--reuse-models DIR` (hardlink models already downloaded elsewhere), `--only venv,comfyui,nodes,models,lato2,config`,
+`--gfx gfx1101` (auto-detected otherwise), `--no-sage` (skip optional SageAttention-ROCm), `--skip-models`.
+Everything is downloaded **one file at a time** (sequential), and everything lands inside this folder.
+
+Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each
+Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
+
+## What's in the box
+
+| Path | Contents |
+|---|---|
+| `setup.py` | Installs venv + ROCm PyTorch 2.15.0+rocm10.2.0, ComfyUI v0.49.0, requirements, 8 custom nodes, all models, LATO.2 (ZGltYQ/ComfyUI-LATO2), detects Blender, writes `config.local.json`. |
+| `scripts/` | `run_pipeline.py` (one-command runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `build_workflows.py`, `build_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
+| `workflows/CharacterPipeline/` | `api/` (API-format ComfyUI graphs), `ui/` (laid-out UI workflows ready to open in ComfyUI), `layout/` (layout specs), `manifest.json` |
+| `workflows/ModuleTemplate/` | Skeleton + example for adding another pipeline (props, image-only, ...) — see `docs/MODULES.md` |
+| `01_concept` … `10_animation`, `final/`, `logs/`, `previews/` | Stage outputs, final deliverables, logs, proof renders (created at runtime; git-ignored) |
+| `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `PROOF.md` (proof-run evidence ledger) |
+| `examples/proof_run/` | Small artefacts of the proof run: previews, stats JSONs, clips JSON, logs |
+| `CLAUDE.md` | Agent-facing instructions for this pipeline on AMD (hardware, stack, rules, quirks) |
+
+## Pipeline stages (workflows + scripts)
+
+| Stage | Workflow (`workflows/CharacterPipeline/`) | Script (when outside ComfyUI) |
+|---|---|---|
+| 1 Concept | `01_concept` — Qwen Image 2.1 (1408², 25 steps, cfg 1.0) | — |
+| 2 Turnaround | `02a_front_apose` — Qwen 2.1 A-pose edit; `02b_turnaround_views` — Qwen-Image-Edit-2511 with Angles + Lightning LoRAs ×4 views (back, right, three-quarter, left). Two graphs so the 19.5 GB 2511 stack has the GPU/RAM to itself. | — |
+| 3 Image to 3D | `03_image_to_3d` — BiRefNet masks → VecShape (512, 50 steps) → Direct3D-V3 multiview refine (1536, 8 steps, dual contouring, front+back+right) | — |
+| 4 Cleanup | `04_cleanup` — MeshQuad Reconstruct → WTiVo Watertight → LODTailor Trimmer 300k | `cleanup_islands.py` (0.5% floaters + manifold check) |
+| 5 Retopo (two equal variants) | `05a_retopo_lato2` — LATO.2 Low-Poly Remesh node (ZGltYQ/ComfyUI-LATO2) | `blender_quadriflow.py --faces 4400` (variant B) |
+| 6 UVs | — | `blender_uv_chart.py` (directional charting + unwrap + pack; low + high) |
+| 7 Texture | `07_texture` — UltraTex FLUX.2 klein 9B, **extra_views ON** (front reference + right/back/left required), bake 4096 | — |
+| 8 Bake | `08a_bake` — BakeForger (normal/base colour 4096, roughness/metallic 2048, fallback ALWAYS); `08b_assemble` — ApplyTextureToMesh + AO | `blender_bake_ao.py` (Cycles AO 2048/64) |
+| 9 Rig | `09_rig` — SkinTokens (Mixamo, articulation, 10 beams) | — |
+| 10 Animation | — | `blender_animate.py` (10 clips, 24 fps, analytic leg IK), `blender_anim_proof.py`, `contact_sheets.py` |
+| End-to-end A | `e2e_partA_concept_to_cleanup` — concept **or 1B uploaded image** (switch node) → A-pose → 4 views → VecShape → Direct3D → cleanup | — |
+| End-to-end B | `e2e_partB_bake_assemble_rig` — BakeForger → ApplyTextureToMesh (+AO) → SkinTokens → SaveGLB | — |
+
+Every workflow exists twice: `api/<name>.json` (API format, as submitted) and `ui/<name>.json` (UI format for ComfyUI's
+graph editor, laid out in coloured stage groups, copied to `comfyui/user/default/workflows/CharacterPipeline/`).
+Workflows contain no machine-specific paths: inputs are `cp_*` names staged into `comfyui/input/`, and Blender nodes
+use the portable `"blender_path": "blender"` placeholder that the runner replaces with your configured Blender.
+
+## AMD notes
+
+- **ROCm PyTorch**: `torch[device-gfxXXXX]==2.15.0+rocm10.2.0`, `torchvision[device-gfxXXXX]==0.29.2+rocm10.2.0` from
+  `https://stable.repo.amd.com/rocm/whl-next/` (GPU architecture auto-detected from the GPU name or `--gfx`).
+- **Never** set `PYTORCH_HIP_ALLOC_CONF`/`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` — it balloons host RAM and
+  hangs on this ROCm/Windows build. `serve.py` and the LATO.2 runtime do not set it.
+- Optional SageAttention-ROCm (`ComfyUI-VecShape/requirements-amd-sage.txt`: `sageattention-rocm`, `triton-windows`,
+  `rocm-sdk-devel`) is installed on Windows; without it VecShape/Direct3D fall back to SDPA (`auto`).
+- Custom AMD forks (public, under `DohmBoy64Bit`):
+  [VecShape-ComfyUI-nodes-AMD](https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD),
+  [Direct3D-V3_Comfyui_Nodes_AMD](https://github.com/DohmBoy64Bit/Direct3D-V3_Comfyui_Nodes_AMD),
+  [ComfyUI-WTiVo-WatertightVoxel-AMD](https://github.com/DohmBoy64Bit/ComfyUI-WTiVo-WatertightVoxel-AMD),
+  [ComfyUI-Mesh-Quad-Reconstruct](https://github.com/DohmBoy64Bit/ComfyUI-Mesh-Quad-Reconstruct),
+  [LODTailor-Bake-Forger](https://github.com/DohmBoy64Bit/LODTailor-Bake-Forger),
+  [LODTailor-The-Mesh-Trimmer-ComfyuiNode](https://github.com/DohmBoy64Bit/LODTailor-The-Mesh-Trimmer-ComfyuiNode).
+  Upstream: [ComfyUI-SkinTokens](https://github.com/Aero-Ex/ComfyUI-SkinTokens),
+  [ComfyUI-LATO2](https://github.com/ZGltYQ/ComfyUI-LATO2), ComfyUI `v0.49.0`.
+- `ComfyUI-GGUF` is intentionally not installed (`int8_convrot` models run natively via `comfy_kitchen`).
+
+## Licence
+
+MIT for this repository's own code and docs (see `LICENSE`); third-party projects, models and weights keep their own
+licences (noted in `LICENSE`). PixelArtistry's original article describes the reference pipeline.

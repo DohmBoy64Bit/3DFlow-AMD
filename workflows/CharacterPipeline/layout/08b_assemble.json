@@ -1,0 +1,43 @@
+{
+ "workflow": "08b_assemble",
+ "rows": [
+  [
+   "g1",
+   "g2"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "8 · INPUTS — low GLB + maps",
+   "color": "#2f5d8a",
+   "nodes": [
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+   ]
+  },
+  "g2": {
+   "title": "8b · ASSEMBLE — ApplyTextureToMesh (+AO)",
+   "color": "#8a2f7a",
+   "nodes": [
+    "2",
+    "20",
+    "21"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Low-poly UV GLB (cp_lowpoly_uv.glb)",
+  "10": "Base colour (cp_basecolor.png)",
+  "11": "Normal (cp_normal.png)",
+  "12": "Roughness (cp_roughness.png)",
+  "13": "Metallic (cp_metallic.png)",
+  "14": "Occlusion · Cycles AO (cp_ao.png)",
+  "2": "Get 3D Components · low-poly mesh",
+  "20": "Apply Texture To Mesh",
+  "21": "SAVE · 08_bake/final_lowpoly"
+ }
+}

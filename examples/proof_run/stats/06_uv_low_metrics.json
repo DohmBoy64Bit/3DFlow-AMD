@@ -1,0 +1,23 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD\\05_retopo\\character_lowpoly_quadriflow.glb",
+ "verts": 4082,
+ "faces": 8160,
+ "direction_buckets": 14,
+ "charts_after_direction_split": 1207,
+ "charts_after_merge": 93,
+ "min_faces_merge": 20,
+ "uv_islands": 93,
+ "uv_signed_area_sum": 0.5590689215506484,
+ "uv_inverted_faces": 0,
+ "uv_atlas_coverage_1024": 0.5591,
+ "uv_min": [
+  0.0023,
+  0.0027
+ ],
+ "uv_max": [
+  0.9866,
+  0.9978
+ ],
+ "uv_faces_outside_0_1": 0,
+ "seconds": 2.4
+}

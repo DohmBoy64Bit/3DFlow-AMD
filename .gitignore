@@ -1,0 +1,43 @@
+# ---- runtime installed by setup.py (never committed) ----
+/venv/
+/comfyui/
+/downloads/
+/config.local.json
+
+# ---- generated run artefacts (live outside git; small proofs live in examples/proof_run/) ----
+/logs/
+/previews/
+/final/
+/01_concept/*
+!/01_concept/.gitkeep
+/02_turnaround/*
+!/02_turnaround/.gitkeep
+/03_image_to_3d/*
+!/03_image_to_3d/.gitkeep
+/04_cleanup/*
+!/04_cleanup/.gitkeep
+/05_retopo/*
+!/05_retopo/.gitkeep
+/06_uv/*
+!/06_uv/.gitkeep
+/07_texture/*
+!/07_texture/.gitkeep
+/08_bake/*
+!/08_bake/.gitkeep
+/09_rig/*
+!/09_rig/.gitkeep
+/10_animation/*
+!/10_animation/.gitkeep
+
+# ---- python ----
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

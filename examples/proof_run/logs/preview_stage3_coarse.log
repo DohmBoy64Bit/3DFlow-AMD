@@ -1,0 +1,18 @@
+02:32:25 | INFO: Data are loaded, start creating Blender stuff
+02:32:25 | INFO: Blender create Mesh node 0
+02:32:25 | INFO: glTF import finished in 0.64s
+F:\Projects\3DFlow-AMD\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(name); mat.use_nodes = True
+F:\Projects\3DFlow-AMD\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+00:02.828  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:13.016  render           | Saved: 'C:\previews\stage3_vecshape_front.png'
+00:21.281  render           | Saved: 'C:\previews\stage3_vecshape_three_quarter.png'
+RENDERED previews\stage3_vecshape_front.png
+RENDERED previews\stage3_vecshape_three_quarter.png
+IMGSTATS {"stage3_vecshape_front.png": {"mean": 90.6, "p99": 154.0, "frac_gt_250": 0.0, "max": 183}, "stage3_vecshape_three_quarter.png": {"mean": 91.5, "p99": 155.0, "frac_gt_250": 0.0, "max": 164}}
+STATS {"file": "03_image_to_3d\\vecshape_coarse.glb", "armatures": [], "actions": [], "bbox_min": [-0.943852961063385, -0.32192516326904297, -1.0004628896713257], "bbox_max": [0.9444458484649658, 0.3302805423736572, 0.9993133544921875], "extents": [1.888298749923706, 0.6522057056427002, 1.9997762441635132], "materials": 1, "images": 0, "render_mode": "clay-override", "view_transform": "AgX", "exposure": 0.0, "light_scale_total": 0.25, "image_stats": {"stage3_vecshape_front.png": {"mean": 90.6, "p99": 154.0, "frac_gt_250": 0.0, "max": 183}, "stage3_vecshape_three_quarter.png": {"mean": 91.5, "p99": 155.0, "frac_gt_250": 0.0, "max": 164}}}
+OBJSTATS [{"name": "Mesh_0", "verts": 744293, "polys": 1488870, "tris": 1488870, "materials": ["Material_0"], "uv_layers": 0, "vertex_groups": 0, "modifiers": []}]
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

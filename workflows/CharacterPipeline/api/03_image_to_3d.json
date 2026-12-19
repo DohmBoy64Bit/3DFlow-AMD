@@ -1,0 +1,188 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_front_apose.png"
+  }
+ },
+ "2": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_back.png"
+  }
+ },
+ "3": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_right_side.png"
+  }
+ },
+ "4": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "4",
+    0
+   ],
+   "image": [
+    "1",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "6": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "4",
+    0
+   ],
+   "image": [
+    "2",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "7": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "4",
+    0
+   ],
+   "image": [
+    "3",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "8": {
+  "class_type": "VecShapeModelLoader",
+  "inputs": {
+   "model": "VecShape_int8",
+   "dit_attention": "auto",
+   "decoder_attention": "auto",
+   "dit_matmul": "fp16_accum",
+   "decoder_matmul": "fp16_accum",
+   "dinov2": "facebook/dinov2-large"
+  }
+ },
+ "9": {
+  "class_type": "VecShapeSampler",
+  "inputs": {
+   "vecshape_model": [
+    "8",
+    0
+   ],
+   "image": [
+    "1",
+    0
+   ],
+   "seed": 0,
+   "steps": 50,
+   "guidance_scale": 5.0,
+   "num_latents": 4096,
+   "mask_mode": "foreground is white (RemoveBackground)",
+   "keep_on_gpu": false,
+   "mask": [
+    "5",
+    0
+   ]
+  }
+ },
+ "10": {
+  "class_type": "VecShapeDecode",
+  "inputs": {
+   "vecshape_model": [
+    "8",
+    0
+   ],
+   "latents": [
+    "9",
+    0
+   ],
+   "resolution": 512,
+   "chunk_size": 32768,
+   "band_width": 0.95,
+   "marching_cubes": "auto",
+   "keep_on_gpu": false
+  }
+ },
+ "11": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "10",
+    0
+   ],
+   "filename_prefix": "03_image_to_3d/vecshape_coarse"
+  }
+ },
+ "12": {
+  "class_type": "Direct3DV3RefineMultiview",
+  "inputs": {
+   "resolution": 1536,
+   "start_from": "same as resolution",
+   "steps": 8,
+   "guidance": 4.0,
+   "seed": 0,
+   "speed": "lossless",
+   "max_tokens": 150000,
+   "fit_large_meshes": true,
+   "sharp_edges": true,
+   "save_file": true,
+   "file_format": "glb",
+   "filename_prefix": "3d/e2e_direct3d_refined",
+   "multiview_speed": "quality",
+   "guidance_method": "cfg",
+   "skip_guidance_last_steps": 0,
+   "mesh": [
+    "10",
+    0
+   ],
+   "image": [
+    "1",
+    0
+   ],
+   "mask": [
+    "5",
+    0
+   ],
+   "back_image": [
+    "2",
+    0
+   ],
+   "back_mask": [
+    "6",
+    0
+   ],
+   "right_image": [
+    "3",
+    0
+   ],
+   "right_mask": [
+    "7",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "12",
+    0
+   ],
+   "filename_prefix": "03_image_to_3d/direct3d_refined"
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "3",
+    0
+   ],
+   "prompt": "A hulking armoured brute warrior called the Cinder Warden. Soot-blackened iron plate armour with riveted edges, a round glowing ember-orange core embedded in the centre of the breastplate casting warm orange light on the surrounding metal, a horned iron great-helm with a narrow glowing eye slit, heavy layered pauldrons, thick gauntlets, a short tattered crimson waist cloth to mid-thigh, iron greaves and heavy boots. Ash-grey skin visible at the upper arms, short dark beard. Palette: charcoal black, burnt iron grey, ember orange glow, crimson cloth accents. Full-body character concept art, front view, standing in a clean A-pose: arms straight and angled 45 degrees away from the torso, hands open and empty, legs shoulder-width apart with a clear gap between the legs, feet flat on the ground, entire character visible from head to toe and centered. Square 1:1 composition, plain flat neutral mid-grey background, soft even studio lighting, no cast shadows, no text, no watermark. Stylized hand-painted game character, chunky heroic proportions, strong readable silhouette, clean painted colour blocks with soft gradients and crisp edges.",
+   "negative_prompt": "",
+   "resolution": 1024
+  }
+ },
+ "6": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1408,
+   "height": 1408,
+   "batch_size": 1
+  }
+ },
+ "7": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "6",
+    0
+   ],
+   "seed": 101,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "7",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ],
+   "filename_prefix": "01_concept/concept"
+  }
+ }
+}
