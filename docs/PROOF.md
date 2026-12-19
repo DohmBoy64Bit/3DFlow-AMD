@@ -166,6 +166,20 @@ example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 
 - `ModuleTemplate` example text-to-image workflow passes the same checks (`ui/example_text_to_image.json`, screenshot in
   `ui_previews/example_text_to_image.png`); it was not executed in this run.
 
+## Added after the proof run — optional negative prompts
+Optional negative-prompt support was added after the proof run as a runner/parameter hook, not a graph change: the
+checked-in workflows keep `negative_prompt: ""` and `cfg: 1.0`, so the proof results above remain the output of those
+proven settings. `scripts/run_pipeline.py` now accepts `--negative TEXT` / `--cfg N` (patched in memory into
+`01_concept` and `02a_front_apose`: `TextEncodeQwenImage21` node 5 `negative_prompt`, KSampler node 7 `cfg`; cfg
+auto-raises 1.0 → 3.0 if omitted) and `--views-negative` / `--views-cfg` for `02b_turnaround_views` (negative
+`TextEncodeQwenImageEditPlus` nodes 32/42/52/62, KSamplers 34/44/54/64; **experimental** because the Lightning 4-step
+LoRA is distilled for cfg 1.0; auto 2.0). `07_texture` (UltraTex) has no negative-prompt path and is never patched.
+The same values can be set under `generation` in `config.local.json`. This feature was validated statically
+(`py_compile`, `scripts/check.py`, unit check of the in-memory patching on the checked-in API graphs) but **not
+re-executed on the GPU** because the runtime had been cleaned; any run using it records the overrides in
+`logs/pipeline_run.json` (`generation`, `_generation_overrides`) so it is visibly a deviation from the proven cfg 1.0
+baseline.
+
 ## Added after the proof run — context sheet, texture view sheet, high-poly textured renders
 The proof run itself was cleaned down to this repo before these three presentation hooks existed; their runner code
 (`step_turnaround`, `step_texture`), the scripts (`scripts/make_context_sheet.py`, the extended

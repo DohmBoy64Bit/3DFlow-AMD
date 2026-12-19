@@ -75,6 +75,15 @@ repository root; nothing is tied to one machine's directory layout.
   starts the server, runs every step (stage API graphs + Blender scripts) and writes `logs/pipeline_run.json`.
 - API input filenames are ComfyUI-relative (`cp_*` in `comfyui/input/`); workflows contain a portable
   `"blender_path": "blender"` placeholder that the runner replaces with the configured Blender path.
+- **Negative prompts (optional, off by default):** every workflow keeps the proven `negative_prompt: ""`, `cfg: 1.0`.
+  A negative only acts when `cfg > 1.0` (the unconditional branch is scaled by `1 - cfg`). The runner's
+  `--negative TEXT` / `--cfg N` patch `01_concept` and `02a_front_apose` in memory (node 5 `TextEncodeQwenImage21`
+  `negative_prompt`, node 7 KSampler `cfg`; cfg auto-raises 1.0 → 3.0 if `--cfg` is omitted). `--views-negative` /
+  `--views-cfg` patch `02b_turnaround_views` (negative nodes 32/42/52/62 `prompt`, KSamplers 34/44/54/64 `cfg`; auto 2.0)
+  and are **experimental** because the Lightning 4-step LoRA is distilled for cfg 1.0. `07_texture` (UltraTex) is an
+  empty-prompt model with no negative path — do not patch it. Values can also live in `config.local.json` →
+  `generation`; the runner logs active overrides (`generation`, `_generation_overrides` in `logs/pipeline_run.json`).
+  Never edit the checked-in proven graphs for a one-off negative — use the runner flags or a separate variant graph.
 
 ## Rules for every stage
 

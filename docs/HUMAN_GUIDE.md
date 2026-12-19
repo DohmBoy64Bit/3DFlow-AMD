@@ -96,6 +96,31 @@ Outputs: `final/cinder_warden_animated.glb`, `final/cinder_warden_rigged_texture
 `final/cinder_warden_clips.json`, plus per-stage results and previews (`previews/final_textured_*.png`,
 `previews/final_rigged_*.png`, `previews/anim_sheet1..3.png`).
 
+## 3b. Optional negative prompts (off by default)
+
+Every shipped graph keeps the proven defaults: `negative_prompt: ""` and KSampler `cfg: 1.0`. At cfg 1.0 the
+unconditional branch is multiplied by `1 - cfg = 0`, so negative text has no effect until you raise cfg. The runner can
+apply a negative and cfg to the non-distilled image stages **in memory** (the checked-in workflows are never modified):
+
+| Stages | Nodes patched | Works? |
+|---|---|---|
+| `01_concept` and `02a_front_apose` (Qwen Image 2.1 / 2.1 Edit) | `TextEncodeQwenImage21` node 5 `negative_prompt`; `KSampler` node 7 `cfg` | Yes — the natural place for a negative (try `"text, watermark, blurry, deformed, extra limbs"` with `--cfg 2.0` to `4.0`) |
+| `02b_turnaround_views` (Qwen-Image-Edit-2511 + Lightning 4-step LoRA) | negative `TextEncodeQwenImageEditPlus` nodes 32/42/52/62 `prompt`; `KSampler` nodes 34/44/54/64 `cfg` | **Experimental** — the Lightning LoRA is distilled for cfg 1.0; a negative with cfg 1.5–2.0 may degrade quality/speed |
+| `07_texture` (UltraTex / FLUX.2 klein) | none | No negative-prompt path in this model (empty-prompt conditioning) — leave as is |
+
+```powershell
+# runner: negative prompt for concept + A-pose edit; cfg is raised 1.0 -> 3.0 automatically if --cfg is omitted
+pwsh -NoProfile -File scripts\run_pipeline.ps1 --only concept,turnaround --negative "text, watermark, blurry, deformed" --cfg 3.0
+# experimental negative for the 4 views (cfg auto 1.0 -> 2.0 if --views-cfg is omitted)
+pwsh -NoProfile -File scripts\run_pipeline.ps1 --only turnaround --views-negative "text, watermark, blurry" --views-cfg 2.0
+```
+Or put the same values in `config.local.json` under `"generation"` (`negative_prompt`, `cfg`, `views_negative_prompt`,
+`views_cfg`; see `config.example.json`). The runner prints the applied override and records it in
+`logs/pipeline_run.json` (`generation`, `_generation_overrides`), so any run that deviates from the proven cfg 1.0 is
+traceable. To run a negative by hand instead, edit the widgets directly in the UI workflow (`01_concept` / `02a_front_apose`:
+`Prompt · Concept` / `Prompt · A-pose edit` node's negative prompt and the KSampler cfg) or the same inputs in the API
+JSON; always inspect the resulting image against the cfg 1.0 baseline.
+
 ## 4. Manual run (stage by stage)
 
 Run the stages in order. Before each ComfyUI workflow, copy the listed files into `comfyui/input/` with the `cp_*`

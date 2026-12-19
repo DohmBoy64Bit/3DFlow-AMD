@@ -12,6 +12,13 @@
     "lowpoly_for_texture": "quadriflow",
     "steps": ["concept", "turnaround", "image_to_3d", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
   },
+  "generation": {
+    "_comment": "Optional negative prompts (off by default: '' + cfg 1.0 is the proven setting). A negative only takes effect when cfg > 1.0 (e.g. 2.0-4.0). negative_prompt/cfg apply to 01_concept and 02a_front_apose (Qwen Image 2.1); views_negative_prompt/views_cfg apply to 02b_turnaround_views and are EXPERIMENTAL (Lightning 4-step LoRA is distilled for cfg 1.0). UltraTex 07_texture has no negative-prompt path.",
+    "negative_prompt": "",
+    "cfg": 1.0,
+    "views_negative_prompt": "",
+    "views_cfg": 1.0
+  },
   "retopo": {
     "quadriflow_faces": 4400,
     "lato2": {

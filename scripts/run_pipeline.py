@@ -30,6 +30,67 @@ import comfy_run  # noqa: E402
 API_DIR = ROOT / "workflows" / "CharacterPipeline" / "api"
 STEPS = ["concept", "turnaround", "image_to_3d", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
 
+# Optional negative-prompt support (parameter-level overrides; the proven defaults stay negative_prompt="" and cfg=1.0).
+# A negative prompt only has an effect when the KSampler cfg is > 1.0 (at cfg 1.0 the unconditional branch is multiplied
+# by 1 - cfg = 0). 01_concept / 02a_front_apose use the non-distilled Qwen Image 2.1 models (safe place for a negative).
+# 02b_turnaround_views uses the 4-step Lightning LoRA distilled for cfg 1.0: negatives there are EXPERIMENTAL and may
+# degrade quality/speed. 07_texture (UltraTex / FLUX.2 klein) is an empty-prompt model with no negative text path - never patched.
+GEN_TARGETS = {
+    "01_concept.json": {"negative_nodes": ["5"], "sampler_nodes": ["7"], "neg_key": "negative_prompt", "cfg_key": "cfg"},
+    "02a_front_apose.json": {"negative_nodes": ["5"], "sampler_nodes": ["7"], "neg_key": "negative_prompt", "cfg_key": "cfg"},
+    "02b_turnaround_views.json": {"negative_nodes": ["32", "42", "52", "62"], "neg_input": "prompt",
+                                  "sampler_nodes": ["34", "44", "54", "64"], "neg_key": "views_negative_prompt", "cfg_key": "views_cfg"},
+}
+
+
+def resolve_generation(cfg: dict, args) -> dict:
+    """Merge config 'generation' block <- CLI flags into the effective negative-prompt/cfg settings."""
+    g = cfg.get("generation") or {}
+    gen = {
+        "negative_prompt": (g.get("negative_prompt") or "").strip(),
+        "cfg": float(g.get("cfg", 1.0) if g.get("cfg") is not None else 1.0),
+        "views_negative_prompt": (g.get("views_negative_prompt") or "").strip(),
+        "views_cfg": float(g.get("views_cfg", 1.0) if g.get("views_cfg") is not None else 1.0),
+    }
+    if args.negative is not None:
+        gen["negative_prompt"] = args.negative.strip()
+    if args.cfg is not None:
+        gen["cfg"] = float(args.cfg)
+    if args.views_negative is not None:
+        gen["views_negative_prompt"] = args.views_negative.strip()
+    if args.views_cfg is not None:
+        gen["views_cfg"] = float(args.views_cfg)
+    # Convenience: setting a negative without an explicit cfg would be silently ignored at cfg 1.0 -> raise it.
+    if gen["negative_prompt"] and gen["cfg"] <= 1.0 and args.cfg is None:
+        gen["cfg"] = 3.0
+        gen["_auto_cfg"] = True
+    if gen["views_negative_prompt"] and gen["views_cfg"] <= 1.0 and args.views_cfg is None:
+        gen["views_cfg"] = 2.0
+        gen["_auto_views_cfg"] = True
+    return gen
+
+
+def apply_generation_overrides(wf: dict, name: str, gen: dict) -> dict:
+    """Patch negative prompt text and KSampler cfg in memory for the selected workflow; returns what was applied."""
+    spec = GEN_TARGETS.get(name)
+    if not spec:
+        return {}
+    applied = {}
+    neg = (gen.get(spec["neg_key"]) or "").strip()
+    cfg = float(gen.get(spec["cfg_key"], 1.0))
+    if neg:
+        inp = spec.get("neg_input", "negative_prompt")
+        for nid in spec["negative_nodes"]:
+            if nid in wf and inp in wf[nid].get("inputs", {}):
+                wf[nid]["inputs"][inp] = neg
+        applied["negative_prompt"] = neg
+    if abs(cfg - 1.0) > 1e-9:
+        for nid in spec["sampler_nodes"]:
+            if nid in wf and "cfg" in wf[nid].get("inputs", {}):
+                wf[nid]["inputs"]["cfg"] = cfg
+        applied["cfg"] = cfg
+    return applied
+
 
 class Ctx:
     def __init__(self, cfg, args):
@@ -41,6 +102,7 @@ class Ctx:
         self.inp = comfy_input(cfg)
         self.out = comfy_output(cfg)
         self.char = cfg["pipeline"].get("character", "cinder_warden")
+        self.gen = resolve_generation(cfg, args)
         self.logs = ROOT / "logs"
         self.logs.mkdir(exist_ok=True)
         self.results = {}
@@ -75,6 +137,12 @@ class Ctx:
     def run_wf(self, name: str, timeout=7200) -> dict:
         wf = json.loads((API_DIR / name).read_text(encoding="utf-8"))
         wf = comfy_run.patch_workflow(wf, blender_path=self.blender if self.blender != "blender" else None)
+        applied = apply_generation_overrides(wf, name, self.gen)
+        if applied:
+            note = ", ".join(f"{k}={v!r}" for k, v in applied.items())
+            print(f"  [generation override {name}] {note}  (proven defaults: negative_prompt='', cfg=1.0)", flush=True)
+            self.results.setdefault("_generation_overrides", {})[name] = applied
+            self.save_log()
         t0 = time.time()
         entry = comfy_run.run_workflow(wf, port=self.port, timeout=timeout, tag=name)
         print(f"  [{name}] {time.time()-t0:.1f}s", flush=True)
@@ -436,6 +504,16 @@ def main():
     ap.add_argument("--keep-server", action="store_true", help="leave the ComfyUI server running afterwards")
     ap.add_argument("--restart-between-steps", action="store_true",
                     help="restart ComfyUI before every step (clean VRAM/RAM per stage; recommended on 16 GB cards with a busy desktop)")
+    ap.add_argument("--negative", default=None,
+                    help="optional negative prompt for 01_concept + 02a_front_apose (default ''). Needs cfg > 1.0; if --cfg is not "
+                         "given, cfg is raised 1.0 -> 3.0 automatically. Ignored by the distilled 02b views and UltraTex")
+    ap.add_argument("--cfg", type=float, default=None,
+                    help="KSampler cfg for 01_concept + 02a_front_apose (proven default 1.0; negatives need 2.0-4.0)")
+    ap.add_argument("--views-negative", default=None,
+                    help="EXPERIMENTAL negative prompt for 02b_turnaround_views (Lightning 4-step LoRA is distilled for cfg 1.0); "
+                         "if --views-cfg is not given, cfg is raised 1.0 -> 2.0 automatically")
+    ap.add_argument("--views-cfg", type=float, default=None,
+                    help="EXPERIMENTAL KSampler cfg for 02b_turnaround_views (proven default 1.0)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     ctx = Ctx(cfg, a)
@@ -455,6 +533,22 @@ def main():
             raise SystemExit("ComfyUI server did not start; see logs/comfy_server.log")
         started = True
     print(f"3DFlow-AMD pipeline: {', '.join(steps)}  (port {ctx.port}, blender {ctx.blender})", flush=True)
+    gen = ctx.gen
+    gen_active = bool(gen["negative_prompt"] or abs(gen["cfg"] - 1.0) > 1e-9 or gen["views_negative_prompt"] or abs(gen["views_cfg"] - 1.0) > 1e-9)
+    ctx.results["generation"] = {k: v for k, v in gen.items() if not k.startswith("_")}
+    if gen_active:
+        print(f"generation overrides: concept/A-pose negative_prompt={gen['negative_prompt']!r} cfg={gen['cfg']}; "
+              f"02b views (experimental) negative_prompt={gen['views_negative_prompt']!r} cfg={gen['views_cfg']}", flush=True)
+        if gen.get("_auto_cfg"):
+            print("  note: negative prompt given without --cfg -> cfg raised 1.0 -> 3.0 (negatives are ignored at cfg 1.0)", flush=True)
+        if gen.get("_auto_views_cfg"):
+            print("  note: views negative given without --views-cfg -> experimental cfg raised 1.0 -> 2.0 "
+                  "(Lightning 4-step LoRA is distilled for cfg 1.0)", flush=True)
+        if gen["negative_prompt"] and gen["cfg"] <= 1.0:
+            print("  warning: negative prompt is ignored while cfg <= 1.0", flush=True)
+        if gen["views_negative_prompt"] and gen["views_cfg"] <= 1.0:
+            print("  warning: views negative prompt is ignored while views cfg <= 1.0", flush=True)
+    ctx.save_log()
     failed = None
     for si, s in enumerate(steps):
         print(f"== {s}", flush=True)

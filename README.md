@@ -21,6 +21,9 @@ python scripts/run_pipeline.py      # one command: concept -> turnaround -> 3D -
 or after setup, just: `pwsh -NoProfile -File scripts\run_pipeline.ps1` (Linux: `sh scripts/run_pipeline.sh`).
 Setup flags: `--reuse-models DIR` (hardlink models already downloaded elsewhere), `--only venv,comfyui,nodes,models,lato2,config`,
 `--gfx gfx1101` (auto-detected otherwise), `--no-sage` (skip optional SageAttention-ROCm), `--skip-models`.
+Optional negative prompts (off by default; proven graphs keep `negative_prompt=""`, `cfg=1.0`): add `--negative "..."`
+`--cfg 3.0` to the runner for `01_concept` + `02a_front_apose`, or `--views-negative` / `--views-cfg` for the
+experimental 02b views path — see `docs/HUMAN_GUIDE.md` §3b. UltraTex (`07_texture`) has no negative-prompt path.
 Everything is downloaded **one file at a time** (sequential), and everything lands inside this folder.
 
 Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each
