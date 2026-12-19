@@ -24,6 +24,10 @@ Setup flags: `--reuse-models DIR` (hardlink models already downloaded elsewhere)
 Optional negative prompts (off by default; proven graphs keep `negative_prompt=""`, `cfg=1.0`): add `--negative "..."`
 `--cfg 3.0` to the runner for `01_concept` + `02a_front_apose`, or `--views-negative` / `--views-cfg` for the
 experimental 02b views path — see `docs/HUMAN_GUIDE.md` §3b. UltraTex (`07_texture`) has no negative-prompt path.
+Optional high-fidelity texture pass (8K, 10 views, Real-ESRGAN): `python setup.py --only ultratex_modular` installs the
+AMD fork of [UltraTex-ComfyUI-nodes](https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes) plus its released PEFT
+adapters; the laid-out workflow `07b_texture_ultratex_modular` then produces an 8192² textured high-poly GLB
+(proven on RX 7800 XT: 13 min 45 s, 76.6 MB GLB) — see `docs/HUMAN_GUIDE.md` §7b and `docs/PROOF.md`.
 Everything is downloaded **one file at a time** (sequential), and everything lands inside this folder.
 
 Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each
@@ -52,7 +56,7 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | 4 Cleanup | `04_cleanup` — MeshQuad Reconstruct → WTiVo Watertight → LODTailor Trimmer 300k | `cleanup_islands.py` (0.5% floaters + manifold check) |
 | 5 Retopo (two equal variants) | `05a_retopo_lato2` — LATO.2 Low-Poly Remesh node (ZGltYQ/ComfyUI-LATO2) | `blender_quadriflow.py --faces 4400` (variant B) |
 | 6 UVs | — | `blender_uv_chart.py` (directional charting + unwrap + pack; low + high) |
-| 7 Texture | `07_texture` — UltraTex FLUX.2 klein 9B, **extra_views ON** (front reference + right/back/left required), bake 4096 | — |
+| 7 Texture | `07_texture` — UltraTex FLUX.2 klein 9B, **extra_views ON** (front reference + right/back/left required), bake 4096. Optional high-fidelity variant: `07b_texture_ultratex_modular` — UltraTex Modular (10 views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake) | — |
 | 8 Bake | `08a_bake` — BakeForger (normal/base colour 4096, roughness/metallic 2048, fallback ALWAYS); `08b_assemble` — ApplyTextureToMesh + AO | `blender_bake_ao.py` (Cycles AO 2048/64) |
 | 9 Rig | `09_rig` — SkinTokens (Mixamo, articulation, 10 beams) | — |
 | 10 Animation | — | `blender_animate.py` (10 clips, 24 fps, analytic leg IK), `blender_anim_proof.py`, `contact_sheets.py` |

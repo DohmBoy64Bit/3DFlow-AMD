@@ -255,6 +255,55 @@ def build_07_texture():
     return wf
 
 
+def build_07b_texture_ultratex_modular():
+    """Optional high-fidelity texture pass (stage 7 variant): UltraTex Modular pack (fork DohmBoy64Bit/UltraTex-ComfyUI-nodes)
+    with 10 albedo views at 2048 (6 canonical + 4 guided 45-degree), Real-ESRGAN view enhancement, MR pass at 1536 and an
+    8192 px Quality bake. Uses this repo's native models (flux-2-klein-base-9b_int8_convrot + ultratex_flux2_vae_fp32 +
+    flux-2-klein-9b_empty_prompt embedding + the released UltraTex PEFT adapters / foreground decoder, installed by
+    `python setup.py --only ultratex_modular`)."""
+    sample = 2048
+    return {
+        "1": {"class_type": "Load3DAdvanced", "inputs": {"model_file": "cp_highpoly_uv.glb", "viewport_state": {}, "width": 1024, "height": 1024}},
+        "2": {"class_type": "Get3DComponents", "inputs": {"model_3d": ["1", 0]}},
+        "3": {"class_type": "LoadImage", "inputs": {"image": "cp_front_apose.png"}},
+        "4": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}},
+        "5": {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["4", 0], "image": ["3", 0], "resolution": 1024}},
+        "6": {"class_type": "UTXConfigureRuntime", "inputs": {"spill_directory": "", "ram_cache_mb": 256, "disk_budget_gb": 16.0, "system_headroom_mb": 2048,
+              "gpu_headroom_mb": 768, "token_chunk": 4096, "activation_factor": 12.0, "atlas_tile": 512, "decode_tile": 64,
+              "performance_mode": "adaptive", "max_vram_mb": 0, "adaptive_diagnostics": False}},
+        "7": {"class_type": "UTXPrepareTextureV25", "inputs": {"mesh": ["2", 0], "reference": ["3", 0], "mask": ["5", 0], "runtime": ["6", 0],
+              "alignment": "front", "mask_polarity": "foreground", "normal_mode": "auto_smooth", "normal_view_resolution": sample,
+              "camera_fit": "native_mesh_fit", "image_margin_percent": 2.0, "image_padding_pixels": 8, "reference_zoom": 1.0,
+              "view_reference_strength": 0.5}},
+        "8": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-base-9b_int8_convrot.safetensors", "weight_dtype": "default"}},
+        "9": {"class_type": "VAELoader", "inputs": {"vae_name": "ultratex_flux2_vae_fp32.safetensors"}},
+        "10": {"class_type": "UTXApplyForegroundDecoder", "inputs": {"vae": ["9", 0], "decoder_name": "ultratex_flux2_decoder.pt"}},
+        "11": {"class_type": "ConditioningLoader", "inputs": {"conditioning_name": "flux-2-klein-9b_empty_prompt.safetensors"}},
+        "12": {"class_type": "UTXGenerateTextureViewsV23", "inputs": {"source": ["7", 0], "model": ["8", 0], "vae": ["10", 0], "positive": ["11", 0],
+              "lora_name": "ultratex_flux2.safetensors", "lora_strength": 1.0, "decoder_name": "ultratex_flux2_decoder.pt", "task": "albedo",
+              "view_resolution": sample, "view_count": 10, "seed": 0, "steps": 4, "guidance": 4.0, "denoise": 1.0, "sparse_retention": 0.2,
+              "extra_angle_mode": "guided", "extra_denoise": 1.0, "extra_steps": 4, "tiled_decode": True, "refine_denoise": 0.0,
+              "refine_steps": 4, "fast_decode": True}},
+        "13": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": "realesr-general-x4v3.pth"}},
+        "14": {"class_type": "UTXIntelligentViewEnhancer", "inputs": {"setup": ["12", 3], "views": ["12", 0], "upscale_model": ["13", 0],
+              "enabled": True, "crop": True, "padding_percent": 0.0, "square_crop": False, "mask_mode": "geometry",
+              "upscaler": "Comfy upscale model", "target": "Native model scale", "strength": 1.0, "vram_mode": "Adaptive",
+              "seed": 0, "debug_preview": False}},
+        "20": {"class_type": "UTXGenerateTextureViewsV23", "inputs": {"source": ["7", 0], "model": ["8", 0], "vae": ["10", 0], "positive": ["11", 0],
+              "lora_name": "ultratex_flux2_mr.safetensors", "lora_strength": 1.0, "decoder_name": "ultratex_flux2_decoder.pt", "task": "mr",
+              "view_resolution": 1536, "view_count": 6, "seed": 0, "steps": 4, "guidance": 4.0, "denoise": 1.0, "sparse_retention": 0.2,
+              "extra_angle_mode": "guided", "extra_denoise": 1.0, "extra_steps": 4, "tiled_decode": True, "refine_denoise": 0.0,
+              "refine_steps": 4, "fast_decode": True}},
+        "21": {"class_type": "UTXFastSurfaceTextureBaker", "inputs": {"albedo_setup": ["12", 3], "albedo_views": ["14", 0],
+              "mr_setup": ["20", 3], "mr_views": ["20", 0], "texture_size": 8192, "upscale_mode": "Quality", "device": "auto"}},
+        "22": {"class_type": "SaveGLB", "inputs": {"mesh": ["21", 0], "filename_prefix": "07_texture/modular8k/textured_8k"}},
+        "23": {"class_type": "SaveImage", "inputs": {"images": ["12", 2], "filename_prefix": "07_texture/modular8k/albedo_contact"}},
+        "24": {"class_type": "SaveImage", "inputs": {"images": ["20", 2], "filename_prefix": "07_texture/modular8k/mr_contact"}},
+        "26": {"class_type": "SaveImageAdvanced", "inputs": {"images": ["21", 2], "filename_prefix": "07_texture/modular8k/basecolor_8k", "format": "png",
+              "format.bit_depth": "8-bit", "format.input_color_space": "sRGB", "format.channels": "auto"}},
+    }
+
+
 def build_08a_bake():
     wf = {}
     _load3d(wf, 1, "cp_textured.glb")
@@ -376,6 +425,7 @@ BUILDERS = {
     PIPE_API / "04_cleanup.json": build_04_cleanup,
     PIPE_API / "05a_retopo_lato2.json": build_05a_retopo_lato2,
     PIPE_API / "07_texture.json": build_07_texture,
+    PIPE_API / "07b_texture_ultratex_modular.json": build_07b_texture_ultratex_modular,
     PIPE_API / "08a_bake.json": build_08a_bake,
     PIPE_API / "08b_assemble.json": build_08b_assemble,
     PIPE_API / "09_rig.json": build_09_rig,

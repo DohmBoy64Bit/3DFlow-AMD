@@ -52,6 +52,23 @@ NODES = [
     ("ComfyUI-LATO2", "https://github.com/ZGltYQ/ComfyUI-LATO2.git"),   # upstream; AMD/ROCm supported natively
 ]
 
+# Optional high-fidelity texture path (`python setup.py --only ultratex_modular`): AMD fork of the UltraTex-ComfyUI-nodes
+# pack (10 views @2048, Real-ESRGAN view enhancement, 8192 Quality bake) + the released UltraTex PEFT adapters and the
+# foreground-aware decoder. The core 07_texture workflow does NOT need any of this.
+MODULAR_NODE = ("UltraTex-ComfyUI-nodes", "https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes.git")
+MODULAR_FILES = [
+    # (hf repo, file in repo, destination relative to the models dir, sha256 or None)
+    ("rekuen/Ultratex-Flux2-Klein", "flux2/lora/dit_lora.safetensors", "loras/ultratex_flux2.safetensors",
+     "3b1915177a81bc2ab43f501355bf39113df0128e6cbc6fedf8b8621d5e06a01c"),
+    ("rekuen/Ultratex-Flux2-Klein", "flux2_mr/lora/dit_lora.safetensors", "loras/ultratex_flux2_mr.safetensors",
+     "13e94f5a30a789b1e3e76d8c96cbba5f52fb2f68411e56377f382e145da23fc1"),
+    ("rekuen/Ultratex-Flux2-Klein", "flux2/decoder.pt", "ultratex/ultratex_flux2_decoder.pt", None),
+]
+MODULAR_URLS = [
+    ("realesr-general-x4v3.pth", "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth",
+     "upscale_models/realesr-general-x4v3.pth"),
+]
+
 # (repo_id, file path in repo, destination relative to the models dir)
 SINGLE_FILES = [
     ("Comfy-Org/Qwen-Image-2.1", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders/qwen3vl_8b_int8_convrot.safetensors"),
@@ -396,6 +413,65 @@ def step_lato2(a):
     run([str(vpy()), str(inst), "--models-dir", str(lato_models), "--only", steps], cwd=node)
 
 
+def step_ultratex_modular(a):
+    """Optional high-fidelity texture pass (see workflows/CharacterPipeline/api/07b_texture_ultratex_modular.json)."""
+    cn = comfy() / "custom_nodes"
+    folder, url = MODULAR_NODE
+    node = cn / folder
+    if node.is_dir():
+        log(f"node present: {folder}")
+    else:
+        log(f"cloning {folder} <- {url} (AMD fork)")
+        cn.mkdir(parents=True, exist_ok=True)
+        run(["git", "clone", "--depth", "1", url, str(node)])
+    torch_vers = subprocess.run([str(vpy()), "-c", "import torch,torchvision;print(torch.__version__);print(torchvision.__version__)"],
+                                capture_output=True, text=True, timeout=120).stdout.split()
+    lines = [x.strip() for x in torch_vers if x.strip()]
+    constraints = comfy() / ".flow-constraints.txt"
+    if len(lines) >= 2:
+        constraints.write_text("\n".join(f"{n}=={v}" for n, v in zip(("torch", "torchvision"), lines[:2])) + "\n", encoding="utf-8")
+    req = node / "requirements.txt"
+    if req.is_file():
+        pip_install(["-r", str(req)], constraints=constraints)
+    # small extra model files, one at a time: UltraTex PEFT adapters, foreground decoder, Real-ESRGAN upscaler
+    stage_root = ROOT / "downloads" / "ultratex_modular"
+    fetch_code = (
+        "import hashlib, shutil, sys\n"
+        "from pathlib import Path\n"
+        "from huggingface_hub import hf_hub_download\n"
+        "repo, fname, dest, sha, stage_root = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5])\n"
+        "dest.parent.mkdir(parents=True, exist_ok=True)\n"
+        "if not dest.is_file():\n"
+        "    stage = stage_root / dest.parent.name\n"
+        "    stage.mkdir(parents=True, exist_ok=True)\n"
+        "    p = hf_hub_download(repo_id=repo, filename=fname, local_dir=str(stage))\n"
+        "    shutil.move(p, dest)\n"
+        "if sha:\n"
+        "    h = hashlib.sha256()\n"
+        "    with open(dest, 'rb') as f:\n"
+        "        for b in iter(lambda: f.read(8 << 20), b''): h.update(b)\n"
+        "    got = h.hexdigest()\n"
+        "    if got != sha: raise SystemExit(f'SHA256 mismatch for {dest.name}: {got} != {sha}')\n"
+        "print(f'OK {dest.name} ({dest.stat().st_size/1e6:.1f} MB)' + (f' sha256 {sha[:12]}...' if sha else ''))\n")
+    for repo, fname, dest, sha in MODULAR_FILES:
+        target = models() / dest
+        if target.is_file() and target.stat().st_size > 1_000_000:
+            log(f"model present: {dest} ({target.stat().st_size/1e9:.2f} GB)")
+            continue
+        log(f"downloading {dest}  ({repo} :: {fname})")
+        run([str(vpy()), "-c", fetch_code, repo, fname, str(target), sha or "", str(stage_root)])
+    url_code = "import sys, urllib.request\nfrom pathlib import Path\np = Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True)\nif not p.is_file(): urllib.request.urlretrieve(sys.argv[2], p)\nprint('OK', p.name, f'{p.stat().st_size/1e6:.1f} MB')\n"
+    for name, url, dest in MODULAR_URLS:
+        target = models() / dest
+        if target.is_file() and target.stat().st_size > 100_000:
+            log(f"model present: {dest} ({target.stat().st_size/1e6:.1f} MB)")
+        else:
+            log(f"downloading {dest}  ({url})")
+            run([str(vpy()), "-c", url_code, str(target), url])
+    log("UltraTex Modular (optional) installed. Restart ComfyUI and run 07b_texture_ultratex_modular "
+        "(env UTX_ATTENTION_BACKEND=auto|sparse|dense|sage selects the attention fallback)")
+
+
 def step_config(a):
     local = ROOT / "config.local.json"
     data = json.loads(local.read_text(encoding="utf-8")) if local.is_file() else {}
@@ -414,14 +490,16 @@ def step_config(a):
         log("WARNING: Blender executable not found at blender_path; install Blender 5.2 LTS or edit config.local.json")
 
 
-STEPS = {"venv": step_venv, "comfyui": step_comfyui, "nodes": step_nodes, "models": step_models, "lato2": step_lato2, "config": step_config}
+STEPS = {"venv": step_venv, "comfyui": step_comfyui, "nodes": step_nodes, "models": step_models, "lato2": step_lato2,
+         "ultratex_modular": step_ultratex_modular, "config": step_config}
 DEFAULT_ORDER = ["venv", "comfyui", "nodes", "models", "lato2", "config"]
 
 
 def main():
     global LOG_FILE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", default=None, help="comma separated steps: " + ",".join(DEFAULT_ORDER))
+    ap.add_argument("--only", default=None,
+                    help="comma separated steps: " + ",".join(DEFAULT_ORDER) + ",ultratex_modular (optional high-fidelity texture pack)")
     ap.add_argument("--reuse-models", action="append", default=[], metavar="DIR",
                     help="directory with already-downloaded models to hardlink from (repeatable)")
     ap.add_argument("--gfx", default=None, help="ROCm GPU architecture for the torch extra (e.g. gfx1101)")

@@ -1,0 +1,7 @@
+submitted utx_full8k -> prompt_id 6fb0c85d-70d7-43a8-82fa-8d10adc91ae7 (queue 0)
+status=success completed=True elapsed=826.3s
+  output node 24 [images]: {"filename": "utx_mr_contact_00001_.png", "subfolder": "eval", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 816}}
+  output node 23 [images]: {"filename": "utx_albedo_contact_00001_.png", "subfolder": "eval", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 1632}}
+  output node 25 [images]: {"filename": "utx_enhanced_preview_00001_.png", "subfolder": "eval", "type": "output", "metadata": {"kind": "image", "width": 1, "height": 1}}
+  output node 22 [3d]: {"filename": "utx_textured_8k_00001_.glb", "subfolder": "eval", "type": "output"}
+  output node 26 [images]: {"filename": "utx_basecolor_8k_00001.png", "subfolder": "eval", "type": "output", "metadata": {"kind": "image", "width": 8192, "height": 8192}}

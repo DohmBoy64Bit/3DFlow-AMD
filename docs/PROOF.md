@@ -166,6 +166,54 @@ example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 
 - `ModuleTemplate` example text-to-image workflow passes the same checks (`ui/example_text_to_image.json`, screenshot in
   `ui_previews/example_text_to_image.png`); it was not executed in this run.
 
+## Optional high-fidelity texture pass — UltraTex Modular (AMD fork) — PROVEN
+An optional, higher-fidelity alternative to the core `07_texture` stage was evaluated on the same machine in a separate
+evaluation clone of this repo (outside the repository folder; fresh venv/ComfyUI/nodes from `setup.py` with the main
+models hardlinked from the earlier runtime; the folder was removed afterwards). It does not change the core proof above.
+
+- **Pack**: upstream `Mstafa-awad/UltraTex-ComfyUI-nodes` @ `8b37156`, forked publicly to
+  https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes with AMD changes committed as **`0837341`** (no upstream node
+  behaviour changed when Triton sparse attention works):
+  - `vendor/optim.py`: `sage_attention_override()` (dense attention through `sageattention-rocm`'s `sageattn`, returns
+    None when unavailable);
+  - `core/sampling.py`: `UTX_ATTENTION_BACKEND=auto|sparse|dense|sage` (aliases `sdpa`, `sageattention`), `choose_backend()`
+    probes the Triton SLA kernel first, then SageAttention, then ComfyUI dense SDPA; `sample_workset` accepts `auto`;
+  - `simple.py`: `UTXGenerateTextureViewsV23` requests `auto`; `extension.py`: `UTXSampleLatents` backend options
+    `auto/sparse/dense/sage/dense_debug`; README AMD/ROCm section.
+- **AMD environment**: RX 7800 XT 16 GB (gfx1101), ROCm 10.2 / HIP 7.17, torch 2.15.0+rocm10.2.0, ComfyUI v0.49.0,
+  `triton-windows` 3.9.0.post30, `sageattention-rocm` 2.2.0.post2, `moderngl`/`glcontext` (standalone OpenGL 3.3 context
+  works: "AMD Radeon RX 7800 XT | 3.3.0 Core Profile Context 26.8.1.260810").
+- **Native-model wiring (no ComfyUI-GGUF, no GGUF weights)**: `UNETLoader(flux-2-klein-base-9b_int8_convrot.safetensors)`
+  → `UTXApplyTextureLora` (released PEFT adapters `ultratex_flux2.safetensors` / `ultratex_flux2_mr.safetensors`,
+  downloaded from the `rekuen/Ultratex-Flux2-Klein` mirror; SHA-256 `3b191517…` and `13e94f5a…` match the hashes the pack
+  pins for the publisher files), `VAELoader(ultratex_flux2_vae_fp32.safetensors)` →
+  `UTXApplyForegroundDecoder(ultratex_flux2_decoder.pt)`, `ConditioningLoader(flux-2-klein-9b_empty_prompt.safetensors)`
+  for the 512×12288 empty-prompt conditioning (shape validated by the pack).
+- **Attention backend tests** (6 albedo views @1024, cache cleared between runs):
+  auto → sparse Triton SLA **56.6 s**; forced `dense` (SDPA) **60.4 s**; forced `sage` (SageAttention-ROCm) **50.5 s**;
+  contact sheets of all three inspected — clean, equivalent Cinder Warden views. The first upstream (unpatched) baseline
+  run took 84.9 s including model load.
+- **Full high-fidelity workflow** (`07b_texture_ultratex_modular.json`, 20 nodes; `docs/HUMAN_GUIDE.md` §7b): 10 albedo
+  views at 2048 (6 canonical + 4 guided 45°), `UTXIntelligentViewEnhancer` with Real-ESRGAN
+  `realesr-general-x4v3.pth`, MR pass 6 views at 1536, `UTXFastSurfaceTextureBaker` 8192 / Quality.
+  **Executed successfully in 826.3 s (13 min 46 s)** on the RX 7800 XT (`examples/proof_run/logs/ultratex_modular_8k_run.log`);
+  bake took 92.5 s and reported 91.5 % surface coverage. Outputs: `textured_8k_00001_.glb` **76.6 MB** (8192² albedo +
+  MR textures, 299,992-tri high-poly), `basecolor_8k_00001.png` 25.70 MB (8192²), albedo contact sheet with all ten
+  views and MR contact sheet. Renders inspected (`examples/proof_run/previews/stage7_modular8k_{front,three_quarter,back}.png`,
+  299,992 tris / 899,628 UV-split verts, 1 material, 3 images, IMGSTATS max 231–242, 0 clipped pixels): glossy iron plate,
+  crisp ember core, crimson cloth, skin arms, and a **clean back plate with central boss + rivets and cloth folds — the
+  soft brown back smear of the core 4096 path is absent**; ten-view contact sheet (`stage7_modular8k_views_contact.png`)
+  inspected. Versus the core `07_texture` pass (287 s, 4096 bake, 48.98 MB GLB): ~3× the runtime, 4× the atlas texels,
+  noticeably higher surface detail.
+- **Packaging in this repo**: `python setup.py --only ultratex_modular` clones the fork, installs its pip requirements
+  (moderngl/glcontext/threadpoolctl...), downloads the two PEFT adapters, foreground decoder and Real-ESRGAN weights one
+  file at a time (SHA-256 checked) and writes them under `comfyui/models/{loras,ultratex,upscale_models}`; `check.py`
+  verifies those files when the node folder is present; `07b_texture_ultratex_modular` has API + laid-out UI + layout
+  spec and a manifest entry (optional). The optional setup step was exercised manually in the evaluation clone (same
+  files/paths) but not re-run through `setup.py --only ultratex_modular` after the runtime was removed; the workflow's
+  API graph is the exact graph executed in the 826 s run (only input/output prefixes changed to `cp_*` / `07_texture/`).
+  The optional pass outputs a textured high-poly GLB and is not wired into `run_pipeline.py` or the Stage 8 low-poly bake.
+
 ## Added after the proof run — optional negative prompts
 Optional negative-prompt support was added after the proof run as a runner/parameter hook, not a graph change: the
 checked-in workflows keep `negative_prompt: ""` and `cfg: 1.0`, so the proof results above remain the output of those

@@ -140,6 +140,34 @@ SPECS[PIPE / "07_texture"] = {
     },
 }
 
+SPECS[PIPE / "07b_texture_ultratex_modular"] = {
+    "workflow": "07b_texture_ultratex_modular",
+    "rows": [["g1", "g2"], ["g3", "g4"], ["g5", "g6", "g7"]],
+    "groups": {
+        "g1": g("7b · INPUTS — mesh, reference, runtime", "#2f5d8a",
+                ["1", "2", "3", "4", "5", "6"]),
+        "g2": g("7b · MODELS — FLUX.2 klein int8 + VAE + prompt", "#6f8f2e",
+                ["8", "9", "10", "11"]),
+        "g3": g("7b · PREPARE — G-buffers + reference", "#9a8a2e", ["7"]),
+        "g4": g("7b · ALBEDO — 10 views @ 2048", "#a03a8a", ["12"]),
+        "g5": g("7b · ENHANCER — Real-ESRGAN x4v3", "#1c8a8a", ["13", "14"]),
+        "g6": g("7b · MR PASS — 6 views @ 1536", "#b5562a", ["20"]),
+        "g7": g("7b · BAKE 8192 + SAVE", "#6a55b0", ["21", "22", "23", "24", "26"]),
+    },
+    "titles": {
+        "1": "High-poly UV GLB (cp_highpoly_uv.glb)", "2": "Get 3D Components", "3": "Front reference (cp_front_apose.png)",
+        "4": "BiRefNet loader", "5": "Mask · reference (foreground)", "6": "Configure Runtime · token_chunk 4096 · decode_tile 64",
+        "8": "FLUX.2 klein base 9B · int8_convrot", "9": "VAE · UltraTex flux2 fp32", "10": "Apply Foreground Decoder (ultratex_flux2_decoder.pt)",
+        "11": "Empty prompt conditioning (ConditioningLoader)",
+        "7": "Prepare Texture v2.5 · front · auto_smooth · 2048",
+        "12": "Generate Views + LoRA · albedo · 2048 · 10 views · 4 steps · seed 0",
+        "13": "Upscale model · realesr-general-x4v3.pth", "14": "Intelligent View Enhancer · Native model scale",
+        "20": "Generate Views + LoRA · MR · 1536 · 6 views · 4 steps · seed 0",
+        "21": "Fast Surface Texture Baker · 8192 · Quality", "22": "SAVE · 07_texture/modular8k/textured_8k",
+        "23": "SAVE · albedo contact sheet (10 views)", "24": "SAVE · MR contact sheet (6 views)", "26": "SAVE · base colour 8192 PNG",
+    },
+}
+
 SPECS[PIPE / "08a_bake"] = {
     "workflow": "08a_bake",
     "rows": [["g1", "g2"]],
@@ -262,3 +290,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

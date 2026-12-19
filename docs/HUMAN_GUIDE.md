@@ -225,6 +225,35 @@ Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
   blender --background --factory-startup --python scripts\blender_preview.py -- 07_texture\character_highpoly_textured.glb previews\stage7_highpoly_textured --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json previews\stage7_highpoly_textured_stats.json
   ```
 
+### Stage 7b (optional) — High-fidelity texture pass: UltraTex Modular (8K, 10 views, Real-ESRGAN)
+An optional richer texture path that complements (does not replace) the core `07_texture` stage: 6 canonical + four
+guided 45° albedo views at 2048, Real-ESRGAN view enhancement (`realesr-general-x4v3`), a separate MR pass (6 views
+@1536) and an 8192 px `Quality` bake, producing a textured **high-poly** GLB (and an 8192² base colour PNG) directly.
+
+- **Install (once)**: `python setup.py --only ultratex_modular` — clones the AMD fork
+  [DohmBoy64Bit/UltraTex-ComfyUI-nodes](https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes) into
+  `comfyui/custom_nodes/UltraTex-ComfyUI-nodes`, installs its requirements (`moderngl`, `glcontext`, ...), and downloads
+  the released UltraTex PEFT adapters + foreground decoder (`rekuen/Ultratex-Flux2-Klein` mirror of the publisher files,
+  SHA-256 checked) and `realesr-general-x4v3.pth` into `comfyui/models/{loras,ultratex,upscale_models}`. The rest of the
+  models are the normal ones already installed by `setup.py` (flux-2-klein int8, UltraTex VAE, empty-prompt embedding,
+  BiRefNet). Restart ComfyUI afterwards. No ComfyUI-GGUF is needed.
+- **Inputs in `comfyui/input/`**: `cp_highpoly_uv.glb` (UV-unwrapped 300k) and `cp_front_apose.png` (front reference).
+- **Run** (UI: `workflows/CharacterPipeline/ui/07b_texture_ultratex_modular.json`; API tested on RX 7800 XT in
+  **13 min 45 s** → 76.6 MB GLB, 91.5% surface coverage):
+  ```powershell
+  venv\Scripts\python.exe -I scripts\comfy_run.py workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json --timeout 5400 --tag texture_modular8k
+  ```
+  Outputs under `comfyui/output/07_texture/modular8k/`: `textured_8k_*.glb` (8192² albedo + MR textures),
+  `basecolor_8k_*.png` (8192²), `albedo_contact_*.png` (all 10 views), `mr_contact_*.png`. Copy to `07_texture/modular8k/`.
+  Inspect with `blender_preview.py --keep-materials --exposure 0.9`.
+- **Attention backend on AMD**: the fork probes Triton sparse attention first (works on this stack), then falls back to
+  SageAttention (`sageattention-rocm`'s `sageattn`), then to ComfyUI dense SDPA — no hard failure if the sparse kernel
+  cannot run. Force one with the environment variable `UTX_ATTENTION_BACKEND=auto|sparse|dense|sage` before
+  `scripts\serve.py restart`.
+- **Using the result downstream**: the modular pass outputs a *high-poly* textured GLB (it does not run the UV/paint→bake
+  chain). To feed Stage 8's low-poly bake, either keep the core `07_texture` path for the bake source, or point your own
+  bake at the modular GLB; the core `07_texture` workflow and runner are unchanged.
+
 ### Stage 8 — Bake + AO + Assemble
 - `comfyui/input/`: `cp_textured.glb` (textured 300k) and `cp_lowpoly_uv.glb` (UV'd low-poly).
 - Workflow `08a_bake` → `BakeForger` maps (`comfyui/output/08_bake/basecolor_*.png`, `normal_*.png`,

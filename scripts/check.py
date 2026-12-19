@@ -55,7 +55,7 @@ def load_manifests():
     spec = importlib.util.spec_from_file_location("flow_setup", ROOT / "setup.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.SINGLE_FILES, mod.SNAPSHOTS
+    return mod.SINGLE_FILES, mod.SNAPSHOTS, mod.MODULAR_FILES, mod.MODULAR_URLS
 
 
 def check_static(errors):
@@ -138,7 +138,7 @@ def check_models(errors):
     models = ROOT / "comfyui" / "models"
     if not models.is_dir():
         return 0
-    singles, snaps = load_manifests()
+    singles, snaps, mod_files, mod_urls = load_manifests()
     missing = 0
     for _, _, dest in singles:
         f = models / dest
@@ -162,6 +162,18 @@ def check_models(errors):
     if not list((lato / "dinov2").glob("checkpoints/*.pth")):
         errors.append("model missing: lato2/dinov2 checkpoint")
         missing += 1
+    # optional high-fidelity texture pack: only checked when its custom node folder is installed
+    if (ROOT / "comfyui" / "custom_nodes" / "UltraTex-ComfyUI-nodes").is_dir():
+        for _, _, dest, _ in mod_files:
+            f = models / dest
+            if not (f.is_file() and f.stat().st_size > 0):
+                errors.append(f"optional ultratex_modular model missing: {dest} (run: python setup.py --only ultratex_modular)")
+                missing += 1
+        for _, _, dest in mod_urls:
+            f = models / dest
+            if not (f.is_file() and f.stat().st_size > 0):
+                errors.append(f"optional ultratex_modular model missing: {dest} (run: python setup.py --only ultratex_modular)")
+                missing += 1
     return missing
 
 

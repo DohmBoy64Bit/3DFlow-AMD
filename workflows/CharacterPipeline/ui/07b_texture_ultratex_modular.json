@@ -1,0 +1,4164 @@
+{
+ "id": "b950d4d6-475b-4cc7-a804-d104792fdfcc",
+ "revision": 0,
+ "last_node_id": 26,
+ "last_link_id": 27,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "Load3DAdvanced",
+   "pos": [
+    46,
+    80
+   ],
+   "size": [
+    300.2466796875,
+    600
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Load3DAdvanced",
+    "Camera Config": {
+     "cameraType": "perspective",
+     "fov": 35,
+     "hasCustomUp": false
+    },
+    "Light Config": {
+     "intensity": 3,
+     "hdri": {
+      "enabled": false,
+      "hdriPath": "",
+      "showAsBackground": false,
+      "intensity": 1
+     }
+    },
+    "Scene Config": {
+     "showGrid": true,
+     "backgroundColor": "#282828",
+     "backgroundImage": "",
+     "backgroundRenderMode": "tiled",
+     "models": []
+    }
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_file",
+     "locked": null,
+     "name": "model_file",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "model_file"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "viewport_state",
+     "locked": null,
+     "name": "viewport_state",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD_3D_ADVANCED",
+     "widget": {
+      "name": "viewport_state"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      1
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d_info",
+     "locked": null,
+     "name": "model_3d_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_MODEL_INFO",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "camera_info",
+     "locked": null,
+     "name": "camera_info",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LOAD3D_CAMERA",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "width",
+     "locked": null,
+     "name": "width",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "height",
+     "locked": null,
+     "name": "height",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    }
+   ],
+   "title": "High-poly UV GLB (cp_highpoly_uv.glb)",
+   "widgets_values": [
+    "cp_highpoly_uv.glb",
+    "",
+    1024,
+    1024
+   ],
+   "widgets_values_named": {
+    "model_file": "cp_highpoly_uv.glb",
+    "viewport_state": "",
+    "width": 1024,
+    "height": 1024
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 2,
+   "type": "Get3DComponents",
+   "pos": [
+    392.2,
+    80
+   ],
+   "size": [
+    174.103125,
+    26
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "Get3DComponents"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_3d",
+     "locked": null,
+     "name": "model_3d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+     "pos": null,
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      4
+     ]
+    }
+   ],
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    46,
+    724
+   ],
+   "size": [
+    286.4,
+    102
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      3,
+      5
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Front reference (cp_front_apose.png)",
+   "widgets_values": [
+    "cp_front_apose.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "cp_front_apose.png",
+    "upload": "image"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 4,
+   "type": "LoadBackgroundRemovalModel",
+   "pos": [
+    46,
+    856
+   ],
+   "size": [
+    321.7,
+    58
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadBackgroundRemovalModel"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bg_removal_name",
+     "locked": null,
+     "name": "bg_removal_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "bg_removal_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bg_model",
+     "locked": null,
+     "name": "bg_model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BACKGROUND_REMOVAL",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      2
+     ]
+    }
+   ],
+   "title": "BiRefNet loader",
+   "widgets_values": [
+    "birefnet.safetensors"
+   ],
+   "widgets_values_named": {
+    "bg_removal_name": "birefnet.safetensors"
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 5,
+   "type": "RemoveBackground",
+   "pos": [
+    413.7,
+    724
+   ],
+   "size": [
+    270,
+    78
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "RemoveBackground"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bg_removal_model",
+     "locked": null,
+     "name": "bg_removal_model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BACKGROUND_REMOVAL",
+     "pos": null,
+     "link": 2
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "resolution",
+     "locked": null,
+     "name": "resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "INT",
+     "widget": {
+      "name": "resolution"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask",
+     "locked": null,
+     "name": "mask",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      6
+     ]
+    }
+   ],
+   "title": "Mask · reference (foreground)",
+   "widgets_values": [
+    1024
+   ],
+   "widgets_values_named": {
+    "resolution": 1024
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 6,
+   "type": "UTXConfigureRuntime",
+   "pos": [
+    46,
+    958
+   ],
+   "size": [
+    407.3,
+    342
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXConfigureRuntime"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "spill_directory",
+     "locked": null,
+     "name": "spill_directory",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "spill_directory"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "ram_cache_mb",
+     "locked": null,
+     "name": "ram_cache_mb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "ram_cache_mb"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "disk_budget_gb",
+     "locked": null,
+     "name": "disk_budget_gb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "disk_budget_gb"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "system_headroom_mb",
+     "locked": null,
+     "name": "system_headroom_mb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "system_headroom_mb"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "gpu_headroom_mb",
+     "locked": null,
+     "name": "gpu_headroom_mb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "gpu_headroom_mb"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "token_chunk",
+     "locked": null,
+     "name": "token_chunk",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "token_chunk"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "activation_factor",
+     "locked": null,
+     "name": "activation_factor",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "activation_factor"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "atlas_tile",
+     "locked": null,
+     "name": "atlas_tile",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "atlas_tile"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "decode_tile",
+     "locked": null,
+     "name": "decode_tile",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "decode_tile"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "performance_mode",
+     "locked": null,
+     "name": "performance_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "performance_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_vram_mb",
+     "locked": null,
+     "name": "max_vram_mb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "INT",
+     "widget": {
+      "name": "max_vram_mb"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "adaptive_diagnostics",
+     "locked": null,
+     "name": "adaptive_diagnostics",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "adaptive_diagnostics"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UTX_RUNTIME_POLICY",
+     "locked": null,
+     "name": "UTX_RUNTIME_POLICY",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_RUNTIME_POLICY",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      7
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UTX_REPORT",
+     "locked": null,
+     "name": "UTX_REPORT",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_REPORT",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Configure Runtime · token_chunk 4096 · decode_tile 64",
+   "widgets_values": [
+    "",
+    256,
+    16,
+    2048,
+    768,
+    4096,
+    12,
+    512,
+    64,
+    "adaptive",
+    0,
+    false
+   ],
+   "widgets_values_named": {
+    "spill_directory": "",
+    "ram_cache_mb": 256,
+    "disk_budget_gb": 16,
+    "system_headroom_mb": 2048,
+    "gpu_headroom_mb": 768,
+    "token_chunk": 4096,
+    "activation_factor": 12,
+    "atlas_tile": 512,
+    "decode_tile": 64,
+    "performance_mode": "adaptive",
+    "max_vram_mb": 0,
+    "adaptive_diagnostics": false
+   },
+   "color": "#2f5d8a"
+  },
+  {
+   "id": 7,
+   "type": "UTXPrepareTextureV25",
+   "pos": [
+    46,
+    1558
+   ],
+   "size": [
+    406.2,
+    510
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXPrepareTextureV25"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "link": 4
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference",
+     "locked": null,
+     "name": "reference",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 5
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "alignment",
+     "locked": null,
+     "name": "alignment",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "alignment"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_polarity",
+     "locked": null,
+     "name": "mask_polarity",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "mask_polarity"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "normal_mode",
+     "locked": null,
+     "name": "normal_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "normal_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "normal_view_resolution",
+     "locked": null,
+     "name": "normal_view_resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "normal_view_resolution"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "camera_fit",
+     "locked": null,
+     "name": "camera_fit",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "camera_fit"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_margin_percent",
+     "locked": null,
+     "name": "image_margin_percent",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "image_margin_percent"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_padding_pixels",
+     "locked": null,
+     "name": "image_padding_pixels",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "image_padding_pixels"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_zoom",
+     "locked": null,
+     "name": "reference_zoom",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "reference_zoom"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_reference_strength",
+     "locked": null,
+     "name": "view_reference_strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "view_reference_strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask",
+     "locked": null,
+     "name": "mask",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": 6
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "runtime",
+     "locked": null,
+     "name": "runtime",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "UTX_RUNTIME_POLICY",
+     "pos": null,
+     "link": 7
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_back",
+     "locked": null,
+     "name": "reference_back",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_back",
+     "locked": null,
+     "name": "mask_back",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_character_left_side",
+     "locked": null,
+     "name": "reference_character_left_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_character_left_side",
+     "locked": null,
+     "name": "mask_character_left_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_character_right_side",
+     "locked": null,
+     "name": "reference_character_right_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_character_right_side",
+     "locked": null,
+     "name": "mask_character_right_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_top",
+     "locked": null,
+     "name": "reference_top",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_top",
+     "locked": null,
+     "name": "mask_top",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference_bottom",
+     "locked": null,
+     "name": "reference_bottom",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_bottom",
+     "locked": null,
+     "name": "mask_bottom",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "prepared_source",
+     "locked": null,
+     "name": "prepared_source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_PREPARED_SOURCE_V23",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      9,
+      16
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "prepared_mesh",
+     "locked": null,
+     "name": "prepared_mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "normal_views_512",
+     "locked": null,
+     "name": "normal_views_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "aligned_reference_512",
+     "locked": null,
+     "name": "aligned_reference_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "aligned_mask_512",
+     "locked": null,
+     "name": "aligned_mask_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_references_512",
+     "locked": null,
+     "name": "view_references_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 5,
+     "links": []
+    }
+   ],
+   "title": "Prepare Texture v2.5 · front · auto_smooth · 2048",
+   "widgets_values": [
+    "front",
+    "foreground",
+    "auto_smooth",
+    2048,
+    "native_mesh_fit",
+    2,
+    8,
+    1,
+    0.5
+   ],
+   "widgets_values_named": {
+    "alignment": "front",
+    "mask_polarity": "foreground",
+    "normal_mode": "auto_smooth",
+    "normal_view_resolution": 2048,
+    "camera_fit": "native_mesh_fit",
+    "image_margin_percent": 2,
+    "image_padding_pixels": 8,
+    "reference_zoom": 1,
+    "view_reference_strength": 0.5
+   },
+   "color": "#9a8a2e"
+  },
+  {
+   "id": 8,
+   "type": "UNETLoader",
+   "pos": [
+    895.7,
+    80
+   ],
+   "size": [
+    274.8306640625,
+    82
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UNETLoader"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "unet_name",
+     "locked": null,
+     "name": "unet_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "unet_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "weight_dtype",
+     "locked": null,
+     "name": "weight_dtype",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "weight_dtype"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MODEL",
+     "locked": null,
+     "name": "MODEL",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      10,
+      17
+     ]
+    }
+   ],
+   "title": "FLUX.2 klein base 9B · int8_convrot",
+   "widgets_values": [
+    "flux-2-klein-base-9b_int8_convrot.safetensors",
+    "default"
+   ],
+   "widgets_values_named": {
+    "unet_name": "flux-2-klein-base-9b_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "color": "#6f8f2e"
+  },
+  {
+   "id": 9,
+   "type": "VAELoader",
+   "pos": [
+    895.7,
+    206
+   ],
+   "size": [
+    270,
+    58
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vae_name",
+     "locked": null,
+     "name": "vae_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "VAE",
+     "locked": null,
+     "name": "VAE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      8
+     ]
+    }
+   ],
+   "title": "VAE · UltraTex flux2 fp32",
+   "widgets_values": [
+    "ultratex_flux2_vae_fp32.safetensors"
+   ],
+   "widgets_values_named": {
+    "vae_name": "ultratex_flux2_vae_fp32.safetensors"
+   },
+   "color": "#6f8f2e"
+  },
+  {
+   "id": 10,
+   "type": "UTXApplyForegroundDecoder",
+   "pos": [
+    1211.7,
+    206
+   ],
+   "size": [
+    399.9283203125,
+    78
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXApplyForegroundDecoder"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vae",
+     "locked": null,
+     "name": "vae",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "link": 8
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "decoder_name",
+     "locked": null,
+     "name": "decoder_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "decoder_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "VAE",
+     "locked": null,
+     "name": "VAE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      11,
+      18
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UTX_REPORT",
+     "locked": null,
+     "name": "UTX_REPORT",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_REPORT",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    }
+   ],
+   "title": "Apply Foreground Decoder (ultratex_flux2_decoder.pt)",
+   "widgets_values": [
+    "ultratex_flux2_decoder.pt"
+   ],
+   "widgets_values_named": {
+    "decoder_name": "ultratex_flux2_decoder.pt"
+   },
+   "color": "#6f8f2e"
+  },
+  {
+   "id": 11,
+   "type": "ConditioningLoader",
+   "pos": [
+    895.7,
+    328
+   ],
+   "size": [
+    362.9,
+    58
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ConditioningLoader"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "conditioning_name",
+     "locked": null,
+     "name": "conditioning_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "conditioning_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "CONDITIONING",
+     "locked": null,
+     "name": "CONDITIONING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      12,
+      19
+     ]
+    }
+   ],
+   "title": "Empty prompt conditioning (ConditioningLoader)",
+   "widgets_values": [
+    "flux-2-klein-9b_empty_prompt.safetensors"
+   ],
+   "widgets_values_named": {
+    "conditioning_name": "flux-2-klein-9b_empty_prompt.safetensors"
+   },
+   "color": "#6f8f2e"
+  },
+  {
+   "id": 12,
+   "type": "UTXGenerateTextureViewsV23",
+   "pos": [
+    664.2,
+    1558
+   ],
+   "size": [
+    486.6,
+    594
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXGenerateTextureViewsV23"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_PREPARED_SOURCE_V23",
+     "pos": null,
+     "link": 9
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model",
+     "locked": null,
+     "name": "model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "link": 10
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vae",
+     "locked": null,
+     "name": "vae",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "link": 11
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "positive",
+     "locked": null,
+     "name": "positive",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": 12
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "lora_name",
+     "locked": null,
+     "name": "lora_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "lora_strength",
+     "locked": null,
+     "name": "lora_strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "lora_strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "decoder_name",
+     "locked": null,
+     "name": "decoder_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "decoder_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "task",
+     "locked": null,
+     "name": "task",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "task"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_resolution",
+     "locked": null,
+     "name": "view_resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "view_resolution"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_count",
+     "locked": null,
+     "name": "view_count",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "view_count"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "seed",
+     "locked": null,
+     "name": "seed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "steps",
+     "locked": null,
+     "name": "steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "guidance",
+     "locked": null,
+     "name": "guidance",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "guidance"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "denoise",
+     "locked": null,
+     "name": "denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "sparse_retention",
+     "locked": null,
+     "name": "sparse_retention",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "sparse_retention"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "extra_angle_mode",
+     "locked": null,
+     "name": "extra_angle_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "extra_angle_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "45-degree denoise",
+     "locked": null,
+     "name": "extra_denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "extra_denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "extra_steps",
+     "locked": null,
+     "name": "extra_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "extra_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "tiled_decode",
+     "locked": null,
+     "name": "tiled_decode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tiled_decode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "refine_denoise",
+     "locked": null,
+     "name": "refine_denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "refine_denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "refine_steps",
+     "locked": null,
+     "name": "refine_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "refine_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fast_decode",
+     "locked": null,
+     "name": "fast_decode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "fast_decode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "negative",
+     "locked": null,
+     "name": "negative",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "guide_atlas_resolution",
+     "locked": null,
+     "name": "guide_atlas_resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "guide_atlas_resolution"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UTX_VIEW_COLLECTION",
+     "locked": null,
+     "name": "UTX_VIEW_COLLECTION",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      14
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "all_views_512",
+     "locked": null,
+     "name": "all_views_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "contact_sheet",
+     "locked": null,
+     "name": "contact_sheet",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 2,
+     "links": [
+      25
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "generation_setup_to_bake",
+     "locked": null,
+     "name": "generation_setup_to_bake",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_TEXTURE_SETUP",
+     "pos": null,
+     "slot_index": 3,
+     "links": [
+      13,
+      20
+     ]
+    }
+   ],
+   "title": "Generate Views + LoRA · albedo · 2048 · 10 views · 4 steps · seed 0",
+   "widgets_values": [
+    "ultratex_flux2.safetensors",
+    1,
+    "ultratex_flux2_decoder.pt",
+    "albedo",
+    2048,
+    10,
+    0,
+    "fixed",
+    4,
+    4,
+    1,
+    0.2,
+    "guided",
+    1,
+    4,
+    true,
+    0,
+    4,
+    true,
+    "auto"
+   ],
+   "widgets_values_named": {
+    "lora_name": "ultratex_flux2.safetensors",
+    "lora_strength": 1,
+    "decoder_name": "ultratex_flux2_decoder.pt",
+    "task": "albedo",
+    "view_resolution": 2048,
+    "view_count": 10,
+    "seed": 0,
+    "control_after_generate": "fixed",
+    "steps": 4,
+    "guidance": 4,
+    "denoise": 1,
+    "sparse_retention": 0.2,
+    "extra_angle_mode": "guided",
+    "extra_denoise": 1,
+    "extra_steps": 4,
+    "tiled_decode": true,
+    "refine_denoise": 0,
+    "refine_steps": 4,
+    "fast_decode": true,
+    "guide_atlas_resolution": "auto"
+   },
+   "color": "#a03a8a"
+  },
+  {
+   "id": 13,
+   "type": "UpscaleModelLoader",
+   "pos": [
+    46,
+    2410
+   ],
+   "size": [
+    315.93515625,
+    58
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UpscaleModelLoader"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model_name",
+     "locked": null,
+     "name": "model_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "model_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UPSCALE_MODEL",
+     "locked": null,
+     "name": "UPSCALE_MODEL",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UPSCALE_MODEL",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      15
+     ]
+    }
+   ],
+   "title": "Upscale model · realesr-general-x4v3.pth",
+   "widgets_values": [
+    "realesr-general-x4v3.pth"
+   ],
+   "widgets_values_named": {
+    "model_name": "realesr-general-x4v3.pth"
+   },
+   "color": "#1c8a8a"
+  },
+  {
+   "id": 14,
+   "type": "UTXIntelligentViewEnhancer",
+   "pos": [
+    407.9,
+    2410
+   ],
+   "size": [
+    344.8,
+    422
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXIntelligentViewEnhancer"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "setup",
+     "locked": null,
+     "name": "setup",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_TEXTURE_SETUP",
+     "pos": null,
+     "link": 13
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "views",
+     "locked": null,
+     "name": "views",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "link": 14
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "enabled",
+     "locked": null,
+     "name": "enabled",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "crop",
+     "locked": null,
+     "name": "crop",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "crop"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "padding_percent",
+     "locked": null,
+     "name": "padding_percent",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "padding_percent"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "square_crop",
+     "locked": null,
+     "name": "square_crop",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "square_crop"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mask_mode",
+     "locked": null,
+     "name": "mask_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "mask_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "upscaler",
+     "locked": null,
+     "name": "upscaler",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "upscaler"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "target",
+     "locked": null,
+     "name": "target",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "target"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vram_mode",
+     "locked": null,
+     "name": "vram_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "vram_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "seed",
+     "locked": null,
+     "name": "seed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "debug_preview",
+     "locked": null,
+     "name": "debug_preview",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "debug_preview"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "foreground_masks",
+     "locked": null,
+     "name": "foreground_masks",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "MASK",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bg_removal_model",
+     "locked": null,
+     "name": "bg_removal_model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BACKGROUND_REMOVAL",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vosr2_model",
+     "locked": null,
+     "name": "vosr2_model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "VOSR2_MODEL",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "upscale_model",
+     "locked": null,
+     "name": "upscale_model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "UPSCALE_MODEL",
+     "pos": null,
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "enhanced_views",
+     "locked": null,
+     "name": "enhanced_views",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      21
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "original_views",
+     "locked": null,
+     "name": "original_views",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "preview_512",
+     "locked": null,
+     "name": "preview_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 2,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "foreground_512",
+     "locked": null,
+     "name": "foreground_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    }
+   ],
+   "title": "Intelligent View Enhancer · Native model scale",
+   "widgets_values": [
+    true,
+    true,
+    0,
+    false,
+    "geometry",
+    "Comfy upscale model",
+    "Native model scale",
+    1,
+    "Adaptive",
+    0,
+    false,
+    null
+   ],
+   "widgets_values_named": {
+    "enabled": true,
+    "crop": true,
+    "padding_percent": 0,
+    "square_crop": false,
+    "mask_mode": "geometry",
+    "upscaler": "Comfy upscale model",
+    "target": "Native model scale",
+    "strength": 1,
+    "vram_mode": "Adaptive",
+    "seed": 0,
+    "control_after_generate": false,
+    "debug_preview": null
+   },
+   "color": "#1c8a8a"
+  },
+  {
+   "id": 20,
+   "type": "UTXGenerateTextureViewsV23",
+   "pos": [
+    964.7,
+    2410
+   ],
+   "size": [
+    453.7,
+    594
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXGenerateTextureViewsV23"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_PREPARED_SOURCE_V23",
+     "pos": null,
+     "link": 16
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model",
+     "locked": null,
+     "name": "model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "link": 17
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vae",
+     "locked": null,
+     "name": "vae",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "link": 18
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "positive",
+     "locked": null,
+     "name": "positive",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": 19
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "lora_name",
+     "locked": null,
+     "name": "lora_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "lora_strength",
+     "locked": null,
+     "name": "lora_strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "lora_strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "decoder_name",
+     "locked": null,
+     "name": "decoder_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "decoder_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "task",
+     "locked": null,
+     "name": "task",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "task"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_resolution",
+     "locked": null,
+     "name": "view_resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "view_resolution"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "view_count",
+     "locked": null,
+     "name": "view_count",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "view_count"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "seed",
+     "locked": null,
+     "name": "seed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "steps",
+     "locked": null,
+     "name": "steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "guidance",
+     "locked": null,
+     "name": "guidance",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "guidance"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "denoise",
+     "locked": null,
+     "name": "denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "sparse_retention",
+     "locked": null,
+     "name": "sparse_retention",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "sparse_retention"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "extra_angle_mode",
+     "locked": null,
+     "name": "extra_angle_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "extra_angle_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "45-degree denoise",
+     "locked": null,
+     "name": "extra_denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "extra_denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "extra_steps",
+     "locked": null,
+     "name": "extra_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "extra_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "tiled_decode",
+     "locked": null,
+     "name": "tiled_decode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tiled_decode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "refine_denoise",
+     "locked": null,
+     "name": "refine_denoise",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "refine_denoise"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "refine_steps",
+     "locked": null,
+     "name": "refine_steps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "refine_steps"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fast_decode",
+     "locked": null,
+     "name": "fast_decode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "fast_decode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "negative",
+     "locked": null,
+     "name": "negative",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "guide_atlas_resolution",
+     "locked": null,
+     "name": "guide_atlas_resolution",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "guide_atlas_resolution"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "UTX_VIEW_COLLECTION",
+     "locked": null,
+     "name": "UTX_VIEW_COLLECTION",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      23
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "all_views_512",
+     "locked": null,
+     "name": "all_views_512",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "contact_sheet",
+     "locked": null,
+     "name": "contact_sheet",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 2,
+     "links": [
+      26
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "generation_setup_to_bake",
+     "locked": null,
+     "name": "generation_setup_to_bake",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_TEXTURE_SETUP",
+     "pos": null,
+     "slot_index": 3,
+     "links": [
+      22
+     ]
+    }
+   ],
+   "title": "Generate Views + LoRA · MR · 1536 · 6 views · 4 steps · seed 0",
+   "widgets_values": [
+    "ultratex_flux2_mr.safetensors",
+    1,
+    "ultratex_flux2_decoder.pt",
+    "mr",
+    1536,
+    6,
+    0,
+    "fixed",
+    4,
+    4,
+    1,
+    0.2,
+    "guided",
+    1,
+    4,
+    true,
+    0,
+    4,
+    true,
+    "auto"
+   ],
+   "widgets_values_named": {
+    "lora_name": "ultratex_flux2_mr.safetensors",
+    "lora_strength": 1,
+    "decoder_name": "ultratex_flux2_decoder.pt",
+    "task": "mr",
+    "view_resolution": 1536,
+    "view_count": 6,
+    "seed": 0,
+    "control_after_generate": "fixed",
+    "steps": 4,
+    "guidance": 4,
+    "denoise": 1,
+    "sparse_retention": 0.2,
+    "extra_angle_mode": "guided",
+    "extra_denoise": 1,
+    "extra_steps": 4,
+    "tiled_decode": true,
+    "refine_denoise": 0,
+    "refine_steps": 4,
+    "fast_decode": true,
+    "guide_atlas_resolution": "auto"
+   },
+   "color": "#b5562a"
+  },
+  {
+   "id": 21,
+   "type": "UTXFastSurfaceTextureBaker",
+   "pos": [
+    1630.4,
+    2410
+   ],
+   "size": [
+    328,
+    226
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UTXFastSurfaceTextureBaker"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "albedo_setup",
+     "locked": null,
+     "name": "albedo_setup",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_TEXTURE_SETUP",
+     "pos": null,
+     "link": 20
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "albedo_views",
+     "locked": null,
+     "name": "albedo_views",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "link": 21
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "texture_size",
+     "locked": null,
+     "name": "texture_size",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "texture_size"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bake_quality",
+     "locked": null,
+     "name": "upscale_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "upscale_mode"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "device",
+     "locked": null,
+     "name": "device",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "device"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mr_setup",
+     "locked": null,
+     "name": "mr_setup",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "UTX_TEXTURE_SETUP",
+     "pos": null,
+     "link": 22
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mr_views",
+     "locked": null,
+     "name": "mr_views",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "UTX_VIEW_COLLECTION",
+     "pos": null,
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH",
+     "pos": null,
+     "slot_index": 0,
+     "links": [
+      24
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "glb",
+     "locked": null,
+     "name": "glb",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FILE_3D_GLB",
+     "pos": null,
+     "slot_index": 1,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "base_color",
+     "locked": null,
+     "name": "base_color",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 2,
+     "links": [
+      27
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "roughness",
+     "locked": null,
+     "name": "roughness",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 3,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "metallic",
+     "locked": null,
+     "name": "metallic",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 4,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "observed_coverage",
+     "locked": null,
+     "name": "observed_coverage",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": 5,
+     "links": []
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": 6,
+     "links": []
+    }
+   ],
+   "title": "Fast Surface Texture Baker · 8192 · Quality",
+   "widgets_values": [
+    8192,
+    "Quality",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "texture_size": 8192,
+    "upscale_mode": "Quality",
+    "device": "auto"
+   },
+   "color": "#6a55b0"
+  },
+  {
+   "id": 22,
+   "type": "SaveGLB",
+   "pos": [
+    2004.4,
+    2410
+   ],
+   "size": [
+    400,
+    550
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveGLB"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mesh",
+     "locked": null,
+     "name": "mesh",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+     "pos": null,
+     "link": 24
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PREVIEW_3D",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "title": "SAVE · 07_texture/modular8k/textured_8k",
+   "widgets_values": [
+    "07_texture/modular8k/textured_8k",
+    ""
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "07_texture/modular8k/textured_8k",
+    "image": ""
+   },
+   "color": "#6a55b0"
+  },
+  {
+   "id": 23,
+   "type": "SaveImage",
+   "pos": [
+    1630.4,
+    3188
+   ],
+   "size": [
+    297.3482421875,
+    58
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 25
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": []
+    }
+   ],
+   "title": "SAVE · albedo contact sheet (10 views)",
+   "widgets_values": [
+    "07_texture/modular8k/albedo_contact"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "07_texture/modular8k/albedo_contact"
+   },
+   "color": "#6a55b0"
+  },
+  {
+   "id": 24,
+   "type": "SaveImage",
+   "pos": [
+    1630.4,
+    3290
+   ],
+   "size": [
+    270,
+    58
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 26
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": []
+    }
+   ],
+   "title": "SAVE · MR contact sheet (6 views)",
+   "widgets_values": [
+    "07_texture/modular8k/mr_contact"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "07_texture/modular8k/mr_contact"
+   },
+   "color": "#6a55b0"
+  },
+  {
+   "id": 26,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    2004.4,
+    2990
+   ],
+   "size": [
+    270,
+    154
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 27
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "format",
+     "locked": null,
+     "name": "format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "bit_depth",
+     "locked": null,
+     "name": "format.bit_depth",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "format.bit_depth"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "input_color_space",
+     "locked": null,
+     "name": "format.input_color_space",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "format.input_color_space"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "channels",
+     "locked": null,
+     "name": "format.channels",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "format.channels"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": 0,
+     "links": []
+    }
+   ],
+   "title": "SAVE · base colour 8192 PNG",
+   "widgets_values": [
+    "07_texture/modular8k/basecolor_8k",
+    "png",
+    "8-bit",
+    "sRGB",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "07_texture/modular8k/basecolor_8k",
+    "format": "png",
+    "format.bit_depth": "8-bit",
+    "format.input_color_space": "sRGB",
+    "format.channels": "auto"
+   },
+   "color": "#6a55b0"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "FILE_3D"
+  ],
+  [
+   2,
+   4,
+   0,
+   5,
+   0,
+   "BACKGROUND_REMOVAL"
+  ],
+  [
+   3,
+   3,
+   0,
+   5,
+   1,
+   "IMAGE"
+  ],
+  [
+   4,
+   2,
+   0,
+   7,
+   0,
+   "MESH"
+  ],
+  [
+   5,
+   3,
+   0,
+   7,
+   1,
+   "IMAGE"
+  ],
+  [
+   8,
+   9,
+   0,
+   10,
+   0,
+   "VAE"
+  ],
+  [
+   9,
+   7,
+   0,
+   12,
+   0,
+   "UTX_PREPARED_SOURCE_V23"
+  ],
+  [
+   10,
+   8,
+   0,
+   12,
+   1,
+   "MODEL"
+  ],
+  [
+   11,
+   10,
+   0,
+   12,
+   2,
+   "VAE"
+  ],
+  [
+   12,
+   11,
+   0,
+   12,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   13,
+   12,
+   3,
+   14,
+   0,
+   "UTX_TEXTURE_SETUP"
+  ],
+  [
+   14,
+   12,
+   0,
+   14,
+   1,
+   "UTX_VIEW_COLLECTION"
+  ],
+  [
+   16,
+   7,
+   0,
+   20,
+   0,
+   "UTX_PREPARED_SOURCE_V23"
+  ],
+  [
+   17,
+   8,
+   0,
+   20,
+   1,
+   "MODEL"
+  ],
+  [
+   18,
+   10,
+   0,
+   20,
+   2,
+   "VAE"
+  ],
+  [
+   19,
+   11,
+   0,
+   20,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   20,
+   12,
+   3,
+   21,
+   0,
+   "UTX_TEXTURE_SETUP"
+  ],
+  [
+   21,
+   14,
+   0,
+   21,
+   1,
+   "UTX_VIEW_COLLECTION"
+  ],
+  [
+   24,
+   21,
+   0,
+   22,
+   0,
+   "MESH"
+  ],
+  [
+   25,
+   12,
+   2,
+   23,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   20,
+   2,
+   24,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   21,
+   2,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   5,
+   0,
+   7,
+   11,
+   "MASK"
+  ],
+  [
+   7,
+   6,
+   0,
+   7,
+   12,
+   "UTX_RUNTIME_POLICY"
+  ],
+  [
+   15,
+   13,
+   0,
+   14,
+   16,
+   "UPSCALE_MODEL"
+  ],
+  [
+   22,
+   20,
+   3,
+   21,
+   5,
+   "UTX_TEXTURE_SETUP"
+  ],
+  [
+   23,
+   20,
+   0,
+   21,
+   6,
+   "UTX_VIEW_COLLECTION"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "7b · INPUTS — mesh, reference, runtime",
+   "bounding": [
+    0,
+    0,
+    729.7,
+    1346
+   ],
+   "color": "#2f5d8a",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "7b · MODELS — FLUX.2 klein int8 + VAE + prompt",
+   "bounding": [
+    849.7,
+    0,
+    807.9,
+    432
+   ],
+   "color": "#6f8f2e",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "7b · PREPARE — G-buffers + reference",
+   "bounding": [
+    0,
+    1478,
+    498.2,
+    636
+   ],
+   "color": "#9a8a2e",
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "7b · ALBEDO — 10 views @ 2048",
+   "bounding": [
+    618.2,
+    1478,
+    578.6,
+    720
+   ],
+   "color": "#a03a8a",
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "7b · ENHANCER — Real-ESRGAN x4v3",
+   "bounding": [
+    0,
+    2330,
+    798.7,
+    548
+   ],
+   "color": "#1c8a8a",
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "7b · MR PASS — 6 views @ 1536",
+   "bounding": [
+    918.7,
+    2330,
+    545.7,
+    720
+   ],
+   "color": "#b5562a",
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "7b · BAKE 8192 + SAVE",
+   "bounding": [
+    1584.4,
+    2330,
+    866,
+    1064
+   ],
+   "color": "#6a55b0",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.5,
+   "offset": [
+    40,
+    40
+   ]
+  },
+  "reroutes": null
+ },
+ "version": 0.4
+}
