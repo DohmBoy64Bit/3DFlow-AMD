@@ -129,6 +129,12 @@ all the VRAM/RAM to itself; do not queue them back-to-back on a 16 GB card with 
   three_quarter 7103 / left_side 7104 → outputs `02_turnaround/{back,right_side,three_quarter,left_side}_*.png`.
 - Copy outputs to `02_turnaround/{back,right_side,three_quarter,left_side}.png` and into `comfyui/input/` as
   `cp_back.png`, `cp_right_side.png`, `cp_three_quarter.png`, `cp_left_side.png`.
+- Build the character **context sheet** (concept + A-pose front + four views, labelled, one PNG; the runner does this
+  automatically at the end of its turnaround step and also copies it to `previews/context_sheet.png`):
+  ```powershell
+  venv\Scripts\python.exe -I scripts\make_context_sheet.py "concept=01_concept\concept.png" "front A-pose=02_turnaround\front_apose.png" back=02_turnaround\back.png "right side=02_turnaround\right_side.png" "three-quarter=02_turnaround\three_quarter.png" "left side=02_turnaround\left_side.png" 02_turnaround\context_sheet.png --cols 3 --cell 512 --title "Cinder Warden — context sheet"
+  ```
+  For an uploaded-image (1B) run without `01_concept/concept.png`, add `--allow-missing` to skip that tile.
 
 ### Stage 3 — Image to 3D
 - Workflow: `03_image_to_3d`. Inputs: `cp_front_apose.png`, `cp_back.png`, `cp_right_side.png`.
@@ -183,7 +189,16 @@ Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
   6 orbit views, albedo 4 steps seed 1, MR 8 steps seed 4, bake 4096, ApplyTextureToMesh, SaveGLB).
 - Outputs under `comfyui/output/07_texture/`: `textured_*.glb`, `albedo_*.png`, `roughness_*.png`, `metallic_*.png`,
   `views_albedo_*.png`. Copy them to `07_texture/`; name the GLB `07_texture/character_highpoly_textured.glb` and
-  copy it to `comfyui/input/cp_textured.glb`. Inspect with `blender_preview.py --keep-materials --exposure 0.9`.
+  copy it to `comfyui/input/cp_textured.glb`.
+- Build the UltraTex **view sheet** and render the **textured high-poly model** proof images (the runner does both
+  automatically at the end of its texture step):
+  ```powershell
+  # 6 generated albedo views in native order -> 07_texture\views_sheet.png (also copy to previews\stage7_views_sheet.png)
+  venv\Scripts\python.exe -I scripts\contact_sheets.py comfyui\output\07_texture previews\stage7_views_sheet.png --glob "views_albedo_*.png" --order "" --sort natural --cols 3 --rows 2 --max 6 --cell 512 --single --title "Cinder Warden — UltraTex albedo views (extra_views ON)"
+  Copy-Item previews\stage7_views_sheet.png 07_texture\views_sheet.png
+  # textured 300k high-poly renders (materials kept, AgX +0.9 EV)
+  blender --background --factory-startup --python scripts\blender_preview.py -- 07_texture\character_highpoly_textured.glb previews\stage7_highpoly_textured --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json previews\stage7_highpoly_textured_stats.json
+  ```
 
 ### Stage 8 — Bake + AO + Assemble
 - `comfyui/input/`: `cp_textured.glb` (textured 300k) and `cp_lowpoly_uv.glb` (UV'd low-poly).

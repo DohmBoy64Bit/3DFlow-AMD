@@ -166,6 +166,29 @@ example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 
 - `ModuleTemplate` example text-to-image workflow passes the same checks (`ui/example_text_to_image.json`, screenshot in
   `ui_previews/example_text_to_image.png`); it was not executed in this run.
 
+## Added after the proof run — context sheet, texture view sheet, high-poly textured renders
+The proof run itself was cleaned down to this repo before these three presentation hooks existed; their runner code
+(`step_turnaround`, `step_texture`), the scripts (`scripts/make_context_sheet.py`, the extended
+`scripts/contact_sheets.py`) and the manual commands in `docs/HUMAN_GUIDE.md` are in place for every future run, but
+the changing of `scripts/run_pipeline.py` was not re-executed end-to-end (runtime removed). The proof artefacts
+shipped for them are therefore produced as follows and flagged accordingly:
+- `examples/proof_run/previews/context_sheet.png` (1,592×1,192, six tiles: concept, front A-pose, back, right side,
+  three-quarter, left side) was generated with the new `scripts/make_context_sheet.py` from the earlier proof's copies
+  of the same seed-101 concept / turnaround outputs (new run's copies were cleaned; new run used identical graphs,
+  seeds and parameters and its `02a`/`02b` outputs matched).
+- `examples/proof_run/previews/stage7_views_sheet.png` is the accepted run's six-view sheet (built before the script
+  existed with an equivalent inline Pillow montage; the new `contact_sheets.py --order "" --sort natural --single`
+  path reproduces the same 3×2 layout/title on future runs).
+- `examples/proof_run/previews/stage7_highpoly_textured_{front,three_quarter,back}.png` were rendered now with the
+  shipped `scripts/blender_preview.py --keep-materials --exposure 0.9` from the earlier proof's textured high-poly
+  GLB (299,992 tris · 899,628 verts after UV split · 1 material, 1 UV layer, 3 images; IMGSTATS max 221–225,
+  0 clipped pixels; `examples/proof_run/stats/stage7_highpoly_textured_stats.json`). That GLB is the extra_views-OFF
+  output of the original proof; the new run's extra_views-ON textured high-poly GLB was cleaned with the runtime and
+  is represented here by its six raw albedo views (`stage7_views_sheet.png`) and the final low-poly renders.
+- Future runs of `scripts/run_pipeline.py` write all three automatically: `02_turnaround/context_sheet.png` +
+  `previews/context_sheet.png` at the end of Stage 2, and `07_texture/views_sheet.png` +
+  `previews/stage7_views_sheet.png` + `previews/stage7_highpoly_textured_*.png` at the end of Stage 7.
+
 ## Deviations / decisions vs. the original proof setup
 1. Stage 2 shipped as two workflows (`02a_front_apose`, `02b_turnaround_views`) instead of one combined graph (memory
    isolation on 16 GB; identical proven parameters).

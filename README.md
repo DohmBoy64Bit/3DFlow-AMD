@@ -31,7 +31,7 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | Path | Contents |
 |---|---|
 | `setup.py` | Installs venv + ROCm PyTorch 2.15.0+rocm10.2.0, ComfyUI v0.49.0, requirements, 8 custom nodes, all models, LATO.2 (ZGltYQ/ComfyUI-LATO2), detects Blender, writes `config.local.json`. |
-| `scripts/` | `run_pipeline.py` (one-command runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `build_workflows.py`, `build_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
+| `scripts/` | `run_pipeline.py` (one-command runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
 | `workflows/CharacterPipeline/` | `api/` (API-format ComfyUI graphs), `ui/` (laid-out UI workflows ready to open in ComfyUI), `layout/` (layout specs), `manifest.json` |
 | `workflows/ModuleTemplate/` | Skeleton + example for adding another pipeline (props, image-only, ...) — see `docs/MODULES.md` |
 | `01_concept` … `10_animation`, `final/`, `logs/`, `previews/` | Stage outputs, final deliverables, logs, proof renders (created at runtime; git-ignored) |

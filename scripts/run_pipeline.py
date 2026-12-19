@@ -142,6 +142,20 @@ def step_turnaround(ctx: Ctx):
         shutil.copy2(src, dst)
         ctx.stage_in(dst, cp)
         outs[name] = str(dst.relative_to(ROOT))
+    # Character context sheet: concept + A-pose front + four views (one labelled PNG).
+    # A 1B uploaded-source run may have no 01_concept/concept.png, so that tile is optional (--allow-missing).
+    pretty = ctx.char.replace("_", " ").title()
+    tiles = [f"concept={ROOT / '01_concept' / 'concept.png'}",
+             f"front A-pose={front}",
+             f"back={ROOT / '02_turnaround' / 'back.png'}",
+             f"right side={ROOT / '02_turnaround' / 'right_side.png'}",
+             f"three-quarter={ROOT / '02_turnaround' / 'three_quarter.png'}",
+             f"left side={ROOT / '02_turnaround' / 'left_side.png'}"]
+    sheet = ROOT / "02_turnaround" / "context_sheet.png"
+    ctx.run_py("make_context_sheet.py", [*tiles, sheet, "--cols", "3", "--cell", "512",
+                                         "--title", f"{pretty} \u2014 context sheet", "--allow-missing"], "context_sheet.log")
+    shutil.copy2(sheet, ROOT / "previews" / "context_sheet.png")
+    outs["context_sheet"] = str(sheet.relative_to(ROOT))
     ctx.mark("turnaround", t0, images=outs)
 
 
@@ -263,8 +277,22 @@ def step_texture(ctx: Ctx):
     dst = outdir / "character_highpoly_textured.glb"
     shutil.copy2(tex, dst)
     ctx.stage_in(dst, "cp_textured.glb")
+    # UltraTex view sheet: the 6 generated albedo views in native order (natural sort), labelled with a title.
+    pretty = ctx.char.replace("_", " ").title()
+    view_sheet = ROOT / "previews" / "stage7_views_sheet.png"
+    ctx.run_py("contact_sheets.py", [ctx.out / "07_texture", view_sheet, "--glob", "views_albedo_*.png",
+                                     "--order", "", "--sort", "natural", "--cols", "3", "--rows", "2", "--max", "6",
+                                     "--cell", "512", "--single", "--title",
+                                     f"{pretty} \u2014 UltraTex albedo views (extra_views ON)"], "views_sheet.log")
+    shutil.copy2(view_sheet, outdir / "views_sheet.png")
+    # Proof render of the textured high-poly model itself (materials kept, AgX +0.9 EV like the final previews).
+    ctx.blender_py("blender_preview.py", [dst, ROOT / "previews" / "stage7_highpoly_textured", "--views", "front,three_quarter,back",
+                                          "--res", "768", "--samples", "24", "--keep-materials", "--exposure", "0.9",
+                                          "--json", ROOT / "previews" / "stage7_highpoly_textured_stats.json"],
+                   "preview_stage7_textured.log", check=False)
     maps = sorted(p.name for p in outdir.glob("*.png"))
-    ctx.mark("texture", t0, glb=str(dst.relative_to(ROOT)), mb=round(dst.stat().st_size / 1e6, 2), pngs=maps)
+    ctx.mark("texture", t0, glb=str(dst.relative_to(ROOT)), mb=round(dst.stat().st_size / 1e6, 2), pngs=maps,
+             views_sheet="07_texture/views_sheet.png", highpoly_previews="previews/stage7_highpoly_textured_*.png")
 
 
 def step_bake(ctx: Ctx):

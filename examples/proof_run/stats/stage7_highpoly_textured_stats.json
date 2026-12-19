@@ -1,0 +1,60 @@
+{
+ "file": "F:\\Projects\\3DWorkFlow-AMD\\07_texture\\stage7_ultratex_00001_.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 899628,
+   "polys": 299992,
+   "tris": 299992,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.4504891633987427,
+  -0.15589125454425812,
+  -0.47627365589141846
+ ],
+ "bbox_max": [
+  0.45132771134376526,
+  0.15721243619918823,
+  0.47911515831947327
+ ],
+ "extents": [
+  0.9018168449401855,
+  0.31310367584228516,
+  0.9553887844085693
+ ],
+ "materials": 1,
+ "images": 2,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage7_highpoly_textured_front.png": {
+   "mean": 88.5,
+   "p99": 111.0,
+   "frac_gt_250": 0.0,
+   "max": 225
+  },
+  "stage7_highpoly_textured_three_quarter.png": {
+   "mean": 90.8,
+   "p99": 115.0,
+   "frac_gt_250": 0.0,
+   "max": 221
+  },
+  "stage7_highpoly_textured_back.png": {
+   "mean": 89.0,
+   "p99": 124.0,
+   "frac_gt_250": 0.0,
+   "max": 220
+  }
+ }
+}
