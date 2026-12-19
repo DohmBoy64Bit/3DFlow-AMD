@@ -73,7 +73,7 @@ def main():
     for it in a.items[:-1]:
         if "=" not in it:
             raise SystemExit(f"expected label=path, got: {it}")
-        label, path = it.split("=", 1)
+        label, path = it.rsplit("=", 1)   # last '=' so labels may contain '=' (e.g. "black = non-metal")
         p = Path(path)
         if not p.is_file():
             missing.append(path)

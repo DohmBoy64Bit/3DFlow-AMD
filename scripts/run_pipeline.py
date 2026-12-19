@@ -395,6 +395,19 @@ def step_bake(ctx: Ctx):
     if not ao_png.is_file():
         raise SystemExit("Cycles AO output cycles_ao_ao.png missing")
     ctx.stage_in(ao_png, "cp_ao.png")
+    # Stage 8 map sheet: the five baked maps side by side for eyeballing (Pillow, no ComfyUI graph change).
+    pretty = ctx.char.replace("_", " ").title()
+    map_sheet = bdir / "maps_sheet.png"
+    ctx.run_py("make_context_sheet.py", [
+        f"base colour 4096={bdir / 'bake_basecolor.png'}",
+        f"normal 4096={bdir / 'bake_normal.png'}",
+        f"roughness 2048={bdir / 'bake_roughness.png'}",
+        f"metallic 2048 (black = non-metal)={bdir / 'bake_metallic.png'}",
+        f"AO 2048 (Cycles)={ao_png}",
+        map_sheet, "--cols", "3", "--cell", "512",
+        "--title", f"{pretty} \u2014 Stage 8 baked maps (high \u2192 low)",
+    ], "maps_sheet.log")
+    shutil.copy2(map_sheet, ROOT / "previews" / "stage8_maps_sheet.png")
     # assemble + save
     ctx.run_wf("08b_assemble.json", timeout=1800)
     fin = ctx.newest("08_bake/final_lowpoly", [".glb"])
@@ -404,6 +417,7 @@ def step_bake(ctx: Ctx):
     shutil.copy2(fin, dst)
     ctx.stage_in(dst, "cp_rig_input.glb")
     ctx.mark("bake", t0, maps_mb=maps, ao_png_mb=round(ao_png.stat().st_size / 1e6, 2),
+             maps_sheet="08_bake/maps_sheet.png",
              final_lowpoly=str(dst.relative_to(ROOT)), final_mb=round(dst.stat().st_size / 1e6, 2))
 
 

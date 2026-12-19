@@ -202,6 +202,13 @@ shipped for them are therefore produced as follows and flagged accordingly:
 - Future runs of `scripts/run_pipeline.py` write all three automatically: `02_turnaround/context_sheet.png` +
   `previews/context_sheet.png` at the end of Stage 2, and `07_texture/views_sheet.png` +
   `previews/stage7_views_sheet.png` + `previews/stage7_highpoly_textured_*.png` at the end of Stage 7.
+- Stage 8 **map sheet** hook (`step_bake` → `08_bake/maps_sheet.png` + `previews/stage8_maps_sheet.png`, built with
+  `scripts/make_context_sheet.py` from `bake_basecolor/normal/roughness/metallic.png` + `cycles_ao_ao.png`) was added
+  after the proof run and repo cleanup as well; it is validated statically and unit-checked with the new script, and
+  will run on the next runtime restoration. The tracked proof artefact
+  `examples/proof_run/previews/stage8_maps_sheet.png` was generated with the new script from the **earlier proof's**
+  five bake maps (`BakeLow_*.png` + `cycles_ao_ao.png`, same pipeline, same models; the new run's `08_bake/` maps were
+  cleaned with the runtime). Label notes: metallic is near-black because black = non-metal.
 
 ## Deviations / decisions vs. the original proof setup
 1. Stage 2 shipped as two workflows (`02a_front_apose`, `02b_turnaround_views`) instead of one combined graph (memory

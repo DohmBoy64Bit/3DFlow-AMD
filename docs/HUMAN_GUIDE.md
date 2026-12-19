@@ -237,6 +237,13 @@ Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
   blender --background --factory-startup --python scripts\blender_bake_ao.py -- 07_texture\character_highpoly_textured.glb 06_uv\character_lowpoly_uv.glb 08_bake\cycles_ao --res 2048 --samples 64 --distance 0.25 --cage 0.03
   ```
   Copy `08_bake/cycles_ao_ao.png` → `08_bake/cycles_ao_ao.png` (done) and `comfyui/input/cp_ao.png`.
+- Build the **Stage 8 map sheet** (the five baked maps side by side for eyeballing; the runner does this automatically
+  after the AO bake, and copies it to `previews\stage8_maps_sheet.png`):
+  ```powershell
+  venv\Scripts\python.exe -I scripts\make_context_sheet.py "base colour 4096=08_bake\bake_basecolor.png" "normal 4096=08_bake\bake_normal.png" "roughness 2048=08_bake\bake_roughness.png" "metallic 2048 (black = non-metal)=08_bake\bake_metallic.png" "AO 2048 (Cycles)=08_bake\cycles_ao_ao.png" 08_bake\maps_sheet.png --cols 3 --cell 512 --title "Cinder Warden — Stage 8 baked maps (high → low)"
+  Copy-Item 08_bake\maps_sheet.png previews\stage8_maps_sheet.png
+  ```
+  The metallic map is near-black on purpose (black = non-metal), not a failed bake.
 - Workflow `08b_assemble` (inputs `cp_lowpoly_uv.glb` + `cp_basecolor/normal/roughness/metallic/ao.png`) →
   `SaveGLB` (`08_bake/final_lowpoly`). Copy to `08_bake/character_final_textured_lowpoly.glb` and to
   `comfyui/input/cp_rig_input.glb`. Look at the maps and a textured render before accepting.
