@@ -212,7 +212,17 @@ models hardlinked from the earlier runtime; the folder was removed afterwards). 
   spec and a manifest entry (optional). The optional setup step was exercised manually in the evaluation clone (same
   files/paths) but not re-run through `setup.py --only ultratex_modular` after the runtime was removed; the workflow's
   API graph is the exact graph executed in the 826 s run (only input/output prefixes changed to `cp_*` / `07_texture/`).
-  The optional pass outputs a textured high-poly GLB and is not wired into `run_pipeline.py` or the Stage 8 low-poly bake.
+- **Runner wiring (added after the evaluation, statically tested only):** `scripts/run_pipeline.py --texture modular`
+  (or `pipeline.texture_backend: "modular"` in config; default `core`) selects `07b_texture_ultratex_modular.json` inside
+  `step_texture`: it checks the optional node/models first (clear error pointing at `setup.py --only ultratex_modular`),
+  stages only `cp_highpoly_uv.glb` + `cp_front_apose.png`, copies `output/07_texture/modular8k/*` to
+  `07_texture/modular8k/`, writes `07_texture/character_highpoly_textured.glb` for the Stage 8 bake (the same contract as
+  the core pass), copies the albedo contact sheet to `previews/stage7_modular8k_views_contact.png`, renders
+  `previews/stage7_modular8k_{front,three_quarter,back}.png` and records `texture.backend="modular"` in
+  `logs/pipeline_run.json`. Because the evaluation clone was removed after the 8K run, this runner glue (and baking the
+  modular GLB through Stage 8) was verified statically (`py_compile`, unit checks of backend resolution/prerequisites,
+  `scripts/check.py`) and not re-executed on the GPU; the modular graph itself, including the identical outputs it copies,
+  was executed as reported above. The default `core` path and the core proof are unchanged.
 
 ## Added after the proof run — optional negative prompts
 Optional negative-prompt support was added after the proof run as a runner/parameter hook, not a graph change: the

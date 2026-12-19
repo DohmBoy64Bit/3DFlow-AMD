@@ -90,7 +90,8 @@ It starts the server if needed, runs `concept → turnaround → image_to_3d →
 rig → animation → finalize`, stages every `cp_*` input into `comfyui/input/`, substitutes the configured Blender path
 into the workflows, writes results into the stage folders and `final/`, and records timings/metrics in
 `logs/pipeline_run.json`. Flags: `--only texture,bake,rig`, `--from cleanup --to rig`, `--retopo both|quadriflow|lato2`,
-`--lowpoly quadriflow|lato2`, `--no-previews`, `--no-server`, `--keep-server`, `--port N`, `--config PATH`.
+`--lowpoly quadriflow|lato2`, `--texture core|modular` (see §7b; default `core`, or `pipeline.texture_backend` in
+config), `--no-previews`, `--no-server`, `--keep-server`, `--port N`, `--config PATH`.
 
 Outputs: `final/cinder_warden_animated.glb`, `final/cinder_warden_rigged_textured.glb`,
 `final/cinder_warden_clips.json`, plus per-stage results and previews (`previews/final_textured_*.png`,
@@ -250,9 +251,23 @@ guided 45° albedo views at 2048, Real-ESRGAN view enhancement (`realesr-general
   SageAttention (`sageattention-rocm`'s `sageattn`), then to ComfyUI dense SDPA — no hard failure if the sparse kernel
   cannot run. Force one with the environment variable `UTX_ATTENTION_BACKEND=auto|sparse|dense|sage` before
   `scripts\serve.py restart`.
-- **Using the result downstream**: the modular pass outputs a *high-poly* textured GLB (it does not run the UV/paint→bake
-  chain). To feed Stage 8's low-poly bake, either keep the core `07_texture` path for the bake source, or point your own
-  bake at the modular GLB; the core `07_texture` workflow and runner are unchanged.
+- **Through the runner** (optional argument): add `--texture modular` to `scripts\run_pipeline.py` /
+  `scripts\run_pipeline.ps1` (or set `pipeline.texture_backend` to `"modular"` in `config.local.json`; default `core`).
+  `step_texture` then stages only `cp_highpoly_uv.glb` + `cp_front_apose.png`, submits `07b_texture_ultratex_modular.json`,
+  copies `comfyui/output/07_texture/modular8k/*` to `07_texture/modular8k/`, writes the same downstream contract
+  `07_texture/character_highpoly_textured.glb` for the Stage 8 bake, saves `previews/stage7_modular8k_views_contact.png`
+  and renders `previews/stage7_modular8k_{front,three_quarter,back}.png`; `logs/pipeline_run.json` records
+  `texture.backend = "modular"`. If the optional install is missing the runner stops before any heavy work and tells you
+  to run `python setup.py --only ultratex_modular`. Example (texture pick-up + rest of pipeline with the 8K pass):
+  ```powershell
+  pwsh -NoProfile -File scripts\run_pipeline.ps1 --from texture --texture modular --restart-between-steps
+  ```
+- **Using the result downstream**: the modular pass outputs a textured *high-poly* GLB (8192² atlas, 300k tris). The
+  runner hands it to Stage 8 as `07_texture/character_highpoly_textured.glb` (same slot the core pass uses), so
+  `--from texture --texture modular` continues through BakeForger → AO → assemble → rig → animation. That bake path with
+  the modular GLB has not been re-executed end-to-end (only the modular graph itself was proven, in the evaluation
+  clone); the core `07_texture` pass remains the default and the proven bake input. `--texture modular` needs the same
+  two stage inputs as the core pass: `06_uv/character_highpoly_uv.glb` and `02_turnaround/front_apose.png`.
 
 ### Stage 8 — Bake + AO + Assemble
 - `comfyui/input/`: `cp_textured.glb` (textured 300k) and `cp_lowpoly_uv.glb` (UV'd low-poly).

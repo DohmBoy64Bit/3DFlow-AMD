@@ -27,7 +27,8 @@ experimental 02b views path — see `docs/HUMAN_GUIDE.md` §3b. UltraTex (`07_te
 Optional high-fidelity texture pass (8K, 10 views, Real-ESRGAN): `python setup.py --only ultratex_modular` installs the
 AMD fork of [UltraTex-ComfyUI-nodes](https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes) plus its released PEFT
 adapters; the laid-out workflow `07b_texture_ultratex_modular` then produces an 8192² textured high-poly GLB
-(proven on RX 7800 XT: 13 min 45 s, 76.6 MB GLB) — see `docs/HUMAN_GUIDE.md` §7b and `docs/PROOF.md`.
+(proven on RX 7800 XT: 13 min 45 s, 76.6 MB GLB) — select it in the runner with `--texture modular` (or
+`pipeline.texture_backend` in `config.local.json`; default `core`), see `docs/HUMAN_GUIDE.md` §7b and `docs/PROOF.md`.
 Everything is downloaded **one file at a time** (sequential), and everything lands inside this folder.
 
 Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each

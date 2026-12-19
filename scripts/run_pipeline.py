@@ -5,7 +5,8 @@ Usage:
   python scripts/run_pipeline.py --only texture,bake,rig
   python scripts/run_pipeline.py --from cleanup --to rig
   python scripts/run_pipeline.py --retopo both --lowpoly quadriflow
-  python scripts/run_pipeline.py --no-previews --no-server        (flags: --port N, --config PATH, --keep-going)
+  python scripts/run_pipeline.py --texture modular      # optional 8K/10-view/Real-ESR texture pass (07b; needs: setup.py --only ultratex_modular)
+  python scripts/run_pipeline.py --no-previews --no-server        (flags: --port N, --config PATH, --texture core|modular, ...)
 
 Steps (in order): concept -> turnaround -> image_to_3d -> cleanup -> retopo -> uv -> texture -> bake -> rig -> animation -> finalize
 
@@ -92,6 +93,25 @@ def apply_generation_overrides(wf: dict, name: str, gen: dict) -> dict:
     return applied
 
 
+def resolve_texture(cfg: dict, args) -> str:
+    """Texture pass: 'core' (proven 07_texture, 4096 + extra views ON) or 'modular' (optional 07b, 8K/10 views/Real-ESR)."""
+    return (getattr(args, "texture", None) or cfg["pipeline"].get("texture_backend") or "core")
+
+
+def texture_prereqs(cfg: dict) -> list:
+    """What the optional UltraTex Modular texture backend needs beyond the normal setup."""
+    node = Path(cfg["comfyui_dir"]) / "custom_nodes" / "UltraTex-ComfyUI-nodes"
+    models = Path(cfg["models_dir"])
+    missing = []
+    if not node.is_dir():
+        missing.append("custom node UltraTex-ComfyUI-nodes")
+    for rel in ("loras/ultratex_flux2.safetensors", "loras/ultratex_flux2_mr.safetensors",
+                "ultratex/ultratex_flux2_decoder.pt", "upscale_models/realesr-general-x4v3.pth"):
+        if not (models / rel).is_file():
+            missing.append("models/" + rel)
+    return missing
+
+
 class Ctx:
     def __init__(self, cfg, args):
         self.cfg = cfg
@@ -103,6 +123,7 @@ class Ctx:
         self.out = comfy_output(cfg)
         self.char = cfg["pipeline"].get("character", "cinder_warden")
         self.gen = resolve_generation(cfg, args)
+        self.texture_backend = resolve_texture(cfg, args)
         self.logs = ROOT / "logs"
         self.logs.mkdir(exist_ok=True)
         self.results = {}
@@ -328,6 +349,39 @@ def step_texture(ctx: Ctx):
     t0 = time.time()
     high_uv = ROOT / "06_uv" / "character_highpoly_uv.glb"
     front = ROOT / "02_turnaround" / "front_apose.png"
+    outdir = ROOT / "07_texture"
+    outdir.mkdir(exist_ok=True)
+    if ctx.texture_backend == "modular":
+        # Optional high-fidelity pass (07b): 10 albedo views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake.
+        for src, name in ((high_uv, "cp_highpoly_uv.glb"), (front, "cp_front_apose.png")):
+            ctx.stage_in(src, name)
+        ctx.run_wf("07b_texture_ultratex_modular.json", timeout=7200)
+        tex = ctx.newest("07_texture/modular8k/textured_8k", [".glb"])
+        if not tex:
+            raise SystemExit("UltraTex Modular textured GLB missing (expected comfyui/output/07_texture/modular8k/textured_8k_*.glb)")
+        moddir = outdir / "modular8k"
+        moddir.mkdir(exist_ok=True)
+        for p in (ctx.out / "07_texture" / "modular8k").glob("*"):
+            if p.is_file():
+                shutil.copy2(p, moddir / p.name)
+        # Same downstream contract as the core pass: 07_texture/character_highpoly_textured.glb feeds the Stage 8 bake.
+        dst = outdir / "character_highpoly_textured.glb"
+        shutil.copy2(tex, dst)
+        ctx.stage_in(dst, "cp_textured.glb")
+        contact = ctx.newest("07_texture/modular8k/albedo_contact", [".png"])
+        if contact:
+            shutil.copy2(contact, ROOT / "previews" / "stage7_modular8k_views_contact.png")
+        ctx.blender_py("blender_preview.py", [dst, ROOT / "previews" / "stage7_modular8k", "--views", "front,three_quarter,back",
+                                              "--res", "768", "--samples", "24", "--keep-materials", "--exposure", "0.9",
+                                              "--json", ROOT / "previews" / "stage7_modular8k_stats.json"],
+                       "preview_stage7_modular8k.log", check=False)
+        outputs = sorted(p.name for p in moddir.glob("*"))
+        ctx.mark("texture", t0, backend="modular", workflow="07b_texture_ultratex_modular.json",
+                 glb=str(dst.relative_to(ROOT)), modular_glb=str((moddir / tex.name).relative_to(ROOT)),
+                 mb=round(dst.stat().st_size / 1e6, 2), outputs=outputs,
+                 views_contact="previews/stage7_modular8k_views_contact.png" if contact else None,
+                 highpoly_previews="previews/stage7_modular8k_*.png")
+        return
     for src, name in ((high_uv, "cp_highpoly_uv.glb"), (front, "cp_front_apose.png"),
                       (ROOT / "02_turnaround" / "right_side.png", "cp_right_side.png"),
                       (ROOT / "02_turnaround" / "back.png", "cp_back.png"),
@@ -337,8 +391,6 @@ def step_texture(ctx: Ctx):
     tex = ctx.newest("07_texture/textured", [".glb"])
     if not tex:
         raise SystemExit("UltraTex textured GLB missing")
-    outdir = ROOT / "07_texture"
-    outdir.mkdir(exist_ok=True)
     for p in (ctx.out / "07_texture").glob("*"):
         if p.is_file():
             shutil.copy2(p, outdir / p.name)
@@ -359,7 +411,8 @@ def step_texture(ctx: Ctx):
                                           "--json", ROOT / "previews" / "stage7_highpoly_textured_stats.json"],
                    "preview_stage7_textured.log", check=False)
     maps = sorted(p.name for p in outdir.glob("*.png"))
-    ctx.mark("texture", t0, glb=str(dst.relative_to(ROOT)), mb=round(dst.stat().st_size / 1e6, 2), pngs=maps,
+    ctx.mark("texture", t0, backend="core", workflow="07_texture.json", glb=str(dst.relative_to(ROOT)),
+             mb=round(dst.stat().st_size / 1e6, 2), pngs=maps,
              views_sheet="07_texture/views_sheet.png", highpoly_previews="previews/stage7_highpoly_textured_*.png")
 
 
@@ -528,6 +581,11 @@ def main():
                          "if --views-cfg is not given, cfg is raised 1.0 -> 2.0 automatically")
     ap.add_argument("--views-cfg", type=float, default=None,
                     help="EXPERIMENTAL KSampler cfg for 02b_turnaround_views (proven default 1.0)")
+    ap.add_argument("--texture", choices=["core", "modular"], default=None,
+                    help="texture pass: core (default; proven 07_texture 4096 + extra views ON) or modular (optional "
+                         "07b_texture_ultratex_modular: 10 views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake; needs "
+                         "`python setup.py --only ultratex_modular`; its GLB feeds the same downstream bake). Overrides "
+                         "pipeline.texture_backend from config")
     a = ap.parse_args()
     cfg = load_config(a.config)
     ctx = Ctx(cfg, a)
@@ -538,6 +596,11 @@ def main():
     if not (Path(cfg["comfyui_dir"]) / "main.py").is_file():
         raise SystemExit(f"ComfyUI missing in {cfg['comfyui_dir']}; run: python setup.py")
     steps = select_steps(a, cfg)
+    if "texture" in steps and ctx.texture_backend == "modular":
+        missing = texture_prereqs(cfg)
+        if missing:
+            raise SystemExit("texture backend 'modular' needs the optional UltraTex Modular install; missing: "
+                             + ", ".join(missing) + "  — run: python setup.py --only ultratex_modular")
     t_all = time.time()
     started = False
     if not a.no_server and not server_up(ctx.port):
@@ -546,7 +609,8 @@ def main():
         if not server_up(ctx.port):
             raise SystemExit("ComfyUI server did not start; see logs/comfy_server.log")
         started = True
-    print(f"3DFlow-AMD pipeline: {', '.join(steps)}  (port {ctx.port}, blender {ctx.blender})", flush=True)
+    print(f"3DFlow-AMD pipeline: {', '.join(steps)}  (port {ctx.port}, blender {ctx.blender}, texture {ctx.texture_backend})", flush=True)
+    ctx.results["texture_backend"] = ctx.texture_backend
     gen = ctx.gen
     gen_active = bool(gen["negative_prompt"] or abs(gen["cfg"] - 1.0) > 1e-9 or gen["views_negative_prompt"] or abs(gen["views_cfg"] - 1.0) > 1e-9)
     ctx.results["generation"] = {k: v for k, v in gen.items() if not k.startswith("_")}

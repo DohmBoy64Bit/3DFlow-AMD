@@ -10,6 +10,7 @@
     "character": "cinder_warden",
     "retopo_variants": ["quadriflow", "lato2"],
     "lowpoly_for_texture": "quadriflow",
+    "texture_backend": "core",
     "steps": ["concept", "turnaround", "image_to_3d", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
   },
   "generation": {

@@ -63,8 +63,10 @@ repository root; nothing is tied to one machine's directory layout.
 - One graph per stage as separate workflows: `01_concept`, `02a_front_apose` (Qwen 2.1 A-pose edit) and
   `02b_turnaround_views` (4 Qwen-Image-Edit-2511 views; kept as two graphs so the 19.5 GB 2511 stack never shares
   VRAM/RAM with the 2.1 edit model), `03_image_to_3d`, `04_cleanup`, `05a_retopo_lato2` (+ `05b` QuadriFlow script),
-  `06_uv` (script), `07_texture` (extra views ON) + optional `07b_texture_ultratex_modular` (high-fidelity 8K variant, needs
-  `python setup.py --only ultratex_modular`, run manually), `08a_bake` + `08c_assemble` (+ `08b` Cycles AO script), `09_rig`,
+  `06_uv` (script), `07_texture` (extra views ON) + optional `07b_texture_ultratex_modular` (high-fidelity 8K variant,
+  needs `python setup.py --only ultratex_modular`; selected in the runner with `--texture modular` or
+  `pipeline.texture_backend="modular"`, default `core`; the runner swaps it into the same `step_texture` and feeds its
+  GLB to the Stage 8 bake as `07_texture/character_highpoly_textured.glb`), `08a_bake` + `08c_assemble` (+ `08b` Cycles AO script), `09_rig`,
   `10_animation` (script). End-to-end graphs:
   `e2e_01_concept_to_04_cleanup` (includes a **1B image-input selector**: nodes 74/75/76 — `PrimitiveBoolean` OFF =
   text concept from lane 1, ON = uploaded image `cp_source_image.png`) and `e2e_08_bake_to_09_rig`
