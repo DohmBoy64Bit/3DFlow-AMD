@@ -43,5 +43,6 @@ Notes
   fresh server processes (`--restart-between-steps`).
 - Stage 7 first ran with the extra references resized to 512; the back view tile showed flat grey dropouts. With the
   references at native 1024 the back view matches the baseline quality of the original proof (extra_views off).
-- The e2e Part A/B graphs and the ModuleTemplate example passed the static, live schema and UI layout checks but were
-  not executed as single graphs in this run; their nodes ran through the stage workflows with identical settings.
+- The e2e graphs (`e2e_01_concept_to_04_cleanup`, `e2e_08_bake_to_09_rig`) and the ModuleTemplate example passed the
+  static, live schema and UI layout checks but were not executed as single graphs in this run; their nodes ran
+  through the stage workflows with identical settings.

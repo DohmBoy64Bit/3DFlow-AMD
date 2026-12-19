@@ -178,8 +178,8 @@ SPECS[PIPE / "09_rig"] = {
     },
 }
 
-SPECS[PIPE / "e2e_partB_bake_assemble_rig"] = {
-    "workflow": "e2e_partB_bake_assemble_rig",
+SPECS[PIPE / "e2e_08_bake_to_09_rig"] = {
+    "workflow": "e2e_08_bake_to_09_rig",
     "rows": [["g1", "g2", "g3", "g4"]],
     "groups": {
         "g1": g("7–8 · INPUTS", "#2f5d8a", ["1", "2", "11"]),
@@ -196,8 +196,8 @@ SPECS[PIPE / "e2e_partB_bake_assemble_rig"] = {
     },
 }
 
-SPECS[PIPE / "e2e_partA_concept_to_cleanup"] = {
-    "workflow": "e2e_partA_concept_to_cleanup",
+SPECS[PIPE / "e2e_01_concept_to_04_cleanup"] = {
+    "workflow": "e2e_01_concept_to_04_cleanup",
     "rows": [["g1", "g1s", "g2"], ["g3a", "g3b"], ["g4", "g5", "g6", "g7"]],
     "groups": {
         "g1": g("1 · CONCEPT — Qwen Image 2.1 (text input)", "#31679e", range(1, 9)),

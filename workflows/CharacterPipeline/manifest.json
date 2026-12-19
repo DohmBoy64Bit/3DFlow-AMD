@@ -1,7 +1,7 @@
 {
   "name": "CharacterPipeline",
   "description": "Concept image -> turnaround -> image-to-3D -> cleanup -> retopo (QuadriFlow or LATO.2) -> UVs -> UltraTex texturing (extra views ON) -> bake + Cycles AO -> SkinTokens rig -> animation clips. Proven end to end on an AMD Radeon RX 7800 XT (ROCm 10.2, ComfyUI v0.49.0).",
-  "entrypoint": "api/e2e_partA_concept_to_cleanup.json",
+  "entrypoint": "api/e2e_01_concept_to_04_cleanup.json",
   "runner": "scripts/run_pipeline.py",
   "requires": {
     "nodes": ["ComfyUI-VecShape", "ComfyUI-Direct3D-V3", "ComfyUI-WTiVo-WatertightVoxel-AMD", "ComfyUI-Mesh-Quad-Reconstruct-AMD",
@@ -55,11 +55,11 @@
     {"id": "10_animation", "stage": "10_animation", "title": "Animation — 10 clips authored in Blender Python (24 fps, analytic leg IK) + proof frames (scripts)",
      "scripts": ["../../scripts/blender_animate.py", "../../scripts/blender_anim_proof.py", "../../scripts/contact_sheets.py"],
      "runner_step": "animation", "stages_in": ["09_rig/character_rigged.glb"], "outputs": ["10_animation/cinder_warden.glb", "10_animation/cinder_warden_clips.json"]},
-    {"id": "e2e_partA_concept_to_cleanup", "stage": "e2e", "title": "End-to-end Part A — (1 text concept | 1B uploaded image) -> A-pose -> 4 views -> VecShape -> Direct3D -> cleanup 300k",
-     "api": "api/e2e_partA_concept_to_cleanup.json", "ui": "ui/e2e_partA_concept_to_cleanup.json", "layout": "layout/e2e_partA_concept_to_cleanup.json",
+    {"id": "e2e_01_concept_to_04_cleanup", "stage": "e2e", "title": "End-to-end 01–04 (concept to cleanup) — (1 text concept | 1B uploaded image) -> A-pose -> 4 views -> VecShape -> Direct3D -> cleanup 300k",
+     "api": "api/e2e_01_concept_to_04_cleanup.json", "ui": "ui/e2e_01_concept_to_04_cleanup.json", "layout": "layout/e2e_01_concept_to_04_cleanup.json",
      "stages_in": ["cp_source_image.png (only when the 1B switch is ON)"], "outputs": ["e2e/01_concept_source", "e2e/02_front_apose", "e2e/02_back", "e2e/02_right_side", "e2e/02_three_quarter", "e2e/02_left_side", "e2e/03_vecshape_coarse", "e2e/04_clean_300k"]},
-    {"id": "e2e_partB_bake_assemble_rig", "stage": "e2e", "title": "End-to-end Part B — BakeForger -> ApplyTextureToMesh (+AO) -> SkinTokens -> SaveGLB",
-     "api": "api/e2e_partB_bake_assemble_rig.json", "ui": "ui/e2e_partB_bake_assemble_rig.json", "layout": "layout/e2e_partB_bake_assemble_rig.json",
+    {"id": "e2e_08_bake_to_09_rig", "stage": "e2e", "title": "End-to-end 08–09 (bake to rig) — BakeForger -> ApplyTextureToMesh (+AO) -> SkinTokens -> SaveGLB",
+     "api": "api/e2e_08_bake_to_09_rig.json", "ui": "ui/e2e_08_bake_to_09_rig.json", "layout": "layout/e2e_08_bake_to_09_rig.json",
      "stages_in": ["cp_textured.glb", "cp_lowpoly_uv.glb", "cp_ao.png"], "outputs": ["e2e/final_rigged"]}
   ]
 }

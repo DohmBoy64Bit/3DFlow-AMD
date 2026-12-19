@@ -53,8 +53,8 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | 8 Bake | `08a_bake` — BakeForger (normal/base colour 4096, roughness/metallic 2048, fallback ALWAYS); `08b_assemble` — ApplyTextureToMesh + AO | `blender_bake_ao.py` (Cycles AO 2048/64) |
 | 9 Rig | `09_rig` — SkinTokens (Mixamo, articulation, 10 beams) | — |
 | 10 Animation | — | `blender_animate.py` (10 clips, 24 fps, analytic leg IK), `blender_anim_proof.py`, `contact_sheets.py` |
-| End-to-end A | `e2e_partA_concept_to_cleanup` — concept **or 1B uploaded image** (switch node) → A-pose → 4 views → VecShape → Direct3D → cleanup | — |
-| End-to-end B | `e2e_partB_bake_assemble_rig` — BakeForger → ApplyTextureToMesh (+AO) → SkinTokens → SaveGLB | — |
+| End-to-end 01–04 | `e2e_01_concept_to_04_cleanup` — concept **or 1B uploaded image** (switch node) → A-pose → 4 views → VecShape → Direct3D → cleanup | — |
+| End-to-end 08–09 | `e2e_08_bake_to_09_rig` — BakeForger → ApplyTextureToMesh (+AO) → SkinTokens → SaveGLB | — |
 
 Every workflow exists twice: `api/<name>.json` (API format, as submitted) and `ui/<name>.json` (UI format for ComfyUI's
 graph editor, laid out in coloured stage groups, copied to `comfyui/user/default/workflows/CharacterPipeline/`).

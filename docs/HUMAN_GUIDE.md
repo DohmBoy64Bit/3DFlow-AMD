@@ -218,11 +218,11 @@ Copy final deliverables to `final/` (`cinder_warden_animated.glb`, `cinder_warde
 `cinder_warden_clips.json`); the runner does this in its `finalize` step.
 
 ### End-to-end graphs
-- `e2e_partA_concept_to_cleanup`: one graph for stages 1–4. `comfyui/input/cp_source_image.png` is the 1B input; the
+- `e2e_01_concept_to_04_cleanup`: one graph for stages 1–4. `comfyui/input/cp_source_image.png` is the 1B input; the
   `PrimitiveBoolean` switch (node 75, OFF by default) selects text concept (lane 1) vs uploaded image (lane 1B).
   It writes everything under `comfyui/output/e2e/` (`01_concept_source`, `02_front_apose`, `02_back`, `02_right_side`,
   `02_three_quarter`, `02_left_side`, `03_vecshape_coarse`, `04_clean_300k`). ~55–70 min on RX 7800 XT.
-- `e2e_partB_bake_assemble_rig`: stages 8–9 in one graph (inputs `cp_textured.glb`, `cp_lowpoly_uv.glb`, `cp_ao.png`;
+- `e2e_08_bake_to_09_rig`: stages 8–9 in one graph (inputs `cp_textured.glb`, `cp_lowpoly_uv.glb`, `cp_ao.png`;
   the AO PNG must be produced first with `blender_bake_ao.py`). Output `comfyui/output/e2e/final_rigged_*.glb` (~45 s).
 
 ## 5. Preview and measure

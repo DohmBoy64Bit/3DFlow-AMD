@@ -156,12 +156,13 @@ example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 
   poses read correctly, full textures visible, 0 clipped pixels. Clips JSON: `examples/proof_run/stats/10_animation_clips.json`.
 
 ## End-to-end graphs and module template
-- `e2e_partA_concept_to_cleanup.json` (66 nodes: text concept **or 1B uploaded image** selector 74/75/76 → A-pose edit →
+- `e2e_01_concept_to_04_cleanup.json` (66 nodes: text concept **or 1B uploaded image** selector 74/75/76 → A-pose edit →
   4× 2511 views → masks → VecShape → Direct3D multiview → MeshQuad → WTiVo → Trimmer) and
-  `e2e_partB_bake_assemble_rig.json` (9 nodes) pass the static checks, the live `/object_info` check and the UI layout
+  `e2e_08_bake_to_09_rig.json` (9 nodes) pass the static checks, the live `/object_info` check and the UI layout
   check. They were **not executed as single graphs** in this proof run: stages 1–10 were executed individually through
-  the stage workflows with identical nodes/settings (Part B's nodes are a subset of stages 8–9; Part A combines both
-  Qwen stacks in one queue, which on this 16 GB card with other apps open is slower than the split stage graphs).
+  the stage workflows with identical nodes/settings (e2e_08_bake_to_09_rig's nodes are a subset of stages 8–9;
+  e2e_01_concept_to_04_cleanup combines both Qwen stacks in one queue, which on this 16 GB card with other apps open is
+  slower than the split stage graphs).
 - `ModuleTemplate` example text-to-image workflow passes the same checks (`ui/example_text_to_image.json`, screenshot in
   `ui_previews/example_text_to_image.png`); it was not executed in this run.
 

@@ -3,7 +3,7 @@
 Usage: python scripts/build_workflows.py [--check]
 
 Writes:
-  workflows/CharacterPipeline/api/*.json   (stage workflows, e2e Part A / Part B)
+  workflows/CharacterPipeline/api/*.json   (stage workflows, e2e_01_concept_to_04_cleanup, e2e_08_bake_to_09_rig)
   workflows/ModuleTemplate/api/example_text_to_image.json
 
 All graphs are the exact node stacks proven on AMD (RX 7800 XT / ROCm 10.2 / ComfyUI 0.49.0).
@@ -287,10 +287,10 @@ def build_09_rig():
     return wf
 
 
-def build_e2e_part_a():
+def build_e2e_concept_to_cleanup():
     """One graph: (text concept | uploaded image 1B) -> A-pose edit -> 4 turnaround views -> masks -> VecShape ->
-    Direct3D-V3 multiview -> MeshQuad -> WTiVo -> Trimmer. Mirrors the proven e2e Part A graph plus the 1B selector
-    and the 4th (left side) view lane needed by UltraTex extra views."""
+    Direct3D-V3 multiview -> MeshQuad -> WTiVo -> Trimmer. Mirrors the proven e2e concept-to-cleanup graph plus the
+    1B selector and the 4th (left side) view lane needed by UltraTex extra views."""
     wf = {}
     qwen21_t2i(wf, CONCEPT_PROMPT, 101, "e2e/01_concept", uid=(1, 2, 3, 4, 5, 6, 7, 8, 9))
     wf["9"]["inputs"]["images"] = ["76", 0]   # saved source = selected source (text concept or 1B upload)
@@ -347,7 +347,7 @@ def build_e2e_part_a():
     return wf
 
 
-def build_e2e_part_b():
+def build_e2e_bake_to_rig():
     wf = {}
     _load3d(wf, 1, "cp_textured.glb")
     _load3d(wf, 2, "cp_lowpoly_uv.glb")
@@ -379,8 +379,8 @@ BUILDERS = {
     PIPE_API / "08a_bake.json": build_08a_bake,
     PIPE_API / "08b_assemble.json": build_08b_assemble,
     PIPE_API / "09_rig.json": build_09_rig,
-    PIPE_API / "e2e_partA_concept_to_cleanup.json": build_e2e_part_a,
-    PIPE_API / "e2e_partB_bake_assemble_rig.json": build_e2e_part_b,
+    PIPE_API / "e2e_01_concept_to_04_cleanup.json": build_e2e_concept_to_cleanup,
+    PIPE_API / "e2e_08_bake_to_09_rig.json": build_e2e_bake_to_rig,
     TEMPLATE_API / "example_text_to_image.json": build_module_example,
 }
 

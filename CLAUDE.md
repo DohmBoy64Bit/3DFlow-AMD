@@ -65,8 +65,8 @@ repository root; nothing is tied to one machine's directory layout.
   VRAM/RAM with the 2.1 edit model), `03_image_to_3d`, `04_cleanup`, `05a_retopo_lato2` (+ `05b` QuadriFlow script),
   `06_uv` (script), `07_texture` (extra views ON), `08a_bake` + `08c_assemble` (+ `08b` Cycles AO script), `09_rig`,
   `10_animation` (script). End-to-end graphs:
-  `e2e_partA_concept_to_cleanup` (includes a **1B image-input selector**: nodes 74/75/76 — `PrimitiveBoolean` OFF =
-  text concept from lane 1, ON = uploaded image `cp_source_image.png`) and `e2e_partB_bake_assemble_rig`
+  `e2e_01_concept_to_04_cleanup` (includes a **1B image-input selector**: nodes 74/75/76 — `PrimitiveBoolean` OFF =
+  text concept from lane 1, ON = uploaded image `cp_source_image.png`) and `e2e_08_bake_to_09_rig`
   (BakeForger → ApplyTextureToMesh (+AO) → SkinTokens → SaveGLB).
 - Other pipelines are sibling folders under `workflows/` (e.g. props or image-generation-only) — see `docs/MODULES.md`
   and the ready-to-copy `workflows/ModuleTemplate/`. Generators: `scripts/build_workflows.py`,
@@ -141,10 +141,10 @@ repository root; nothing is tied to one machine's directory layout.
 
 ## End-to-end workflows
 
-- `workflows/CharacterPipeline/api/e2e_partA_concept_to_cleanup.json` — text concept (or 1B uploaded image) → A-pose
-  edit → 4× 2511 views → BiRefNet masks → VecShape → Direct3D multiview → MeshQuad → WTiVo → Trimmer.
-- `workflows/CharacterPipeline/api/e2e_partB_bake_assemble_rig.json` — BakeForger → ApplyTextureToMesh (+AO PNG) →
-  SkinTokens → SaveGLB.
+- `workflows/CharacterPipeline/api/e2e_01_concept_to_04_cleanup.json` — text concept (or 1B uploaded image) → A-pose
+  edit → 4× 2511 views → BiRefNet masks → VecShape → Direct3D multiview → MeshQuad → WTiVo → Trimmer (stages 01–04).
+- `workflows/CharacterPipeline/api/e2e_08_bake_to_09_rig.json` — BakeForger → ApplyTextureToMesh (+AO PNG) →
+  SkinTokens → SaveGLB (stages 08–09).
 - Stage workflows: `01_concept`, `02a_front_apose`, `02b_turnaround_views`, `03_image_to_3d`, `04_cleanup`,
   `05a_retopo_lato2`, `07_texture`, `08a_bake`, `08c_assemble`, `09_rig`
   (+ Blender scripts for 05b, 06, AO, animation).
