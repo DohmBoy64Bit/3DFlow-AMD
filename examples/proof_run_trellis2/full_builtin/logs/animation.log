@@ -1,0 +1,26 @@
+12:59:36 | INFO: Data are loaded, start creating Blender stuff
+12:59:36 | INFO: Blender create Mesh node 0
+12:59:37 | INFO: glTF import finished in 0.04s
+CLIP Idle frames 96 loop True speed 0.0 slide None
+CLIP Walk frames 24 loop True speed 0.383 slide {'mean_cm_s': 0.0, 'max_cm_s': 0.0}
+CLIP Run frames 16 loop True speed 1.25 slide {'mean_cm_s': 0.0, 'max_cm_s': 0.0}
+CLIP Jump frames 36 loop False speed 0.0 slide None
+CLIP LightAttack frames 20 loop False speed 0.0 slide None
+CLIP Combo frames 36 loop False speed 0.0 slide None
+CLIP HeavyAttack frames 44 loop False speed 0.0 slide None
+CLIP Roar frames 54 loop False speed 0.0 slide None
+CLIP HitReact frames 16 loop False speed 0.0 slide None
+CLIP Death frames 48 loop False speed 0.0 slide None
+Info: Saved as "cinder_warden_trellis2.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:59:37 | INFO: Starting glTF 2.0 export
+12:59:37 | INFO: Extracting primitive: Mesh_0
+12:59:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+12:59:37 | INFO: Primitives created: 1
+12:59:38 | INFO: Finished glTF 2.0 export in 1.1634750366210938 s
+
+EXPORTED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\10_animation\cinder_warden_trellis2.glb in 1.9s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

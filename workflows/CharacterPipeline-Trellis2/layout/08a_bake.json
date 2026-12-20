@@ -1,0 +1,39 @@
+{
+ "workflow": "08a_bake",
+ "rows": [
+  [
+   "g1",
+   "g2"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "8 · INPUTS — high + low GLBs",
+   "color": "#2f5d8a",
+   "nodes": [
+    "1",
+    "2"
+   ]
+  },
+  "g2": {
+   "title": "8a · BAKE — BakeForger · normal/base 4096 · rough/metal 2048",
+   "color": "#a04a2f",
+   "nodes": [
+    "3",
+    "5",
+    "6",
+    "7",
+    "8"
+   ]
+  }
+ },
+ "titles": {
+  "1": "High-poly · UltraTex textured 300k GLB (cp_textured.glb)",
+  "2": "Low-poly · UV-unwrapped GLB (cp_lowpoly_uv.glb)",
+  "3": "BakeForger · high → low (cage 0.006 / ray 0.06 · fallback ALWAYS)",
+  "5": "SAVE · base colour 4096",
+  "6": "SAVE · normal 4096",
+  "7": "SAVE · roughness 2048",
+  "8": "SAVE · metallic 2048"
+ }
+}

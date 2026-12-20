@@ -1,0 +1,1 @@
+PBR_POSTPASS {"changed": {"roughness": 0, "metallic": 128258}, "metallic_mean": [0.7477, 0.7275], "roughness_mean": [0.7043, 0.7043], "segments": {"skin": {"metal": [0.5661, 0.0849], "rough": [0.8516, 0.8516]}, "neutral": {"metal": [0.7478, 0.7264], "rough": [0.7042, 0.7042]}}}

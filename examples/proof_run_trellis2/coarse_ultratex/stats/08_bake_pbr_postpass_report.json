@@ -1,0 +1,182 @@
+{
+ "stage": "pbr_postpass",
+ "resolution": [
+  2048,
+  2048
+ ],
+ "rules": {
+  "chroma_neutral_max": 0.08,
+  "crimson_metal_scale": 0.0,
+  "crimson_rough_floor": 0.7,
+  "skin_metal_scale": 0.15,
+  "skin_rough_floor": 0.5,
+  "glow_metal_scale": 0.0,
+  "glow_rough_floor": 0.7,
+  "metal_noise_amplitude": 0.0,
+  "noise_seed": 0
+ },
+ "applied": {
+  "crimson": {
+   "pixels": 209081,
+   "metal_scale": 0.0,
+   "rough_floor": 0.7
+  },
+  "skin": {
+   "pixels": 222555,
+   "metal_scale": 0.15,
+   "rough_floor": 0.5
+  },
+  "glow": {
+   "pixels": 2032,
+   "metal_scale": 0.0,
+   "rough_floor": 0.7
+  }
+ },
+ "outputs": {
+  "roughness": "bake_roughness_fixed.png",
+  "metallic": "bake_metallic_fixed.png"
+ },
+ "foreground_fraction": 0.7224,
+ "changed_pixels": {
+  "roughness": 188943,
+  "metallic": 272022
+ },
+ "overall": {
+  "roughness_before": {
+   "mean": 0.5464,
+   "p50": 0.5255,
+   "p95": 0.8078,
+   "max": 0.9804
+  },
+  "roughness_after": {
+   "mean": 0.5541,
+   "p50": 0.5294,
+   "p95": 0.8078,
+   "max": 0.9804
+  },
+  "metallic_before": {
+   "mean": 0.381,
+   "p50": 0.4039,
+   "p95": 0.7137,
+   "max": 0.8863
+  },
+  "metallic_after": {
+   "mean": 0.3629,
+   "p50": 0.3922,
+   "p95": 0.7137,
+   "max": 0.8863
+  },
+  "metallic_after_frac_gt_0.1": 0.7939,
+  "metallic_after_frac_gt_0.5": 0.3234
+ },
+ "segments": {
+  "crimson": {
+   "fraction_of_foreground": 0.069,
+   "metallic_before": {
+    "mean": 0.0733,
+    "p50": 0.0118,
+    "p95": 0.4118,
+    "max": 0.6118
+   },
+   "metallic_after": {
+    "mean": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "roughness_before": {
+    "mean": 0.6751,
+    "p50": 0.7412,
+    "p95": 0.7647,
+    "max": 0.8196
+   },
+   "roughness_after": {
+    "mean": 0.732,
+    "p50": 0.7412,
+    "p95": 0.7647,
+    "max": 0.8196
+   }
+  },
+  "skin": {
+   "fraction_of_foreground": 0.0734,
+   "metallic_before": {
+    "mean": 0.2092,
+    "p50": 0.1843,
+    "p95": 0.5686,
+    "max": 0.7961
+   },
+   "metallic_after": {
+    "mean": 0.0314,
+    "p50": 0.0276,
+    "p95": 0.0853,
+    "max": 0.1194
+   },
+   "roughness_before": {
+    "mean": 0.4806,
+    "p50": 0.498,
+    "p95": 0.7255,
+    "max": 0.9647
+   },
+   "roughness_after": {
+    "mean": 0.5313,
+    "p50": 0.5,
+    "p95": 0.7255,
+    "max": 0.9647
+   }
+  },
+  "glow": {
+   "fraction_of_foreground": 0.0007,
+   "metallic_before": {
+    "mean": 0.0032,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.4078
+   },
+   "metallic_after": {
+    "mean": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "roughness_before": {
+    "mean": 0.5957,
+    "p50": 0.5961,
+    "p95": 0.6039,
+    "max": 0.7098
+   },
+   "roughness_after": {
+    "mean": 0.7,
+    "p50": 0.7,
+    "p95": 0.7,
+    "max": 0.7098
+   }
+  },
+  "neutral": {
+   "fraction_of_foreground": 0.7882,
+   "metallic_before": {
+    "mean": 0.4338,
+    "p50": 0.451,
+    "p95": 0.7176,
+    "max": 0.8863
+   },
+   "metallic_after": {
+    "mean": 0.4209,
+    "p50": 0.4431,
+    "p95": 0.7176,
+    "max": 0.8863
+   },
+   "roughness_before": {
+    "mean": 0.5417,
+    "p50": 0.5137,
+    "p95": 0.8235,
+    "max": 0.9804
+   },
+   "roughness_after": {
+    "mean": 0.5454,
+    "p50": 0.5137,
+    "p95": 0.8235,
+    "max": 0.9804
+   }
+  }
+ }
+}

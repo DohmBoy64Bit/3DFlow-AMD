@@ -1,0 +1,85 @@
+CharacterPipeline-Trellis2: steps trellis2, cleanup, retopo, uv, texture, bake, rig, animation, finalize  (mode full, texture builtin, workflow 03d_trellis2_full_builtin_paint.json, output trellis2_runs\full_builtin, port 8188)
+== trellis2
+submitted 03d_trellis2_full_builtin_paint.json -> prompt_id a1641ac7-8b37-4040-bd88-0ef1b2d30174 (queue 10)
+status=success completed=True elapsed=202.1s
+  output node 26 [3d]: {"filename": "mesh_00006_.glb", "subfolder": "trellis2\\03_trellis2", "type": "output"}
+  output node 33 [3d]: {"filename": "textured_00003_.glb", "subfolder": "trellis2\\03_trellis2", "type": "output"}
+  [03d_trellis2_full_builtin_paint.json] 202.1s
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\03_trellis2\character_trellis2_mesh.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\stage3_trellis2 --views front,three_quarter,back --res 768 --samples
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"stage3_trellis2_front.png": {"mean": 90.0, "p99": 154.0, "frac_gt_250": 0.0, "max": 182}, "stage3_trellis2_three_quarter.png": {"mean": 91.3, "p99": 155.0, "frac_gt_250": 0.0, "max": 164}, "stage3_trellis2_back.png": {"mean": 87.
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\03_trellis2\\character_trellis2_mesh.glb", "armatures": [], "actions": [], "bbox_min": [-0.4820321798324585, -0.16493505239486694, -0.5007613301277161], "bbox
+    OBJSTATS [{"name": "Mesh_0", "verts": 349770, "polys": 699700, "tris": 699700, "materials": ["Material_0"], "uv_layers": 0, "vertex_groups": 0, "modifiers": []}]
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\03_trellis2\character_trellis2_textured.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\stage3_trellis2_textured --views front,three_quarter,back --res 
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"stage3_trellis2_textured_front.png": {"mean": 82.2, "p99": 110.0, "frac_gt_250": 0.0, "max": 211}, "stage3_trellis2_textured_three_quarter.png": {"mean": 83.8, "p99": 110.0, "frac_gt_250": 0.0, "max": 209}, "stage3_trellis2_textu
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\03_trellis2\\character_trellis2_textured.glb", "armatures": [], "actions": [], "bbox_min": [-0.4820321798324585, -0.16493505239486694, -0.5007613301277161], "
+    OBJSTATS [{"name": "Mesh_0", "verts": 421467, "polys": 699700, "tris": 699700, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+== cleanup
+submitted 04_cleanup.json -> prompt_id 48bb64f4-4627-4dc7-a982-72d5babc08da (queue 11)
+status=success completed=True elapsed=60.4s
+  output node 6 [3d]: {"filename": "clean_raw_300k_00002_.glb", "subfolder": "04_cleanup", "type": "output"}
+  [04_cleanup.json] 60.4s
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\cleanup_islands.py F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\04_cleanup\clean_raw_300k.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\04_cleanup\character_clean_300k.glb 0.005
+== retopo
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_quadriflow.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\04_cleanup\character_clean_300k.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\05_retopo\character_lowpoly --faces 4400
+    QFSTATS {"input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\04_cleanup\\character_clean_300k.glb", "target_faces": 4400, "seed": 0, "before": {"verts": 149976, "faces": 299976, "tris_total": 299976, "quads": 0, "tri
+== uv
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\05_retopo\character_lowpoly_quadriflow.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\06_uv\character_lowpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:265: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:284: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    UV DONE 6.5s
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\04_cleanup\character_clean_300k.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\06_uv\character_highpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\f
+    UV DONE 31.1s
+== texture
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\07_texture\character_highpoly_textured.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\stage7_highpoly_textured --views front,three_quarter,back --res 7
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"stage7_highpoly_textured_front.png": {"mean": 82.2, "p99": 110.0, "frac_gt_250": 0.0, "max": 211}, "stage7_highpoly_textured_three_quarter.png": {"mean": 83.8, "p99": 110.0, "frac_gt_250": 0.0, "max": 209}, "stage7_highpoly_textu
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\07_texture\\character_highpoly_textured.glb", "armatures": [], "actions": [], "bbox_min": [-0.4820321798324585, -0.16493505239486694, -0.5007613301277161], "b
+    OBJSTATS [{"name": "Mesh_0", "verts": 421467, "polys": 699700, "tris": 699700, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+== bake
+submitted 08a_bake.json -> prompt_id ffd9167a-cc22-4ccc-8609-005141d6b4d4 (queue 12)
+status=success completed=True elapsed=42.3s
+  output node 5 [images]: {"filename": "basecolor_00002.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 7 [images]: {"filename": "roughness_00002.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 8 [images]: {"filename": "metallic_00002.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 6 [images]: {"filename": "normal_00002.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  [08a_bake.json] 42.4s
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\07_texture\character_highpoly_textured.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\06_uv\character_lowpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_r
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:57: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    AOSTATS {"png": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\08_bake\\cycles_ao_ao.png", "res": 2048, "mean": 0.507705807685852, "min": 0.0, "max": 1.0, "dark_frac": 0.2892575263977051}
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\pbr_postpass.py --basecolor F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\bake_basecolor.png --roughness F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\bake_roughness.png --metallic F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\bake_m
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\make_context_sheet.py base colour 4096=F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\bake_basecolor.png normal 4096=F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\bake_normal.png roughness 2048=final=F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_buil
+submitted 08b_assemble.json -> prompt_id 794fe29c-427b-4d29-b4e1-db40759f757c (queue 13)
+status=success completed=True elapsed=4.0s
+  output node 21 [3d]: {"filename": "final_lowpoly_00002_.glb", "subfolder": "08_bake", "type": "output"}
+  [08b_assemble.json] 4.1s
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\pbr_postpass.py --glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\character_final_textured_lowpoly.glb --report F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\pbr_glb_report.json
+== rig
+submitted 09_rig.json -> prompt_id 0f07addc-103b-4576-b2b7-f5ef904b43d4 (queue 14)
+status=success completed=True elapsed=6.0s
+  output node 4 [3d]: {"filename": "rigged_00002_.glb", "subfolder": "09_rig", "type": "output"}
+  [09_rig.json] 6.1s
+== animation
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_animate.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\09_rig\character_rigged.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\10_animation\cinder_warden_trellis2
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_anim_proof.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\10_animation\cinder_warden_trellis2.blend F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\anim_frames 320 8
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_anim_proof.py:34: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\contact_sheets.py F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\anim_frames F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\anim_sheet --cols 4 --max 36
+== finalize
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\08_bake\character_final_textured_lowpoly.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\final_textured --res 768 --samples 24 --views front,three_quart
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"final_textured_front.png": {"mean": 82.2, "p99": 110.0, "frac_gt_250": 0.0, "max": 215}, "final_textured_three_quarter.png": {"mean": 83.9, "p99": 110.0, "frac_gt_250": 0.0, "max": 209}, "final_textured_back.png": {"mean": 82.9, 
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\08_bake\\character_final_textured_lowpoly.glb", "armatures": [], "actions": [], "bbox_min": [-0.481021910905838, -0.16276291012763977, -0.5047762989997864], "
+    OBJSTATS [{"name": "Mesh_0", "verts": 5654, "polys": 8242, "tris": 8242, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\09_rig\character_rigged.glb F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_builtin\previews\final_rigged --res 768 --samples 24 --views front,three_quarter,back --keep-mate
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"final_rigged_front.png": {"mean": 100.7, "p99": 110.0, "frac_gt_250": 0.0, "max": 205}, "final_rigged_three_quarter.png": {"mean": 101.1, "p99": 110.0, "frac_gt_250": 0.0, "max": 205}, "final_rigged_back.png": {"mean": 100.9, "p9
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\09_rig\\character_rigged.glb", "armatures": [{"name": "Armature", "bones": ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "HeadTop_End", "LeftShoulder"
+    OBJSTATS [{"name": "Mesh_0", "verts": 5654, "polys": 8242, "tris": 8242, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 25, "modifiers": ["ARMATURE"]}, {"name": "Icosphere", "verts": 42, "polys": 80, "tris": 80, "materials": 
+DONE in 511.4s -> logs\trellis2\trellis2_runs__full_builtin\pipeline_run.json

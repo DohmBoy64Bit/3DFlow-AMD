@@ -1,0 +1,27 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\04_cleanup\\character_clean_300k.glb",
+ "target_faces": 4400,
+ "seed": 0,
+ "before": {
+  "verts": 149976,
+  "faces": 299976,
+  "tris_total": 299976,
+  "quads": 0,
+  "tris": 299976,
+  "ngons": 0,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0
+ },
+ "after": {
+  "verts": 4127,
+  "faces": 4121,
+  "tris_total": 8242,
+  "quads": 4121,
+  "tris": 0,
+  "ngons": 0,
+  "boundary_edges": 14,
+  "nonmanifold_edges": 0
+ },
+ "seconds": 5.8,
+ "op": "{'FINISHED'}"
+}

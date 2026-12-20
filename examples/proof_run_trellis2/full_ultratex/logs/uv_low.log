@@ -1,0 +1,27 @@
+12:42:56 | INFO: Data are loaded, start creating Blender stuff
+12:42:56 | INFO: Blender create Mesh node GLTF
+12:42:56 | INFO: glTF import finished in 0.01s
+UVMETRICS {"input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_ultratex\\05_retopo\\character_lowpoly_quadriflow.glb", "verts": 3909, "faces": 7810, "direction_buckets": 14, "charts_after_direction_split": 1474, "charts_after_merge": 85, "min_faces_merge": 20, "uv_islands": 85, "uv_signed_area_sum": 0.5653634934031413, "uv_inverted_faces": 14, "uv_atlas_coverage_1024": 0.5654, "uv_min": [0.0022, 0.0025], "uv_max": [0.9942, 0.9979], "uv_faces_outside_0_1": 0, "seconds": 2.3}
+Info: Saved as "character_lowpoly_uv.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:42:58 | INFO: Starting glTF 2.0 export
+12:42:58 | INFO: Extracting primitive: GLTF
+12:42:58 | INFO: Primitives created: 1
+12:42:58 | INFO: Finished glTF 2.0 export in 0.04149913787841797 s
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:265: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new("CheckerPreview"); mat.use_nodes = True
+00:03.907  cycles           | WARNING CUEW initialization failed: Error opening the library
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:284: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+00:05.407  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_front.png'
+00:06.407  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_three_quarter.png'
+00:07.422  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_back.png'
+
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_front.png
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_three_quarter.png
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\06_uv\uv_low_checker_back.png
+UV DONE 6.0s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

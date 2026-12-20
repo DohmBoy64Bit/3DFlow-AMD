@@ -1,0 +1,138 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_builtin\\09_rig\\character_rigged.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 5715,
+   "polys": 8538,
+   "tris": 8538,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 60,
+   "modifiers": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "name": "Icosphere",
+   "verts": 42,
+   "polys": 80,
+   "tris": 80,
+   "materials": [],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [
+  {
+   "name": "Armature",
+   "bones": [
+    "Hips",
+    "Spine",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "bone_5",
+    "bone_6",
+    "LeftHand",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "LeftHandThumb4",
+    "LeftHandThumb5",
+    "LeftHandThumb6",
+    "LeftHandThumb7",
+    "bone_14",
+    "bone_15",
+    "bone_16",
+    "bone_17",
+    "bone_18",
+    "bone_19",
+    "bone_20",
+    "bone_21",
+    "bone_22",
+    "bone_23",
+    "bone_24",
+    "bone_25",
+    "bone_26",
+    "bone_27",
+    "bone_28",
+    "bone_29",
+    "bone_30",
+    "bone_31",
+    "bone_32",
+    "bone_33",
+    "bone_34",
+    "bone_35",
+    "bone_36",
+    "bone_37",
+    "bone_38",
+    "bone_39",
+    "bone_40",
+    "bone_41",
+    "bone_42",
+    "bone_43",
+    "bone_44",
+    "RightShoulder",
+    "RightArm",
+    "Head",
+    "bone_48",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "LeftToe_End",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "RightToe_End"
+   ]
+  }
+ ],
+ "actions": [],
+ "bbox_min": [
+  -0.9510578513145447,
+  -0.9999999403953552,
+  -1.0
+ ],
+ "bbox_max": [
+  0.9510578513145447,
+  0.9999999403953552,
+  1.0
+ ],
+ "extents": [
+  1.9021157026290894,
+  1.9999998807907104,
+  2.0
+ ],
+ "materials": 1,
+ "images": 3,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "final_rigged_front.png": {
+   "mean": 100.7,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 183
+  },
+  "final_rigged_three_quarter.png": {
+   "mean": 101.1,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 119
+  },
+  "final_rigged_back.png": {
+   "mean": 100.8,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 174
+  }
+ }
+}

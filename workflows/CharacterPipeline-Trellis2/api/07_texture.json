@@ -1,0 +1,473 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-base-9b_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "BlockSparseAttention",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "selection": "sla",
+   "selection.keep_percent": 20.0,
+   "start_percent": 0.0,
+   "end_percent": 1.0,
+   "dense_blocks": "",
+   "min_tokens": 12288,
+   "extra_tokens": 256,
+   "sink_conditioning": "exact_kv_and_rows",
+   "verbose": true
+  }
+ },
+ "3": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "lora_name": "flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors",
+   "strength_model": 0.5
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "lora_name": "ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "lora_name": "ultratex_flux2_klein_9b_metallic_roughness_lora_bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "6": {
+  "class_type": "ConditioningLoader",
+  "inputs": {
+   "conditioning_name": "flux-2-klein-9b_empty_prompt.safetensors"
+  }
+ },
+ "7": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "ultratex_flux2_vae_fp32.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_highpoly_uv.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "11": {
+  "class_type": "Get3DComponents",
+  "inputs": {
+   "model_3d": [
+    "10",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "CreateCameraOrbit",
+  "inputs": {
+   "camera_info": [
+    "11",
+    0
+   ],
+   "count": 4,
+   "yaw": 360.0,
+   "pitch": 0.0,
+   "poles": "top and bottom"
+  }
+ },
+ "13": {
+  "class_type": "RenderMesh",
+  "inputs": {
+   "mesh": [
+    "11",
+    0
+   ],
+   "mode": "world normal",
+   "width": 1024,
+   "height": 1024,
+   "background": "#ffffff",
+   "camera_info": [
+    "12",
+    0
+   ]
+  }
+ },
+ "14": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_front_apose.png"
+  }
+ },
+ "15": {
+  "class_type": "ResizeAndPadImage",
+  "inputs": {
+   "image": [
+    "14",
+    0
+   ],
+   "target_width": 512,
+   "target_height": 512,
+   "padding_color": "white",
+   "interpolation": "area"
+  }
+ },
+ "16": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "17": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "16",
+    0
+   ],
+   "image": [
+    "15",
+    0
+   ],
+   "resolution": 512
+  }
+ },
+ "20": {
+  "class_type": "UltraTexConditioning",
+  "inputs": {
+   "conditioning": [
+    "6",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ],
+   "normals": [
+    "13",
+    0
+   ],
+   "masks": [
+    "13",
+    1
+   ],
+   "reference": [
+    "15",
+    0
+   ],
+   "reference_mask": [
+    "17",
+    0
+   ],
+   "extra_views": "on",
+   "extra_views.right": [
+    "70",
+    0
+   ],
+   "extra_views.back": [
+    "72",
+    0
+   ],
+   "extra_views.left": [
+    "74",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "UltraTexConditioning",
+  "inputs": {
+   "conditioning": [
+    "6",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ],
+   "normals": [
+    "13",
+    0
+   ],
+   "masks": [
+    "13",
+    1
+   ],
+   "reference": [
+    "15",
+    0
+   ],
+   "reference_mask": [
+    "17",
+    0
+   ],
+   "extra_views": "off"
+  }
+ },
+ "21": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "batch_size": 6
+  }
+ },
+ "30": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "20",
+    0
+   ],
+   "negative": [
+    "20",
+    0
+   ],
+   "latent_image": [
+    "21",
+    0
+   ],
+   "seed": 1,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "31": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "30",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ]
+  }
+ },
+ "32": {
+  "class_type": "BakeTextureFromViews",
+  "inputs": {
+   "mesh": [
+    "11",
+    0
+   ],
+   "images": [
+    "31",
+    0
+   ],
+   "camera_info": [
+    "12",
+    0
+   ],
+   "resolution": 4096,
+   "blend_exponent": 4.0,
+   "fill_unseen": true
+  }
+ },
+ "40": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "22",
+    0
+   ],
+   "negative": [
+    "22",
+    0
+   ],
+   "latent_image": [
+    "21",
+    0
+   ],
+   "seed": 4,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "41": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "40",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ]
+  }
+ },
+ "42": {
+  "class_type": "BakeTextureFromViews",
+  "inputs": {
+   "mesh": [
+    "11",
+    0
+   ],
+   "images": [
+    "41",
+    0
+   ],
+   "camera_info": [
+    "12",
+    0
+   ],
+   "resolution": 4096,
+   "blend_exponent": 4.0,
+   "fill_unseen": true
+  }
+ },
+ "43": {
+  "class_type": "SplitImageChannels",
+  "inputs": {
+   "image": [
+    "42",
+    0
+   ]
+  }
+ },
+ "50": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "32",
+    0
+   ],
+   "filename_prefix": "07_texture/albedo",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto"
+  }
+ },
+ "51": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "43",
+    1
+   ],
+   "filename_prefix": "07_texture/roughness",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)"
+  }
+ },
+ "52": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "43",
+    2
+   ],
+   "filename_prefix": "07_texture/metallic",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)"
+  }
+ },
+ "53": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "31",
+    0
+   ],
+   "filename_prefix": "07_texture/views_albedo",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto"
+  }
+ },
+ "60": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "11",
+    0
+   ],
+   "base_color": [
+    "50",
+    0
+   ],
+   "roughness": [
+    "51",
+    0
+   ],
+   "metallic": [
+    "52",
+    0
+   ]
+  }
+ },
+ "61": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "60",
+    0
+   ],
+   "filename_prefix": "07_texture/textured"
+  }
+ },
+ "70": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_right_side.png"
+  }
+ },
+ "72": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_back.png"
+  }
+ },
+ "74": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_left_side.png"
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\08_bake\\character_final_textured_lowpoly.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 5654,
+   "polys": 8242,
+   "tris": 8242,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.481021910905838,
+  -0.16276291012763977,
+  -0.5047762989997864
+ ],
+ "bbox_max": [
+  0.47883909940719604,
+  0.16420868039131165,
+  0.49663227796554565
+ ],
+ "extents": [
+  0.9598610401153564,
+  0.3269715905189514,
+  1.001408576965332
+ ],
+ "materials": 1,
+ "images": 3,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "final_textured_front.png": {
+   "mean": 82.2,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 215
+  },
+  "final_textured_three_quarter.png": {
+   "mean": 83.9,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 209
+  },
+  "final_textured_back.png": {
+   "mean": 82.9,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 193
+  }
+ }
+}

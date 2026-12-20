@@ -1,0 +1,16 @@
+12:43:04 | INFO: Data are loaded, start creating Blender stuff
+12:43:04 | INFO: Blender create Mesh node GLTF
+12:43:04 | INFO: glTF import finished in 0.09s
+UVMETRICS {"input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_ultratex\\04_cleanup\\character_clean_300k.glb", "verts": 149985, "faces": 299986, "direction_buckets": 14, "charts_after_direction_split": 10579, "charts_after_merge": 157, "min_faces_merge": 400, "uv_islands": 157, "uv_signed_area_sum": 0.452665259621194, "uv_inverted_faces": 489, "uv_atlas_coverage_1024": 0.4524, "uv_min": [0.0029, 0.0027], "uv_max": [0.9909, 0.9973], "uv_faces_outside_0_1": 0, "seconds": 28.8}
+Info: Saved as "character_highpoly_uv.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:43:33 | INFO: Starting glTF 2.0 export
+12:43:33 | INFO: Extracting primitive: GLTF
+12:43:33 | INFO: Primitives created: 1
+12:43:33 | INFO: Finished glTF 2.0 export in 0.39449071884155273 s
+
+UV DONE 29.4s
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

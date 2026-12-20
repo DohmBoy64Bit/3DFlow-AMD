@@ -1,0 +1,518 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+   "strength_model": 0.9
+  }
+ },
+ "3": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "4": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "5": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_front_apose.png"
+  }
+ },
+ "11": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "11",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "14": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "model": [
+    "13",
+    0
+   ],
+   "strength": 1.0,
+   "pre_cfg": false
+  }
+ },
+ "30": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "<sks> back view eye-level shot medium shot"
+  }
+ },
+ "31": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "30",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "32": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "33": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "32",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "34": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "14",
+    0
+   ],
+   "positive": [
+    "31",
+    0
+   ],
+   "negative": [
+    "33",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 7102,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "35": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "34",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  }
+ },
+ "36": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "35",
+    0
+   ],
+   "filename_prefix": "02_turnaround/back"
+  }
+ },
+ "40": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot"
+  }
+ },
+ "41": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "40",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "42": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "43": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "42",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "44": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "14",
+    0
+   ],
+   "positive": [
+    "41",
+    0
+   ],
+   "negative": [
+    "43",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 7101,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "45": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "44",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  }
+ },
+ "46": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "45",
+    0
+   ],
+   "filename_prefix": "02_turnaround/right_side"
+  }
+ },
+ "50": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot medium shot"
+  }
+ },
+ "51": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "50",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "52": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "53": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "52",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "54": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "14",
+    0
+   ],
+   "positive": [
+    "51",
+    0
+   ],
+   "negative": [
+    "53",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 7103,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "55": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "54",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  }
+ },
+ "56": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "55",
+    0
+   ],
+   "filename_prefix": "02_turnaround/three_quarter"
+  }
+ },
+ "60": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "<sks> left side view eye-level shot medium shot"
+  }
+ },
+ "61": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "60",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "62": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "63": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "62",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "64": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "14",
+    0
+   ],
+   "positive": [
+    "61",
+    0
+   ],
+   "negative": [
+    "63",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 7104,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "65": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "64",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  }
+ },
+ "66": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "65",
+    0
+   ],
+   "filename_prefix": "02_turnaround/left_side"
+  }
+ }
+}

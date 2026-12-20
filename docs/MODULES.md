@@ -16,6 +16,10 @@ workflows/
     manifest.json
     api/ …
 
+  <CharacterPipeline-Trellis2>/  <- second complete module: shared stages mirrored + 03a-03d TRELLIS.2 graphs,
+                                  own runner scripts/run_pipeline_trellis2.py, builder build_trellis2_workflows.py /
+                                  build_trellis2_layouts.py (a worked example of adding a pipeline option to the repo)
+
 scripts/
   layout_ui.py                <- discovers every workflows/*/layout/*.json (--list, --all, --pipeline, --workflow)
   api_to_ui.py                <- API -> UI conversion against live /object_info

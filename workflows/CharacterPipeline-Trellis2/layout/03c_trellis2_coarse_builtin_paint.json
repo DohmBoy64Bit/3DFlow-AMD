@@ -1,0 +1,112 @@
+{
+ "workflow": "03c_trellis2_coarse_builtin_paint",
+ "rows": [
+  [
+   "g1",
+   "g2"
+  ],
+  [
+   "g3",
+   "g4",
+   "g5"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "3 · INPUT + ENCODERS — BiRefNet mask → crop 1024² → Trellis2 conditioning",
+   "color": "#9a8a2e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
+  "g2": {
+   "title": "3a · STRUCTURE — sparse 32-cell voxel grid (12 st, cfg 7.5)",
+   "color": "#31679e",
+   "nodes": [
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+   ]
+  },
+  "g3": {
+   "title": "3b · SHAPE 512 — shape stage (20 st, cfg 7.5)",
+   "color": "#1c8a8a",
+   "nodes": [
+    "16",
+    "17",
+    "18",
+    "19",
+    "22"
+   ]
+  },
+  "g4": {
+   "title": "3 · FINISH — Remesh 768 → Decimate 700k → smooth normals",
+   "color": "#6a55b0",
+   "nodes": [
+    "23",
+    "24",
+    "25",
+    "26"
+   ]
+  },
+  "g5": {
+   "title": "3d · BUILT-IN PAINTER — texture slat → voxel colours → UV + voxel bake 2048",
+   "color": "#a04a2f",
+   "nodes": [
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33"
+   ]
+  }
+ },
+ "titles": {
+  "1": "CLIP Vision · dino_v3_vit_l",
+  "2": "TRELLIS.2 UNet · int8_convrot",
+  "3": "VAE · shape bf16",
+  "4": "VAE · texture bf16",
+  "5": "BiRefNet loader",
+  "6": "Upload / pick image (cp_trellis2_input.png)",
+  "7": "Remove Background · 1024",
+  "8": "Crop To Mask · 1024², pad 1.1, black",
+  "9": "Trellis2 Conditioning",
+  "10": "CFG Override · 1.0 (0.667→1)",
+  "11": "Rescale CFG · 0.7",
+  "12": "Model Sampling SD3 · shift 5",
+  "13": "Empty Trellis2 Latent Structure",
+  "14": "KSampler · structure · 12 st · s56",
+  "15": "VAE Decode Structure · 32",
+  "16": "CFG Override · 1.0 (0.769→1)",
+  "17": "Rescale CFG · 0.5",
+  "18": "Trellis2 Shape Stage · 512",
+  "19": "KSampler · shape 512 · 20 st · s42",
+  "20": "Trellis2 Upsample Stage · 1024",
+  "21": "KSampler · upsample 1024 · 12 st · s42",
+  "22": "VAE Decode Shape Trellis",
+  "23": "Remesh Mesh · res 768 · solid",
+  "24": "Decimate Mesh · 700k · midpoint",
+  "25": "Mesh Smooth Normals · 180°",
+  "26": "SAVE · trellis2/03_trellis2/mesh",
+  "27": "Trellis2 Texture Stage · shape latent → texture slat",
+  "28": "KSampler · 12 st · cfg 1 · s43",
+  "29": "VAE Decode Texture Trellis · voxel colours",
+  "30": "Unwrap Mesh · pec · 2048",
+  "31": "Bake Texture From Voxel · 2048 (base colour/metallic/roughness)",
+  "32": "Apply Texture To Mesh",
+  "33": "SAVE · trellis2/03_trellis2/textured"
+ }
+}

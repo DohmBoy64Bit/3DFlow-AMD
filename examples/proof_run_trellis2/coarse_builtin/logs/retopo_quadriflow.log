@@ -1,0 +1,16 @@
+13:15:21 | INFO: Data are loaded, start creating Blender stuff
+13:15:21 | INFO: Blender create Mesh node GLTF
+13:15:21 | INFO: glTF import finished in 0.09s
+Info: QuadriFlow: Remeshing completed
+QFSTATS {"input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_builtin\\04_cleanup\\character_clean_300k.glb", "target_faces": 4400, "seed": 0, "before": {"verts": 149996, "faces": 300000, "tris_total": 300000, "quads": 0, "tris": 300000, "ngons": 0, "boundary_edges": 0, "nonmanifold_edges": 0}, "after": {"verts": 4267, "faces": 4269, "tris_total": 8538, "quads": 4269, "tris": 0, "ngons": 0, "boundary_edges": 0, "nonmanifold_edges": 0}, "seconds": 7.0, "op": "{'FINISHED'}"}
+Info: Saved as "character_lowpoly_quadriflow.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+13:15:28 | INFO: Starting glTF 2.0 export
+13:15:28 | INFO: Extracting primitive: GLTF
+13:15:28 | INFO: Primitives created: 1
+13:15:28 | INFO: Finished glTF 2.0 export in 0.04149913787841797 s
+
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

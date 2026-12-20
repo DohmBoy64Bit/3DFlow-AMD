@@ -1,0 +1,118 @@
+{
+ "stage": "pbr_postpass",
+ "resolution": [
+  2048,
+  2048
+ ],
+ "rules": {
+  "chroma_neutral_max": 0.08,
+  "crimson_metal_scale": 0.0,
+  "crimson_rough_floor": 0.7,
+  "skin_metal_scale": 0.15,
+  "skin_rough_floor": 0.5,
+  "glow_metal_scale": 0.0,
+  "glow_rough_floor": 0.7,
+  "metal_noise_amplitude": 0.0,
+  "noise_seed": 0
+ },
+ "applied": {
+  "skin": {
+   "pixels": 128258,
+   "metal_scale": 0.15,
+   "rough_floor": 0.5
+  }
+ },
+ "outputs": {
+  "roughness": "bake_roughness_fixed.png",
+  "metallic": "bake_metallic_fixed.png"
+ },
+ "foreground_fraction": 0.7288,
+ "changed_pixels": {
+  "roughness": 0,
+  "metallic": 128258
+ },
+ "overall": {
+  "roughness_before": {
+   "mean": 0.7043,
+   "p50": 0.6824,
+   "p95": 0.9333,
+   "max": 1.0
+  },
+  "roughness_after": {
+   "mean": 0.7043,
+   "p50": 0.6824,
+   "p95": 0.9333,
+   "max": 1.0
+  },
+  "metallic_before": {
+   "mean": 0.7477,
+   "p50": 0.7608,
+   "p95": 0.8392,
+   "max": 0.9529
+  },
+  "metallic_after": {
+   "mean": 0.7275,
+   "p50": 0.7608,
+   "p95": 0.8392,
+   "max": 0.9529
+  },
+  "metallic_after_frac_gt_0.1": 0.9638,
+  "metallic_after_frac_gt_0.5": 0.9517
+ },
+ "segments": {
+  "skin": {
+   "fraction_of_foreground": 0.042,
+   "metallic_before": {
+    "mean": 0.5661,
+    "p50": 0.5725,
+    "p95": 0.702,
+    "max": 0.8392
+   },
+   "metallic_after": {
+    "mean": 0.0849,
+    "p50": 0.0859,
+    "p95": 0.1053,
+    "max": 0.1259
+   },
+   "roughness_before": {
+    "mean": 0.8516,
+    "p50": 0.8627,
+    "p95": 0.9333,
+    "max": 0.9608
+   },
+   "roughness_after": {
+    "mean": 0.8516,
+    "p50": 0.8627,
+    "p95": 0.9333,
+    "max": 0.9608
+   }
+  },
+  "neutral": {
+   "fraction_of_foreground": 0.9434,
+   "metallic_before": {
+    "mean": 0.7478,
+    "p50": 0.7608,
+    "p95": 0.8392,
+    "max": 0.9529
+   },
+   "metallic_after": {
+    "mean": 0.7264,
+    "p50": 0.7608,
+    "p95": 0.8392,
+    "max": 0.9529
+   },
+   "roughness_before": {
+    "mean": 0.7042,
+    "p50": 0.6824,
+    "p95": 0.9333,
+    "max": 1.0
+   },
+   "roughness_after": {
+    "mean": 0.7042,
+    "p50": 0.6824,
+    "p95": 0.9333,
+    "max": 1.0
+   }
+  }
+ }
+}

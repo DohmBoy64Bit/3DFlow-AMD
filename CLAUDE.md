@@ -164,3 +164,34 @@ repository root; nothing is tied to one machine's directory layout.
   `05a_retopo_lato2`, `07_texture`, `08a_bake`, `08c_assemble`, `09_rig`
   (+ Blender scripts for 05b, 06, AO, animation).
 - UI versions of all of the above are in `workflows/CharacterPipeline/ui/`; proof-run artefacts in `examples/proof_run/`.
+
+## CharacterPipeline-Trellis2 module (optional, native core TRELLIS.2)
+
+- Location: `workflows/CharacterPipeline-Trellis2/` (shared stages mirrored: `01_concept`, `02a_front_apose`,
+  `02b_turnaround_views`, `04_cleanup`, `05a_retopo_lato2`, `07_texture`, `08a_bake`, `08b_assemble`, `09_rig`) plus four
+  new stage-3 graphs built by `scripts/build_trellis2_workflows.py` (+ `scripts/build_trellis2_layouts.py`): 
+  `03a_trellis2_coarse_mesh`, `03b_trellis2_full_mesh`, `03c_trellis2_coarse_builtin_paint`,
+  `03d_trellis2_full_builtin_paint`. Runner: `scripts/run_pipeline_trellis2.py`; output default `trellis2/`
+  (git-ignored), logs `logs/trellis2/`; docs `docs/CHARACTERPIPELINE_TRELLIS2.md`, proof `examples/proof_run_trellis2/`.
+- Models (`python setup.py --only trellis2`, ~8.5 GB sequential, `Comfy-Org/TRELLIS.2`):
+  `diffusion_models/trellis_2_int8_convrot.safetensors` (5.25 GB), `clip_vision/dino_v3_vit_l.safetensors` (1.21 GB),
+  `vae/trellis_2_shape_vae_bf16.safetensors` (1.10 GB), `vae/trellis_2_texture_vae_bf16.safetensors` (0.95 GB).
+  Core ComfyUI 0.49 nodes only (no custom TRELLIS node pack, no wheels, no pip installs). Comfy-Org names, not the
+  Local3D wrapper/FP8 set; Local3D was reference only.
+- Options: `--trellis-mode coarse` (512 shape latent only) | `full` (default; + `Trellis2UpsampleStage` 1024 cascade);
+  `--texture ultratex` (default; 03a/03b mesh → 04 cleanup → 05 retopo → 06 UV → `07_texture` UltraTex) | `builtin`
+  (03c/03d TRELLIS.2 built-in painter: texture slat → `VaeDecodeTextureTrellis` → `UnwrapMesh` pec/2048 →
+  `BakeTextureFromVoxel` 2048 → `ApplyTextureToMesh`; runner copies that textured GLB to
+  `07_texture/character_highpoly_textured.glb` and skips UltraTex). Outputs `final/<character>_{animated,rigged_textured,
+  trellis2_mesh,trellis2_textured_highpoly}.glb` under `<output_dir>/final/`.
+- Stage-3 graph: BiRefNet `RemoveBackground` → `ImageCropToMask` 1024² (pad 1.1, black) → `Trellis2Conditioning`;
+  structure KSampler 12 st cfg 7.5 (CFGOverride 1.0 @0.667–1.0, RescaleCFG 0.7, ModelSamplingSD3 5); shape KSampler
+  20 st cfg 7.5 (CFGOverride 1.0 @0.769–1.0, RescaleCFG 0.5); upsample KSampler 12 st cfg 7.5 euler/simple at 1024;
+  texture KSampler 12 st cfg 1.0 euler/normal on raw UNET (seed 43); RemeshMesh 768/solid fill 20/band 1/smooth 20,
+  DecimateMesh 700000 midpoint, MeshSmoothNormals 180°, UnwrapMesh pec/2048/pad 2/weld 0.0002, BakeTextureFromVoxel 2048.
+  Measured on RX 7800 XT: 03a ~67 s, 03b ~115 s, 03c ~87 s, 03d ~190 s.
+- Checked-in UI files for the four 03* graphs come from `scripts/layout_ui.py --pipeline CharacterPipeline-Trellis2`
+  against a live server (system Python with Playwright); `check.py` now also runs both trellis2 builders with `--check`
+  and flags partial trellis2 model packs.
+- Reference repos noted during research (not copied, not runtime deps): `TwelveNights/ComfyUI-3D-rocm`,
+  `Xipong/ComfyUI-Trellis2-AMD-3DMultiView`, `TwelveNights/ComfyUI-nunchaku-rocm`.

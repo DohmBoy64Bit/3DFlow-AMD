@@ -28,6 +28,9 @@
 !/09_rig/.gitkeep
 /10_animation/*
 !/10_animation/.gitkeep
+# CharacterPipeline-Trellis2 module outputs (scripts/run_pipeline_trellis2.py; small proofs: examples/proof_run_trellis2/)
+/trellis2/
+/trellis2_*/
 
 # ---- python ----
 __pycache__/

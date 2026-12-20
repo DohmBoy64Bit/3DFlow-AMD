@@ -46,6 +46,10 @@ EXPECTED_NODE_CLASSES = [
     # core UltraTex + Qwen 2.1
     "UltraTexConditioning", "BakeTextureFromViews", "CreateCameraOrbit", "RenderMesh", "ApplyTextureToMesh",
     "TextEncodeQwenImage21", "QwenImage21Cache", "Load3DAdvanced",
+    # core native TRELLIS.2 nodes (ComfyUI 0.49; used by the CharacterPipeline-Trellis2 module)
+    "Trellis2Conditioning", "Trellis2ShapeStage", "Trellis2UpsampleStage", "Trellis2TextureStage",
+    "VaeDecodeStructureTrellis2", "VaeDecodeShapeTrellis", "VaeDecodeTextureTrellis", "EmptyTrellis2LatentStructure",
+    "UnwrapMesh", "BakeTextureFromVoxel", "RemeshMesh", "DecimateMesh", "MeshSmoothNormals",
 ]
 
 
@@ -55,7 +59,7 @@ def load_manifests():
     spec = importlib.util.spec_from_file_location("flow_setup", ROOT / "setup.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.SINGLE_FILES, mod.SNAPSHOTS, mod.MODULAR_FILES, mod.MODULAR_URLS
+    return mod.SINGLE_FILES, mod.SNAPSHOTS, mod.MODULAR_FILES, mod.MODULAR_URLS, getattr(mod, "TRELLIS2_FILES", [])
 
 
 def check_static(errors):
@@ -75,7 +79,7 @@ def check_static(errors):
             errors.append(f"json: {p.relative_to(ROOT)}: {e}")
     # generators match checked-in files
     import subprocess
-    for script in ("build_workflows.py", "build_layouts.py"):
+    for script in ("build_workflows.py", "build_layouts.py", "build_trellis2_workflows.py", "build_trellis2_layouts.py"):
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--check"], capture_output=True, text=True)
         if r.returncode != 0:
             errors.append(f"{script} --check: {(r.stdout + r.stderr).strip()[:400]}")
@@ -138,7 +142,7 @@ def check_models(errors):
     models = ROOT / "comfyui" / "models"
     if not models.is_dir():
         return 0
-    singles, snaps, mod_files, mod_urls = load_manifests()
+    singles, snaps, mod_files, mod_urls, trellis_files = load_manifests()
     missing = 0
     for _, _, dest in singles:
         f = models / dest
@@ -173,6 +177,14 @@ def check_models(errors):
             f = models / dest
             if not (f.is_file() and f.stat().st_size > 0):
                 errors.append(f"optional ultratex_modular model missing: {dest} (run: python setup.py --only ultratex_modular)")
+                missing += 1
+    # optional CharacterPipeline-Trellis2 pack: not required for CharacterPipeline, but flag partial installs
+    t_dest = [dest for _, _, dest in trellis_files]
+    t_present = [d for d in t_dest if (models / d).is_file() and (models / d).stat().st_size > 0]
+    if any((models / d).exists() for d in t_dest) and len(t_present) != len(t_dest):
+        for d in t_dest:
+            if d not in t_present:
+                errors.append(f"optional trellis2 model missing: {d} (run: python setup.py --only trellis2)")
                 missing += 1
     return missing
 

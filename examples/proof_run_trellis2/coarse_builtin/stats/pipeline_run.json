@@ -1,0 +1,127 @@
+{
+  "module": {
+    "trellis_mode": "coarse",
+    "texture_backend": "builtin",
+    "trellis_workflow": "03c_trellis2_coarse_builtin_paint.json",
+    "output_dir": "trellis2_runs\\coarse_builtin",
+    "character": "cinder_warden_trellis2"
+  },
+  "generation": {
+    "negative_prompt": "",
+    "cfg": 1.0,
+    "views_negative_prompt": "",
+    "views_cfg": 1.0
+  },
+  "trellis2": {
+    "workflow": "03c_trellis2_coarse_builtin_paint.json",
+    "mode": "coarse",
+    "texture": "builtin",
+    "mesh": "trellis2_runs\\coarse_builtin\\03_trellis2\\character_trellis2_mesh.glb",
+    "mesh_mb": 16.79,
+    "source_output": "comfyui\\output\\trellis2\\03_trellis2\\mesh_00008_.glb",
+    "textured": "trellis2_runs\\coarse_builtin\\03_trellis2\\character_trellis2_textured.glb",
+    "textured_mb": 22.5,
+    "seconds": 148.1
+  },
+  "cleanup": {
+    "raw_mb": 7.2,
+    "clean_mb": 5.4,
+    "after": {
+      "verts": 149996,
+      "faces": 300000,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "component_sizes": [
+        300000
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": -4,
+      "extents": [
+        0.9648,
+        1.004,
+        0.3295
+      ]
+    },
+    "seconds": 66.9
+  },
+  "retopo": {
+    "quadriflow": {
+      "glb": "trellis2_runs\\coarse_builtin\\05_retopo\\character_lowpoly_quadriflow.glb",
+      "seconds": 9.8
+    },
+    "chosen": "quadriflow",
+    "seconds": 9.9
+  },
+  "uv": {
+    "low": "trellis2_runs\\coarse_builtin\\06_uv\\character_lowpoly_uv.glb",
+    "high": "trellis2_runs\\coarse_builtin\\06_uv\\character_highpoly_uv.glb",
+    "low_mb": 0.24,
+    "high_mb": 32.39,
+    "seconds": 43.7
+  },
+  "texture": {
+    "backend": "builtin",
+    "workflow": "03c_trellis2_coarse_builtin_paint.json",
+    "glb": "trellis2_runs\\coarse_builtin\\07_texture\\character_highpoly_textured.glb",
+    "mb": 22.5,
+    "note": "TRELLIS.2 built-in painter (stage 03 UnwrapMesh 2048 + BakeTextureFromVoxel 2048); UltraTex pass skipped",
+    "highpoly_previews": "trellis2_runs\\coarse_builtin\\previews/stage7_highpoly_textured_*.png",
+    "seconds": 22.6
+  },
+  "bake": {
+    "maps_mb": {
+      "basecolor": 5.93,
+      "normal": 11.9,
+      "roughness": 1.24,
+      "metallic": 0.95
+    },
+    "ao_png_mb": 3.09,
+    "maps_sheet": "trellis2_runs\\coarse_builtin\\08_bake\\maps_sheet.png",
+    "pbr_postpass": "trellis2_runs\\coarse_builtin\\08_bake\\pbr_postpass_report.json",
+    "pbr_glb_report": "trellis2_runs\\coarse_builtin\\08_bake\\pbr_glb_report.json",
+    "final_lowpoly": "trellis2_runs\\coarse_builtin\\08_bake\\character_final_textured_lowpoly.glb",
+    "final_mb": 22.96,
+    "seconds": 68.3
+  },
+  "rig": {
+    "glb": "trellis2_runs\\coarse_builtin\\09_rig\\character_rigged.glb",
+    "mb": 23.09,
+    "seconds": 10.1
+  },
+  "animation": {
+    "glb": "trellis2_runs\\coarse_builtin\\10_animation\\cinder_warden_trellis2.glb",
+    "mb": 24.25,
+    "clips": "trellis2_runs\\coarse_builtin\\10_animation\\cinder_warden_trellis2_clips.json",
+    "proof_frames": 36,
+    "seconds": 41.8
+  },
+  "finalize": {
+    "final": {
+      "cinder_warden_trellis2_animated.glb": 24.25,
+      "cinder_warden_trellis2_clips.json": 0.0,
+      "cinder_warden_trellis2_rigged_textured.glb": 23.09,
+      "cinder_warden_trellis2_trellis2_mesh.glb": 16.79,
+      "cinder_warden_trellis2_trellis2_textured_highpoly.glb": 22.5
+    },
+    "previews": {
+      "textured": "trellis2_runs\\coarse_builtin\\previews/final_textured_*.png",
+      "rigged": "trellis2_runs\\coarse_builtin\\previews/final_rigged_*.png"
+    },
+    "seconds": 22.9
+  },
+  "_total_seconds": 434.4,
+  "_steps": [
+    "trellis2",
+    "cleanup",
+    "retopo",
+    "uv",
+    "texture",
+    "bake",
+    "rig",
+    "animation",
+    "finalize"
+  ],
+  "_failed": null
+}

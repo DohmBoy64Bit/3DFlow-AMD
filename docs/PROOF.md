@@ -349,3 +349,131 @@ shipped for them are therefore produced as follows and flagged accordingly:
   MostAadTech checkpoints that `setup.py`'s clean path downloads; both are what the AMD fork's README covers.
 - e2e graphs and the ModuleTemplate example were validated but not executed as whole graphs (see above).
 - The back-view soft brown smear is a visible texture limitation of the accepted output (present in the original proof too).
+
+---
+
+# CharacterPipeline-Trellis2 module — TRELLIS.2 image-to-3D (proof in a fresh eval clone)
+
+The second pipeline module (`workflows/CharacterPipeline-Trellis2/` + `scripts/run_pipeline_trellis2.py`) was proven in a
+separate clone of the repository (`3DFlow-AMD-eval\repo`, fresh `venv/`, fresh ComfyUI v0.49.0, fresh custom-node clones
+seeded from the CharacterPipeline models, Windows 11 / Ryzen 5 7600 / 32 GB / **AMD Radeon RX 7800 XT 16 GB**, ROCm 10.2,
+Blender 5.2.1). The module runs stage 3 with ComfyUI's native core TRELLIS.2 nodes and `Comfy-Org/TRELLIS.2` int8_convrot
+weights — no custom TRELLIS.2 node pack, no custom wheels, no pip installs. Local3D's TRELLIS2 setup was used as a
+reference only; the graph, option layout, runner, manifest, layouts, docs and proof are this repository's own. Small
+artefacts: [`examples/proof_run_trellis2/`](../examples/proof_run_trellis2/) (per-run previews, stats JSONs, logs).
+
+## Setup and model downloads
+
+- `python setup.py --only trellis2` was exercised by downloading the four `Comfy-Org/TRELLIS.2` files **sequentially**
+  (one at a time) into a staging folder, then hardlinking them into `comfyui/models/`: `diffusion_models/trellis_2_int8_convrot.safetensors`
+  5009.7 MB in 549 s · `clip_vision/dino_v3_vit_l.safetensors` 1156.4 MB in 114 s ·
+  `vae/trellis_2_shape_vae_bf16.safetensors` 1045.1 MB in 88 s · `vae/trellis_2_texture_vae_bf16.safetensors` 904.5 MB in 82 s
+  (≈8.1 GiB total, `/tmp`-free staging log `dl_trellis_models.log`). The other CharacterPipeline models came from the
+  existing runtime via `setup.py --reuse-models … --skip-models` (same files). Note: the eval runtime did not link the
+  LATO.2 weights, so `lato2` retopo models are reported missing by `check.py` there — the proof runs used `--retopo quadriflow`.
+- New UI layouts for the four stage-3 graphs were generated in the live ComfyUI frontend with
+  `scripts/layout_ui.py --pipeline CharacterPipeline-Trellis2 --workflow …`: every graph reported
+  `overlaps=0 outside=0 titleOverflow=0 -> OK` (03a: 23 nodes/30 links/4 groups · 03b: 25/38/5 · 03c: 31/49/5 · 03d: 33/57/6).
+  Screenshots: `examples/proof_run_trellis2/previews/ui_previews/03*.png`. The nine shared workflows and UI files are
+  byte-identical to `CharacterPipeline` (SHA-256 equal for API and UI), so their proven layouts were mirrored.
+- Validation: `scripts/check.py --live` in the eval clone → **static checks: OK · live check: done** (log
+  `examples/proof_run_trellis2/logs/check_live.txt`). The only live-check messages were the two expected unrelated ones:
+  missing LATO.2 weights in this reuse setup and the optional `UTX*` classes of `07b_texture_ultratex_modular` (its custom
+  node pack is not installed here). Every node class and every input name of the four TRELLIS.2 graphs and all shared
+  graphs validated against `/object_info`; `comfy_run.py --validate` on 03a and 03d reported `missing classes: 0`.
+- Input image: the earlier proven Cinder Warden front A-pose image (`front_apose_00001_.png`, 2,537,409 B) staged as
+  `comfyui/input/cp_trellis2_input.png`. The graph crops it with BiRefNet + `ImageCropToMask` (1024², pad factor 1.1, black).
+
+## Standalone stage-3 graph runs (all four option workflows executed)
+
+Each graph was submitted once directly with `scripts/comfy_run.py` (`--timeout 3600`) to the eval server, on the RX 7800 XT:
+
+| Workflow | Graph | Wall time | Outputs (tris / verts / size) |
+|---|---|---|---|
+| `03a_trellis2_coarse_mesh` | 23 nodes | **66.6 s** | `mesh_00001_.glb`: 699,612 tris / 349,592 v / 16.01 MB |
+| `03b_trellis2_full_mesh` | 25 nodes | **119.0 s** | `mesh_00002_.glb`: 699,706 tris / 349,773 v / 16.02 MB |
+| `03c_trellis2_coarse_builtin_paint` | 31 nodes | **86.8 s** | `mesh_00004_.glb` + `textured_00002_.glb` |
+| `03d_trellis2_full_builtin_paint` | 33 nodes | **189.7 s** | `mesh_00003_.glb`: 699,752 tris / 349,796 v; `textured_00001_.glb`: 699,752 tris / 422,125 v / 23.08 MB |
+
+The 03d `textured_00001_.glb` clay+material render was inspected: dark plate armour, crimson tabard, ember chest core and
+skin arms are all present in the TRELLIS.2 built-in painter output (`stage3_trellis2_textured` renders in proof_run_trellis2).
+
+## Full option-matrix proof runs (stage 03 → 10 via the module runner)
+
+Each run used `scripts/run_pipeline_trellis2.py --trellis-mode <coarse|full> --texture <ultratex|builtin> --output-dir trellis2_runs/<run> --only trellis2,cleanup,retopo,uv,texture,bake,rig,animation,finalize --retopo quadriflow --lowpoly quadriflow`
+with the proven turnaround images seeded in `<output>/02_turnaround/` (the runner's 01–02 steps are mirrored graphs and
+were skipped in the matrix runs; see gaps). Every run finished `DONE` (exit 0):
+
+| Run | Options | Workflow | Total | Stage 3 | Cleanup 300k | Retopo (QuadriFlow) | UV low islands / cov / inv | UV high islands / cov / inv | Texture | Final animated GLB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `full_ultratex` | full + ultratex | 03b | **700.0 s** | 136.7 s (699,707 tris) | 299,986 f, 1 comp, watertight, Euler −8 | 3,905 quads = 7,810 tris, 12 boundary edges | 85 / 56.5% / 14 | 157 / 45.2% / 489 | UltraTex 322.3 s, 50.32 MB high-poly | 28.09 MB (7,810 tris) |
+| `full_builtin` | full + builtin | 03d | **511.4 s** | 246.7 s (699,700 tris; textured 24.2 MB) | 299,976 f, 1 comp, watertight, Euler −12 | 4,121 quads = 8,242 tris, 14 boundary edges | 102 / 54.5% / 0 | 159 / 44.9% / 593 | builtin (stage 03) 21.2 s copy/preview | 25.15 MB (8,242 tris) |
+| `coarse_ultratex` | coarse + ultratex | 03a | **633.2 s** | 87.3 s (699,592 tris) | 299,986 f, 1 comp, watertight, Euler −4 | 4,316 quads = 8,632 tris, 0 boundary edges | 94 / 55.8% / 5 | 167 / 44.8% / 102 | UltraTex 296.8 s, 50.88 MB | 27.52 MB (8,632 tris) |
+| `coarse_builtin` | coarse + builtin | 03c | **434.4 s** | 148.1 s (699,604 tris; textured 22.5 MB) | 300,000 f, 1 comp, watertight, Euler −4 | 4,269 quads = 8,538 tris, 0 boundary edges | 86 / 56.6% / 2 | 160 / 44.7% / 30 | builtin (stage 03) 22.6 s copy/preview | 24.25 MB (8,538 tris) |
+
+Per-stage seconds (`full_ultratex`: cleanup 60.2, retopo 7.8, uv 41.3, texture 322.3, bake 63.0, rig 10.2, animation 38.0,
+finalize 20.4 · `full_builtin`: 63.2, 8.8, 43.7, 21.2, 63.9, 6.1, 37.0, 20.7 · `coarse_ultratex`: 67.6, 8.7, 41.7, 296.8,
+63.8, 8.1, 38.0, 21.1 · `coarse_builtin`: 66.9, 9.9, 43.7, 22.6, 68.3, 10.1, 41.8, 22.9). Machine-readable records:
+`examples/proof_run_trellis2/<run>/stats/pipeline_run.json` (runner) + cleanup metrics, QuadriFlow JSON, UV metrics,
+BakeForger result, PBR post-pass + GLB reports, animation clips and preview stats.
+
+All four runs:
+- Stage 8 BakeForger (normal/base colour 4096, roughness/metallic 2048, 42–43 s) → Cycles AO 2048 → `pbr_postpass.py` →
+  `08b_assemble` → `pbr_postpass.py --glb` guard **ok=true** with `metallicFactor=1.0`, `roughnessFactor=1.0`, ORM
+  texture 2048², metallic non-empty. ORM channel means (R occlusion / G roughness / B metallic):
+  `full_ultratex` 0.528 / 0.641 / 0.243 (max 0.886) · `full_builtin` 0.508 / 0.736 / 0.560 (max 1.0) ·
+  `coarse_ultratex` 0.524 / 0.624 / 0.290 (max 0.886) · `coarse_builtin` 0.523 / 0.744 / 0.583 (max 0.953).
+- SkinTokens rig ran on the assembled low-poly (6.1–10.2 s); `blender_animate.py` produced the 10 clips (`cinder_warden_trellis2_clips.json`,
+  Walk/Run foot slide **0.0 / 0.0 cm/s** in every run), 36 proof frames per run (`anim_sheet*.png`), and finalize copied
+  `final/cinder_warden_trellis2_{animated.glb,clips.json,rigged_textured.glb,trellis2_mesh.glb}` (+ `…trellis2_textured_highpoly.glb`
+  on the built-in-painter runs). SkinTokens vertex-group counts varied by run (25 / 33 / 60 / 66); all clips exported and
+  animated without errors.
+- Preview renders were opened and checked (`IMGSTATS` clipped fraction 0.0 in every final render): full-mode geometry is
+  visibly crisper (helmet, pauldrons, finger plates) than coarse; UltraTex base colour is rich with clean PBR separation,
+  while the built-in painter is flatter and its metallic channel is over-bright (foreground metallic mean 0.56–0.58 after
+  post-pass vs 0.24–0.29 with UltraTex), so the built-in option reads more uniformly metallic/glossy. In coarse mode the
+  built-in painter lost the glowing chest core (dark disc) and the coarse mesh shows minor perforations in the thin cloth
+  tassets; full + built-in and both UltraTex runs keep the ember core and red tabard.
+
+## What was reused unchanged vs. new
+
+New: four stage-3 graphs (`build_trellis2_workflows.py`), their layout specs (`build_trellis2_layouts.py`) and UI files,
+runner `run_pipeline_trellis2.py` (with `--trellis-mode`, `--texture`, `--output-dir`, `--character`, `trellis2` config
+block, model pre-flight), `setup.py --only trellis2`, manifest/docs, `check.py` trellis2 generator + node-class checks.
+Shared (mirrored byte-identical API/UI, executed by the module runner in every matrix run): `01_concept`, `02a_front_apose`,
+`02b_turnaround_views`, `04_cleanup`, `05a_retopo_lato2`, `07_texture`, `08a_bake`, `08b_assemble`, `09_rig`; scripts
+`cleanup_islands.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `pbr_postpass.py`,
+`blender_animate.py`, `blender_anim_proof.py`, `contact_sheets.py`, `make_context_sheet.py`.
+
+## Honest gaps / observations for the Trellis2 module
+
+- The matrix runs did not execute the module's `concept`/`turnaround` steps (01–02): they are the proven CharacterPipeline
+  graphs mirrored byte-identically and validated against the live server, and the proof runs were seeded with the earlier
+  proof's front A-pose/views so all four options could be compared on the same input. Running a full `concept → finalize`
+  default run through `run_pipeline_trellis2.py` was not repeated here (the shared-stage code paths are the same as the
+  main runner; `02b` still needs its 19.5 GB model).
+- `05a_retopo_lato2` and the optional `07b_texture_ultratex_modular` graph were not executed inside this module (identical
+  mirrored/shared workflows; LATO.2 weights and the optional modular node pack were not installed in the eval runtime).
+  The `lato2` retopo variant and `trellis2.ultratex_variant=modular` option are wired through the runner but only the
+  QuadriFlow + core-UltraTex + built-in-painter paths were run in the module proof.
+- QuadriFlow outputs are not closed on the two full-mode runs (12 and 14 boundary edges; 0 on coarse runs). UV charting
+  reports small numbers of inverted faces on low-poly (0–14 of ~8k faces) and more on the 300k high-poly (30–593 of ~300k
+  faces; 0 faces outside 0–1). These metrics differ from the original proof's 0-inverted / closed QuadriFlow result
+  because TRELLIS.2 generates a different 300k surface (Euler −4…−12, i.e. genus > 0 handles) than VecShape/Direct3D; they
+  are reported as measured, not hidden. Visual renders show no obvious checker artefacts; a targeted UV re-chart pass is
+  left as future work.
+- The built-in painter's PBR maps are approximate (high metallic across the foreground); `pbr_postpass.py` clamps
+  crimson/skin/glow regions but the neutral armour stays highly metallic. Use the UltraTex option when PBR material
+  separation matters.
+- TRELLIS.2 is driven by a single front image; the back view is inferred. The back of the character is plausible but
+  less detailed (visible in `final_textured_back.png`). TRELLIS.2's raw mesh is not watertight (standalone tests and the
+  cleanup input are non-watertight / multi-component); the existing cleanup chain makes it watertight before retopo.
+- VRAM was not separately instrumented beyond `/system_stats` (allocator reserves most of the 16 GB card while sampling);
+  timings in the tables are wall-clock from this machine and vary with server model-cache state (stage 3 took 67–148 s
+  coarse and 137–247 s full across runs).
+- The eval clone's `setup.py --only trellis2` download path is represented by the sequential `huggingface_hub` downloads
+  of the same four repo files into staging then hardlink (the `setup.py` function contains the same sequential loop); a
+  clean cold `python setup.py --only trellis2` into an empty `comfyui/models` was not itself re-run end-to-end.
+- `examples/proof_run_trellis2/*/logs/console.log` are the raw runner console captures; `logs/check_live.txt` is the
+  eval-clone `check.py --live` output and includes the two unrelated expected missing items listed above.
+

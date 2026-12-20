@@ -1,0 +1,12 @@
+static checks: OK
+model check: 2 missing
+live check: done
+ - model missing: lato2/tflow.pt
+ - model missing: lato2/dinov2 checkpoint
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXConfigureRuntime
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXPrepareTextureV25
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXApplyForegroundDecoder
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXGenerateTextureViewsV23
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXIntelligentViewEnhancer
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXGenerateTextureViewsV23
+ - workflows\CharacterPipeline\api\07b_texture_ultratex_modular.json: missing class UTXFastSurfaceTextureBaker

@@ -13,6 +13,15 @@
     "texture_backend": "core",
     "steps": ["concept", "turnaround", "image_to_3d", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
   },
+  "trellis2": {
+    "_comment": "CharacterPipeline-Trellis2 module (scripts/run_pipeline_trellis2.py, graphs in workflows/CharacterPipeline-Trellis2/). mode: coarse = 512 shape latent only | full = 512 shape + upsample cascade to 1024. texture: builtin = TRELLIS.2 built-in painter at stage 03 (texture slat -> voxel colours -> UV + voxel bake 2048; UltraTex skipped) | ultratex = the 07_texture UltraTex pass (ultratex_variant core|modular). Models: python setup.py --only trellis2. See docs/CHARACTERPIPELINE_TRELLIS2.md.",
+    "mode": "full",
+    "texture": "ultratex",
+    "ultratex_variant": "core",
+    "output_dir": "trellis2",
+    "character": "cinder_warden_trellis2",
+    "steps": ["concept", "turnaround", "trellis2", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
+  },
   "generation": {
     "_comment": "Optional negative prompts (off by default: '' + cfg 1.0 is the proven setting). A negative only takes effect when cfg > 1.0 (e.g. 2.0-4.0). negative_prompt/cfg apply to 01_concept and 02a_front_apose (Qwen Image 2.1); views_negative_prompt/views_cfg apply to 02b_turnaround_views and are EXPERIMENTAL (Lightning 4-step LoRA is distilled for cfg 1.0). UltraTex 07_texture has no negative-prompt path.",
     "negative_prompt": "",

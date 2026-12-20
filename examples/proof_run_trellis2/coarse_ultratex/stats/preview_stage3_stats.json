@@ -1,0 +1,60 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_ultratex\\03_trellis2\\character_trellis2_mesh.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 349581,
+   "polys": 699592,
+   "tris": 699592,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 0,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.48031264543533325,
+  -0.16537849605083466,
+  -0.500769853591919
+ ],
+ "bbox_max": [
+  0.4804718792438507,
+  0.1602829545736313,
+  0.49953532218933105
+ ],
+ "extents": [
+  0.9607845544815063,
+  0.32566145062446594,
+  1.00030517578125
+ ],
+ "materials": 1,
+ "images": 0,
+ "render_mode": "clay-override",
+ "view_transform": "AgX",
+ "exposure": 0.0,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "stage3_trellis2_front.png": {
+   "mean": 90.1,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 176
+  },
+  "stage3_trellis2_three_quarter.png": {
+   "mean": 91.3,
+   "p99": 155.0,
+   "frac_gt_250": 0.0,
+   "max": 164
+  },
+  "stage3_trellis2_back.png": {
+   "mean": 87.6,
+   "p99": 147.0,
+   "frac_gt_250": 0.0,
+   "max": 176
+  }
+ }
+}

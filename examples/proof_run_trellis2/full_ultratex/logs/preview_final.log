@@ -1,0 +1,20 @@
+12:50:49 | INFO: Data are loaded, start creating Blender stuff
+12:50:49 | INFO: Blender create Mesh node 0
+12:50:49 | INFO: glTF import finished in 0.02s
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(name); mat.use_nodes = True
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+00:01.562  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:04.422  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_front.png'
+00:06.719  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_three_quarter.png'
+00:08.969  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_back.png'
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_front.png
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_three_quarter.png
+RENDERED F:\Projects\3DFlow-AMD-eval\repo\trellis2_runs\full_ultratex\previews\final_textured_back.png
+IMGSTATS {"final_textured_front.png": {"mean": 87.8, "p99": 125.0, "frac_gt_250": 0.0, "max": 234}, "final_textured_three_quarter.png": {"mean": 89.6, "p99": 124.0, "frac_gt_250": 0.0, "max": 227}, "final_textured_back.png": {"mean": 86.9, "p99": 132.0, "frac_gt_250": 0.0, "max": 221}}
+STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_ultratex\\08_bake\\character_final_textured_lowpoly.glb", "armatures": [], "actions": [], "bbox_min": [-0.48303940892219543, -0.1640794277191162, -0.5053736567497253], "bbox_max": [0.4815932810306549, 0.1623426079750061, 0.5000661611557007], "extents": [0.9646326899528503, 0.3264220356941223, 1.0054397583007812], "materials": 1, "images": 3, "render_mode": "materials-kept", "view_transform": "AgX", "exposure": 0.9, "light_scale_total": 0.25, "image_stats": {"final_textured_front.png": {"mean": 87.8, "p99": 125.0, "frac_gt_250": 0.0, "max": 234}, "final_textured_three_quarter.png": {"mean": 89.6, "p99": 124.0, "frac_gt_250": 0.0, "max": 227}, "final_textured_back.png": {"mean": 86.9, "p99": 132.0, "frac_gt_250": 0.0, "max": 221}}}
+OBJSTATS [{"name": "Mesh_0", "verts": 5247, "polys": 7810, "tris": 7810, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

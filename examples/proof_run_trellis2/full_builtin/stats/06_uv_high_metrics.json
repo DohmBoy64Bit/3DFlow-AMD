@@ -1,0 +1,23 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_builtin\\04_cleanup\\character_clean_300k.glb",
+ "verts": 149976,
+ "faces": 299976,
+ "direction_buckets": 14,
+ "charts_after_direction_split": 10665,
+ "charts_after_merge": 159,
+ "min_faces_merge": 400,
+ "uv_islands": 159,
+ "uv_signed_area_sum": 0.4490817237043055,
+ "uv_inverted_faces": 593,
+ "uv_atlas_coverage_1024": 0.4489,
+ "uv_min": [
+  0.003,
+  0.0027
+ ],
+ "uv_max": [
+  0.993,
+  0.9973
+ ],
+ "uv_faces_outside_0_1": 0,
+ "seconds": 30.5
+}

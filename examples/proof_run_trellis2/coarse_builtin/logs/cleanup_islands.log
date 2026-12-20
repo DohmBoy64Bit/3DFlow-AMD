@@ -1,0 +1,42 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_builtin\\04_cleanup\\clean_raw_300k.glb",
+ "output": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_builtin\\04_cleanup\\character_clean_300k.glb",
+ "ratio": 0.005,
+ "before": {
+  "verts": 149996,
+  "faces": 300000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "components": 1,
+  "component_sizes": [
+   300000
+  ],
+  "watertight": true,
+  "winding_consistent": true,
+  "euler": -4,
+  "extents": [
+   0.9648,
+   1.004,
+   0.3295
+  ]
+ },
+ "after": {
+  "verts": 149996,
+  "faces": 300000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "components": 1,
+  "component_sizes": [
+   300000
+  ],
+  "watertight": true,
+  "winding_consistent": true,
+  "euler": -4,
+  "extents": [
+   0.9648,
+   1.004,
+   0.3295
+  ]
+ },
+ "out_mb": 5.4
+}

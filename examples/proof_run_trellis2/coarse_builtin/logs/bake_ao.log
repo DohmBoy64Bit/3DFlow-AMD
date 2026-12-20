@@ -1,0 +1,18 @@
+13:17:24 | INFO: Data are loaded, start creating Blender stuff
+13:17:24 | INFO: Blender create Mesh node 0
+13:17:25 | INFO: glTF import finished in 0.32s
+13:17:25 | INFO: Data are loaded, start creating Blender stuff
+13:17:25 | INFO: Blender create Mesh node GLTF
+13:17:25 | INFO: glTF import finished in 0.01s
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new("AO_BakeMat"); mat.use_nodes = True
+F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:57: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+00:02.203  cycles           | WARNING CUEW initialization failed: Error opening the library
+Info: Circular dependency for image "AO_bake" from object "CharacterLowPoly"
+Info: Baking map saved to internal image, save it externally or pack it
+AOSTATS {"png": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_builtin\\08_bake\\cycles_ao_ao.png", "res": 2048, "mean": 0.5234019756317139, "min": 0.0, "max": 1.0, "dark_frac": 0.27699756622314453}
+Info: Saved as "cycles_ao_ao_bake.blend"
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

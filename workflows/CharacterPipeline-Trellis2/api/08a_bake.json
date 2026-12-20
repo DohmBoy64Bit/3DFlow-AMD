@@ -1,0 +1,125 @@
+{
+ "1": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_textured.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "2": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_lowpoly_uv.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "3": {
+  "class_type": "LODTailorBakeForger",
+  "inputs": {
+   "high_poly": [
+    "1",
+    0
+   ],
+   "low_poly": [
+    "2",
+    0
+   ],
+   "blender_path": "blender",
+   "prefer_gpu_baking": true,
+   "hybrid_cpu_gpu_baking": true,
+   "bake_sample_count": 1,
+   "bake_normal_detail": true,
+   "normal_map_resolution": 4096,
+   "copy_base_color_texture": true,
+   "base_color_resolution": 4096,
+   "bake_roughness_texture": true,
+   "roughness_resolution": 2048,
+   "bake_metallic_texture": true,
+   "metallic_resolution": 2048,
+   "bake_emission_texture": false,
+   "emission_resolution": 1024,
+   "bake_ao_texture": false,
+   "ao_resolution": 1024,
+   "brighter": false,
+   "auto_bake_margin": true,
+   "bake_margin_pixels": 16,
+   "bake_margin_minimum_pixels": 16,
+   "bake_margin_resolution_divisor": 256,
+   "fallback_bake_mode": "ALWAYS",
+   "coverage_probe_sample_count": 4096,
+   "extended_ray_sample_ratio": 0.005,
+   "fallback_minimum_recoverable_samples": 8,
+   "tight_cage_extrusion_factor": 0.006,
+   "tight_max_ray_distance_factor": 0.06,
+   "far_cage_extrusion_factor": 0.04,
+   "far_max_ray_distance_factor": 0.16,
+   "coverage_alpha_threshold": 0.5,
+   "normal_length_tolerance": 0.35,
+   "neutral_normal_color": "0.5,0.5,1.0,1.0",
+   "material_base_color": "0.8,0.8,0.8,1.0",
+   "material_roughness": 0.9,
+   "material_metallic": 0.0,
+   "material_specular_level": 0.5
+  }
+ },
+ "5": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "3",
+    1
+   ],
+   "filename_prefix": "08_bake/basecolor",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto"
+  }
+ },
+ "6": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "3",
+    2
+   ],
+   "filename_prefix": "08_bake/normal",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto"
+  }
+ },
+ "7": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "3",
+    3
+   ],
+   "filename_prefix": "08_bake/roughness",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)"
+  }
+ },
+ "8": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "3",
+    4
+   ],
+   "filename_prefix": "08_bake/metallic",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)"
+  }
+ }
+}

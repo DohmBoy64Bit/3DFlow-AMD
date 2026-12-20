@@ -1,0 +1,49 @@
+{
+ "1": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "cp_clean_300k.glb",
+   "viewport_state": {},
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "2": {
+  "class_type": "Get3DComponents",
+  "inputs": {
+   "model_3d": [
+    "1",
+    0
+   ]
+  }
+ },
+ "3": {
+  "class_type": "LATO2Remesh",
+  "inputs": {
+   "mesh": [
+    "2",
+    0
+   ],
+   "vertex_count": 5000,
+   "seed": 42,
+   "model_file": "none",
+   "input_path": "",
+   "filename_prefix": "lato2_character",
+   "vflow_steps": 24,
+   "tflow_steps": 50,
+   "cfg": 3.0,
+   "remove_inner_walls": true,
+   "rebuild_surface": true
+  }
+ },
+ "4": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "3",
+    0
+   ],
+   "filename_prefix": "05_retopo/lato2"
+  }
+ }
+}

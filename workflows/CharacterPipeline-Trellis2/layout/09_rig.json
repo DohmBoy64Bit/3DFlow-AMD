@@ -1,0 +1,26 @@
+{
+ "workflow": "09_rig",
+ "rows": [
+  [
+   "g1"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "9 · RIG — SkinTokens (Mixamo, articulation, 10 beams) → SaveGLB",
+   "color": "#5a4aa0",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Assembled textured low-poly GLB (cp_rig_input.glb)",
+  "2": "SkinTokens model · int8_convrot",
+  "3": "SkinTokens Rig Generator · Mixamo / articulation / 10 beams",
+  "4": "SAVE · 09_rig/rigged"
+ }
+}

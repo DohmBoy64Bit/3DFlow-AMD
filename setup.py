@@ -6,6 +6,7 @@
     python setup.py --only venv,nodes        # run selected steps only (venv, comfyui, nodes, models, lato2, config)
     python setup.py --gfx gfx1101            # force the ROCm GPU architecture extra (auto-detected from the GPU name)
     python setup.py --no-sage                # skip the optional SageAttention-ROCm / triton-windows packages
+    python setup.py --only trellis2          # optional CharacterPipeline-Trellis2 models (Comfy-Org/TRELLIS.2, ~8.5 GB; core 0.49 nodes)
 
 Everything is installed INSIDE this folder:
     venv/            Python 3.12 virtual environment with ROCm PyTorch (torch 2.15.0+rocm10.2.0, torchvision 0.29.2+rocm10.2.0)
@@ -67,6 +68,16 @@ MODULAR_FILES = [
 MODULAR_URLS = [
     ("realesr-general-x4v3.pth", "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth",
      "upscale_models/realesr-general-x4v3.pth"),
+]
+
+# Optional CharacterPipeline-Trellis2 module (`python setup.py --only trellis2`): native ComfyUI 0.49 TRELLIS.2 weights
+# from Comfy-Org/TRELLIS.2 (INT8-convrot UNet + DINOv3 ViT-L vision encoder + shape/texture VAEs, ~8.5 GB total). The
+# TRELLIS.2 nodes themselves are core ComfyUI 0.49 - no custom node pack, no custom wheels, no pip installs.
+TRELLIS2_FILES = [
+    ("Comfy-Org/TRELLIS.2", "diffusion_models/trellis_2_int8_convrot.safetensors", "diffusion_models/trellis_2_int8_convrot.safetensors"),
+    ("Comfy-Org/TRELLIS.2", "clip_vision/dino_v3_vit_l.safetensors", "clip_vision/dino_v3_vit_l.safetensors"),
+    ("Comfy-Org/TRELLIS.2", "vae/trellis_2_shape_vae_bf16.safetensors", "vae/trellis_2_shape_vae_bf16.safetensors"),
+    ("Comfy-Org/TRELLIS.2", "vae/trellis_2_texture_vae_bf16.safetensors", "vae/trellis_2_texture_vae_bf16.safetensors"),
 ]
 
 # (repo_id, file path in repo, destination relative to the models dir)
@@ -472,6 +483,28 @@ def step_ultratex_modular(a):
         "(env UTX_ATTENTION_BACKEND=auto|sparse|dense|sage selects the attention fallback)")
 
 
+def step_trellis2(a):
+    """Optional CharacterPipeline-Trellis2 models (native ComfyUI 0.49 TRELLIS.2 nodes; no node clone, no pip install)."""
+    if a.skip_models:
+        log("TRELLIS.2 model download skipped (--skip-models)")
+        return
+    py = str(vpy())
+    code = "import sys\nfrom huggingface_hub import hf_hub_download\nhf_hub_download(repo_id=sys.argv[1], filename=sys.argv[2], local_dir=sys.argv[3])\n"
+    for repo, fname, dest in TRELLIS2_FILES:
+        dst = models() / dest
+        if dst.is_file() and dst.stat().st_size > 0:
+            log(f"model present: {dest} ({dst.stat().st_size/1e9:.2f} GB)")
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        log(f"downloading {dest}  ({repo} :: {fname})")
+        t0 = time.time()
+        run([py, "-c", code, repo, fname, str(dst.parent)])
+        if dst.is_file():
+            log(f"  done {dst.stat().st_size/1e9:.2f} GB in {time.time()-t0:.0f}s ({dst.stat().st_size/1e6/max(time.time()-t0,1):.1f} MB/s)")
+    log("TRELLIS.2 models ready (ComfyUI 0.49 core nodes). Next: python scripts/check.py --no-models -> "
+        "python scripts/run_pipeline_trellis2.py --help")
+
+
 def step_config(a):
     local = ROOT / "config.local.json"
     data = json.loads(local.read_text(encoding="utf-8")) if local.is_file() else {}
@@ -491,7 +524,7 @@ def step_config(a):
 
 
 STEPS = {"venv": step_venv, "comfyui": step_comfyui, "nodes": step_nodes, "models": step_models, "lato2": step_lato2,
-         "ultratex_modular": step_ultratex_modular, "config": step_config}
+         "ultratex_modular": step_ultratex_modular, "trellis2": step_trellis2, "config": step_config}
 DEFAULT_ORDER = ["venv", "comfyui", "nodes", "models", "lato2", "config"]
 
 
@@ -499,7 +532,8 @@ def main():
     global LOG_FILE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", default=None,
-                    help="comma separated steps: " + ",".join(DEFAULT_ORDER) + ",ultratex_modular (optional high-fidelity texture pack)")
+                    help="comma separated steps: " + ",".join(DEFAULT_ORDER) + ",ultratex_modular (optional high-fidelity texture pack),"
+                         "trellis2 (optional CharacterPipeline-Trellis2 models, ~8.5 GB)")
     ap.add_argument("--reuse-models", action="append", default=[], metavar="DIR",
                     help="directory with already-downloaded models to hardlink from (repeatable)")
     ap.add_argument("--gfx", default=None, help="ROCm GPU architecture for the torch extra (e.g. gfx1101)")

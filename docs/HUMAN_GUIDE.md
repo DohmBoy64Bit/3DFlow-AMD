@@ -356,6 +356,36 @@ A job that finished without an error is not a checked result: open the PNGs and 
 pixels), tri/vert counts, boundary/non-manifold edges (printed by the Blender scripts as `STATS`/`QFSTATS`), UV
 metrics JSON, clip JSON and foot slide.
 
+## 5b. CharacterPipeline-Trellis2 module (TRELLIS.2 image-to-3D)
+
+A second module next to CharacterPipeline: same stages 1–2 and 4–10, but stage 3 is TRELLIS.2 through ComfyUI 0.49
+**core** nodes + `Comfy-Org/TRELLIS.2` int8 weights. Full reference: `docs/CHARACTERPIPELINE_TRELLIS2.md`.
+
+```powershell
+# one-time: 4 TRELLIS.2 model files (~8.5 GB, sequential) into comfyui/models
+python setup.py --only trellis2
+
+# one command (defaults: full shape 512->1024 cascade, UltraTex texturing, output folder trellis2/)
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode coarse --texture builtin
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode full --texture ultratex
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode coarse --texture ultratex
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode full --texture builtin
+venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --output-dir trellis2_myrun --only trellis2,cleanup,retopo,uv,texture,bake,rig,animation,finalize
+```
+
+- `--trellis-mode coarse` = 512 shape stage only; `full` = 512 + `Trellis2UpsampleStage` cascade to 1024.
+- `--texture builtin` = TRELLIS.2 built-in painter at stage 03 (texture slat → voxel colours → `UnwrapMesh` 2048 →
+  `BakeTextureFromVoxel` 2048 → textured GLB); the UltraTex `07_texture` graph is skipped. `ultratex` = stage 03
+  saves the mesh only and `07_texture` textures the UV high-poly as usual.
+- Defaults can live in `config.local.json` under `trellis2` (`mode`, `texture`, `ultratex_variant`, `output_dir`,
+  `character`, `steps`). All outputs go under `<output_dir>/` (stage folders identical to the main pipeline); logs and
+  the run record go to `logs/trellis2/`.
+- Manual ComfyUI run: stage `comfyui/input/cp_trellis2_input.png` (front A-pose image), open
+  `workflows/CharacterPipeline-Trellis2/ui/03{a,b,c,d}_*.json` (or submit the API JSON with `scripts/comfy_run.py`),
+  outputs appear in `comfyui/output/trellis2/03_trellis2/` (`mesh_*.glb`, and `textured_*.glb` for 03c/03d).
+  Then continue with Stage 4 (`cp_refined.glb` = mesh) and Stage 8 (`cp_textured.glb` = textured GLB for builtin).
+
 ## 6. Troubleshooting
 
 | Symptom | Fix |
@@ -364,6 +394,7 @@ metrics JSON, clip JSON and foot slide.
 | Server exits at start | read `logs/comfy_server.err.log`; check `venv\Scripts\python.exe -c "import torch;print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"` |
 | GPU not visible in torch | wrong `--gfx` extra during setup; delete `venv/` and re-run `python setup.py --only venv,comfyui,...` with `--gfx <your arch>` (e.g. gfx1100, gfx1101, gfx1201) |
 | `PROMPT REJECTED` / missing node class | run `scripts\check.py --live`; a node failed to import — see `logs/comfy_server.log`; restart server after installing nodes |
+| `TRELLIS.2 stage needs the optional trellis2 model pack` | run `python setup.py --only trellis2` (downloads the four `Comfy-Org/TRELLIS.2` files sequentially, ~8.5 GB), restart the server if it was already running |
 | `LATO.2 is not set up` | run `venv\Scripts\python.exe comfyui\custom_nodes\ComfyUI-LATO2\install_lato2.py --models-dir comfyui\models\lato2 --python venv\Scripts\python.exe`, restart server, run `LATO2SetupCheck` |
 | Blender path error in Trimmer/BakeForger | set `blender_path` in `config.local.json` (or pass `--blender-path` to `comfy_run.py`; the runner substitutes the config value automatically) |
 | Out of VRAM / extremely slow iteration | another heavy job is running, or a model download was active while sampling; run one heavy job at a time and always launch the server through `serve.py` (`--cache-none`). On a 16 GB card with a busy desktop, restart the server between heavy graphs (`scripts\serve.py restart` or `run_pipeline.py --restart-between-steps`): a 300 s/it A-pose edit is usually the 19.5 GB 2511 stack competing for VRAM/RAM |
@@ -375,6 +406,7 @@ metrics JSON, clip JSON and foot slide.
 
 - Re-run a stage: `python scripts\run_pipeline.py --only <step>` (results are overwritten inside that stage folder).
 - Clean runtime: stop the server (`scripts\serve.py stop`) and delete `venv/`, `comfyui/`, `downloads/`, `logs/`,
-  `previews/`, `final/`, `config.local.json` and the contents of `01_concept/` … `10_animation/` (keep `.gitkeep`).
+  `previews/`, `final/`, `config.local.json` and the contents of `01_concept/` … `10_animation/` (keep `.gitkeep`);
+  for the TRELLIS.2 module also delete `trellis2/` (and any `--output-dir` folder you created).
 - Separate module pipelines (props, image-only, ...) live in sibling folders under `workflows/` — see
-  `docs/MODULES.md`.
+  `docs/MODULES.md`. The TRELLIS.2 character variant is `workflows/CharacterPipeline-Trellis2/` (see §5b).

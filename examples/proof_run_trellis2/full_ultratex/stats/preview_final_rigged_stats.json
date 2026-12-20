@@ -1,0 +1,144 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\full_ultratex\\09_rig\\character_rigged.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 5247,
+   "polys": 7810,
+   "tris": 7810,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 66,
+   "modifiers": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "name": "Icosphere",
+   "verts": 42,
+   "polys": 80,
+   "tris": 80,
+   "materials": [],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [
+  {
+   "name": "Armature",
+   "bones": [
+    "bone_0",
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Neck",
+    "Head",
+    "HeadTop_End",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "LeftHandThumb4",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftHandIndex4",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHandMiddle4",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftHandRing4",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "LeftHandPinky4",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "RightHandThumb4",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightHandIndex4",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHandMiddle4",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightHandRing4",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "RightHandPinky4",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "LeftToe_End",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "RightToe_End"
+   ]
+  }
+ ],
+ "actions": [],
+ "bbox_min": [
+  -0.9510578513145447,
+  -0.9999999403953552,
+  -1.0
+ ],
+ "bbox_max": [
+  0.9510578513145447,
+  0.9999999403953552,
+  1.0
+ ],
+ "extents": [
+  1.9021157026290894,
+  1.9999998807907104,
+  2.0
+ ],
+ "materials": 1,
+ "images": 3,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "final_rigged_front.png": {
+   "mean": 102.1,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 223
+  },
+  "final_rigged_three_quarter.png": {
+   "mean": 102.5,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 214
+  },
+  "final_rigged_back.png": {
+   "mean": 101.9,
+   "p99": 110.0,
+   "frac_gt_250": 0.0,
+   "max": 214
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+  "module": {
+    "trellis_mode": "coarse",
+    "texture_backend": "ultratex",
+    "trellis_workflow": "03a_trellis2_coarse_mesh.json",
+    "output_dir": "trellis2_runs\\coarse_ultratex",
+    "character": "cinder_warden_trellis2"
+  },
+  "generation": {
+    "negative_prompt": "",
+    "cfg": 1.0,
+    "views_negative_prompt": "",
+    "views_cfg": 1.0
+  },
+  "trellis2": {
+    "workflow": "03a_trellis2_coarse_mesh.json",
+    "mode": "coarse",
+    "texture": "ultratex",
+    "mesh": "trellis2_runs\\coarse_ultratex\\03_trellis2\\character_trellis2_mesh.glb",
+    "mesh_mb": 16.79,
+    "source_output": "comfyui\\output\\trellis2\\03_trellis2\\mesh_00007_.glb",
+    "seconds": 87.3
+  },
+  "cleanup": {
+    "raw_mb": 7.2,
+    "clean_mb": 5.4,
+    "after": {
+      "verts": 149989,
+      "faces": 299986,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "components": 1,
+      "component_sizes": [
+        299986
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": -4,
+      "extents": [
+        0.9649,
+        1.0041,
+        0.3295
+      ]
+    },
+    "seconds": 67.6
+  },
+  "retopo": {
+    "quadriflow": {
+      "glb": "trellis2_runs\\coarse_ultratex\\05_retopo\\character_lowpoly_quadriflow.glb",
+      "seconds": 8.7
+    },
+    "chosen": "quadriflow",
+    "seconds": 8.7
+  },
+  "uv": {
+    "low": "trellis2_runs\\coarse_ultratex\\06_uv\\character_lowpoly_uv.glb",
+    "high": "trellis2_runs\\coarse_ultratex\\06_uv\\character_highpoly_uv.glb",
+    "low_mb": 0.24,
+    "high_mb": 32.39,
+    "seconds": 41.7
+  },
+  "texture": {
+    "backend": "ultratex",
+    "workflow": "07_texture.json",
+    "glb": "trellis2_runs\\coarse_ultratex\\07_texture\\character_highpoly_textured.glb",
+    "mb": 50.88,
+    "pngs": [
+      "albedo_00001.png",
+      "albedo_00002.png",
+      "metallic_00001.png",
+      "metallic_00002.png",
+      "roughness_00001.png",
+      "roughness_00002.png",
+      "views_albedo_00001.png",
+      "views_albedo_00002.png",
+      "views_albedo_00003.png",
+      "views_albedo_00004.png",
+      "views_albedo_00005.png",
+      "views_albedo_00006.png",
+      "views_albedo_00007.png",
+      "views_albedo_00008.png",
+      "views_albedo_00009.png",
+      "views_albedo_00010.png",
+      "views_albedo_00011.png",
+      "views_albedo_00012.png",
+      "views_sheet.png"
+    ],
+    "views_sheet": "trellis2_runs\\coarse_ultratex\\07_texture\\views_sheet.png",
+    "highpoly_previews": "trellis2_runs\\coarse_ultratex\\previews/stage7_highpoly_textured_*.png",
+    "seconds": 296.8
+  },
+  "bake": {
+    "maps_mb": {
+      "basecolor": 10.05,
+      "normal": 11.08,
+      "roughness": 1.31,
+      "metallic": 1.43
+    },
+    "ao_png_mb": 3.02,
+    "maps_sheet": "trellis2_runs\\coarse_ultratex\\08_bake\\maps_sheet.png",
+    "pbr_postpass": "trellis2_runs\\coarse_ultratex\\08_bake\\pbr_postpass_report.json",
+    "pbr_glb_report": "trellis2_runs\\coarse_ultratex\\08_bake\\pbr_glb_report.json",
+    "final_lowpoly": "trellis2_runs\\coarse_ultratex\\08_bake\\character_final_textured_lowpoly.glb",
+    "final_mb": 26.81,
+    "seconds": 63.8
+  },
+  "rig": {
+    "glb": "trellis2_runs\\coarse_ultratex\\09_rig\\character_rigged.glb",
+    "mb": 26.93,
+    "seconds": 8.1
+  },
+  "animation": {
+    "glb": "trellis2_runs\\coarse_ultratex\\10_animation\\cinder_warden_trellis2.glb",
+    "mb": 27.52,
+    "clips": "trellis2_runs\\coarse_ultratex\\10_animation\\cinder_warden_trellis2_clips.json",
+    "proof_frames": 36,
+    "seconds": 38.0
+  },
+  "finalize": {
+    "final": {
+      "cinder_warden_trellis2_animated.glb": 27.52,
+      "cinder_warden_trellis2_clips.json": 0.0,
+      "cinder_warden_trellis2_rigged_textured.glb": 26.93,
+      "cinder_warden_trellis2_trellis2_mesh.glb": 16.79
+    },
+    "previews": {
+      "textured": "trellis2_runs\\coarse_ultratex\\previews/final_textured_*.png",
+      "rigged": "trellis2_runs\\coarse_ultratex\\previews/final_rigged_*.png"
+    },
+    "seconds": 21.1
+  },
+  "_total_seconds": 633.2,
+  "_steps": [
+    "trellis2",
+    "cleanup",
+    "retopo",
+    "uv",
+    "texture",
+    "bake",
+    "rig",
+    "animation",
+    "finalize"
+  ],
+  "_failed": null
+}

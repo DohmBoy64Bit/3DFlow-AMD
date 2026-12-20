@@ -31,6 +31,12 @@ adapters; the laid-out workflow `07b_texture_ultratex_modular` then produces an 
 `pipeline.texture_backend` in `config.local.json`; default `core`), see `docs/HUMAN_GUIDE.md` §7b and `docs/PROOF.md`.
 Everything is downloaded **one file at a time** (sequential), and everything lands inside this folder.
 
+Optional second module — **CharacterPipeline-Trellis2** (TRELLIS.2 image-to-3D via native ComfyUI 0.49 core nodes,
+coarse or full cascade, built-in painter or UltraTex): `python setup.py --only trellis2` downloads the
+`Comfy-Org/TRELLIS.2` int8_convrot weights (~8.5 GB, sequential), then
+`venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode full|coarse --texture ultratex|builtin`.
+Full guide: [`docs/CHARACTERPIPELINE_TRELLIS2.md`](docs/CHARACTERPIPELINE_TRELLIS2.md).
+
 Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each
 Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 
@@ -39,12 +45,15 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | Path | Contents |
 |---|---|
 | `setup.py` | Installs venv + ROCm PyTorch 2.15.0+rocm10.2.0, ComfyUI v0.49.0, requirements, 8 custom nodes, all models, LATO.2 (ZGltYQ/ComfyUI-LATO2), detects Blender, writes `config.local.json`. |
-| `scripts/` | `run_pipeline.py` (one-command runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
+| `scripts/` | `run_pipeline.py` (one-command runner), `run_pipeline_trellis2.py` (TRELLIS.2 module runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `build_trellis2_workflows.py`, `build_trellis2_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
 | `workflows/CharacterPipeline/` | `api/` (API-format ComfyUI graphs), `ui/` (laid-out UI workflows ready to open in ComfyUI), `layout/` (layout specs), `manifest.json` |
+| `workflows/CharacterPipeline-Trellis2/` | Self-contained TRELLIS.2 module: shared stages mirrored + `03a`–`03d` native TRELLIS.2 graphs (coarse/full × ultratex/builtin painter), laid-out UI, layout specs, `manifest.json` |
 | `workflows/ModuleTemplate/` | Skeleton + example for adding another pipeline (props, image-only, ...) — see `docs/MODULES.md` |
 | `01_concept` … `10_animation`, `final/`, `logs/`, `previews/` | Stage outputs, final deliverables, logs, proof renders (created at runtime; git-ignored) |
-| `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `PROOF.md` (proof-run evidence ledger) |
+| `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `CHARACTERPIPELINE_TRELLIS2.md`, `PROOF.md` (proof-run evidence ledger) |
 | `examples/proof_run/` | Small artefacts of the proof run: previews, stats JSONs, clips JSON, logs |
+| `examples/proof_run_trellis2/` | Small artefacts of the CharacterPipeline-Trellis2 proof runs (all four option combinations) |
+| `trellis2/` | CharacterPipeline-Trellis2 runtime outputs (created by `run_pipeline_trellis2.py`; git-ignored) |
 | `CLAUDE.md` | Agent-facing instructions for this pipeline on AMD (hardware, stack, rules, quirks) |
 
 ## Pipeline stages (workflows + scripts)
@@ -63,6 +72,17 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | 10 Animation | — | `blender_animate.py` (10 clips, 24 fps, analytic leg IK), `blender_anim_proof.py`, `contact_sheets.py` |
 | End-to-end 01–04 | `e2e_01_concept_to_04_cleanup` — concept **or 1B uploaded image** (switch node) → A-pose → 4 views → VecShape → Direct3D → cleanup | — |
 | End-to-end 08–09 | `e2e_08_bake_to_09_rig` — BakeForger → ApplyTextureToMesh (+AO) → SkinTokens → SaveGLB | — |
+
+### CharacterPipeline-Trellis2 module (stage 3 = native TRELLIS.2)
+
+`workflows/CharacterPipeline-Trellis2/` + `scripts/run_pipeline_trellis2.py` reuse stages 1–2 and 4–10 unchanged and
+replace image-to-3D with ComfyUI 0.49 **core** TRELLIS.2 nodes + `Comfy-Org/TRELLIS.2` int8_convrot weights (no custom
+node pack / wheels). Stage 3 has two independent options: `--trellis-mode coarse` (512 shape only) or `full` (default;
+512 + upsample cascade to 1024), and `--texture builtin` (TRELLIS.2 built-in painter: texture slat → voxel bake 2048,
+UltraTex skipped) or `ultratex` (default; stage 03 mesh feeds the established `07_texture` UltraTex pass). Graphs:
+`03a_trellis2_coarse_mesh`, `03b_trellis2_full_mesh`, `03c_trellis2_coarse_builtin_paint`, `03d_trellis2_full_builtin_paint`.
+Outputs go to `trellis2/` (override with `--output-dir`), logs to `logs/trellis2/`. Details, commands and proof:
+[`docs/CHARACTERPIPELINE_TRELLIS2.md`](docs/CHARACTERPIPELINE_TRELLIS2.md).
 
 Every workflow exists twice: `api/<name>.json` (API format, as submitted) and `ui/<name>.json` (UI format for ComfyUI's
 graph editor, laid out in coloured stage groups, copied to `comfyui/user/default/workflows/CharacterPipeline/`).

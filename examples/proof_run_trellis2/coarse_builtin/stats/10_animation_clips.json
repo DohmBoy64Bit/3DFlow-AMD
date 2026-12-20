@@ -1,0 +1,112 @@
+{
+ "clips": [
+  {
+   "name": "Idle",
+   "frames": 96,
+   "duration_s": 4.0,
+   "loop": true,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null
+  },
+  {
+   "name": "Walk",
+   "frames": 24,
+   "duration_s": 1.0,
+   "loop": true,
+   "fps": 24,
+   "ground_speed_units_s": 0.383,
+   "foot_slide": {
+    "mean_cm_s": 0.0,
+    "max_cm_s": 0.0
+   }
+  },
+  {
+   "name": "Run",
+   "frames": 16,
+   "duration_s": 0.667,
+   "loop": true,
+   "fps": 24,
+   "ground_speed_units_s": 1.25,
+   "foot_slide": {
+    "mean_cm_s": 0.0,
+    "max_cm_s": 0.0
+   }
+  },
+  {
+   "name": "Jump",
+   "frames": 36,
+   "duration_s": 1.5,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null,
+   "jump_height": 0.32
+  },
+  {
+   "name": "LightAttack",
+   "frames": 20,
+   "duration_s": 0.833,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null,
+   "hit_frames": [
+    9
+   ]
+  },
+  {
+   "name": "Combo",
+   "frames": 36,
+   "duration_s": 1.5,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null,
+   "hit_frames": [
+    8,
+    23
+   ]
+  },
+  {
+   "name": "HeavyAttack",
+   "frames": 44,
+   "duration_s": 1.833,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null,
+   "hit_frames": [
+    20
+   ]
+  },
+  {
+   "name": "Roar",
+   "frames": 54,
+   "duration_s": 2.25,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null
+  },
+  {
+   "name": "HitReact",
+   "frames": 16,
+   "duration_s": 0.667,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null
+  },
+  {
+   "name": "Death",
+   "frames": 48,
+   "duration_s": 2.0,
+   "loop": false,
+   "fps": 24,
+   "ground_speed_units_s": 0.0,
+   "foot_slide": null
+  }
+ ],
+ "note": "Blender +Z up, faces -Y; glTF exported Y-up. Ground speed units/s (character height ~0.95 units)."
+}

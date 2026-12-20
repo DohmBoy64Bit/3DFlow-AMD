@@ -1,0 +1,26 @@
+{
+ "workflow": "05a_retopo_lato2",
+ "rows": [
+  [
+   "g1"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "5a · RETOPO (variant A) — LATO.2 Low-Poly Remesh · ZGltYQ/ComfyUI-LATO2 (AMD pure-PyTorch stand-ins)",
+   "color": "#1c8a8a",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Input clean 300k GLB (cp_clean_300k.glb)",
+  "2": "Get 3D Components",
+  "3": "LATO.2 Low-Poly Remesh · 5000 verts · rebuilt closed surface",
+  "4": "SAVE · 05_retopo/lato2"
+ }
+}

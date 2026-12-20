@@ -1,0 +1,132 @@
+{
+ "workflow": "07_texture",
+ "rows": [
+  [
+   "g1",
+   "g2"
+  ],
+  [
+   "g3",
+   "g4"
+  ],
+  [
+   "g5",
+   "g6",
+   "g7"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "7 · MODEL STACK — FLUX.2 klein 9B + UltraTex LoRAs + SLA",
+   "color": "#6f8f2e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ]
+  },
+  "g2": {
+   "title": "7a · MESH + CAMERA — Load 3D → orbit (6 views) → world normals",
+   "color": "#2f5d8a",
+   "nodes": [
+    "10",
+    "11",
+    "12",
+    "13"
+   ]
+  },
+  "g3": {
+   "title": "7b · REFERENCE + EXTRA VIEWS — front reference 512 + right · back · left at 1024 (required)",
+   "color": "#9a8a2e",
+   "nodes": [
+    "14",
+    "15",
+    "16",
+    "17",
+    "70",
+    "72",
+    "74"
+   ]
+  },
+  "g4": {
+   "title": "7c · CONDITIONING — albedo extra_views ON · MR clean",
+   "color": "#1c8a8a",
+   "nodes": [
+    "20",
+    "21",
+    "22"
+   ]
+  },
+  "g5": {
+   "title": "7d · ALBEDO PASS — 4 steps, seed 1 → bake 4096",
+   "color": "#a03a8a",
+   "nodes": [
+    "30",
+    "31",
+    "32",
+    "53",
+    "50"
+   ]
+  },
+  "g6": {
+   "title": "7e · METALLIC / ROUGHNESS PASS — 8 steps, seed 4 → bake 4096",
+   "color": "#b5562a",
+   "nodes": [
+    "40",
+    "41",
+    "42",
+    "43",
+    "51",
+    "52"
+   ]
+  },
+  "g7": {
+   "title": "7f · ASSEMBLE + SAVE — ApplyTextureToMesh → SaveGLB",
+   "color": "#6a55b0",
+   "nodes": [
+    "60",
+    "61"
+   ]
+  }
+ },
+ "titles": {
+  "1": "FLUX.2 klein base 9B · int8_convrot",
+  "2": "BlockSparseAttention · SLA 20%",
+  "3": "+ Distill LoRA 0.5",
+  "4": "+ Albedo LoRA 1.0",
+  "5": "+ Metallic/Roughness LoRA 1.0",
+  "6": "Empty prompt conditioning",
+  "7": "VAE · UltraTex flux2 fp32",
+  "10": "High-poly UV GLB (cp_highpoly_uv.glb)",
+  "11": "Get 3D Components",
+  "12": "Camera orbit · 6 views",
+  "13": "RenderMesh · world normal 1024",
+  "14": "Front reference (cp_front_apose.png)",
+  "15": "Resize + pad 512",
+  "16": "BiRefNet loader",
+  "17": "Mask · front reference",
+  "70": "Extra · right side (cp_right_side.png 1024)",
+  "72": "Extra · back (cp_back.png 1024)",
+  "74": "Extra · left side (cp_left_side.png 1024)",
+  "20": "UltraTex Conditioning · albedo · extra_views ON (right/back/left)",
+  "21": "Empty Flux2 latent · batch 6",
+  "22": "UltraTex Conditioning · MR pass · extra_views OFF (clean material separation)",
+  "30": "KSampler · albedo · 4 st · s1",
+  "31": "VAE Decode",
+  "32": "BakeTextureFromViews · albedo 4096",
+  "53": "SAVE · 6 albedo views",
+  "50": "SAVE · albedo PNG",
+  "40": "KSampler · metallic/roughness · 8 st · s4",
+  "41": "VAE Decode",
+  "42": "BakeTextureFromViews · MR 4096",
+  "43": "Split channels (G rough · B metal)",
+  "51": "SAVE · roughness PNG",
+  "52": "SAVE · metallic PNG",
+  "60": "Apply Texture To Mesh · albedo + roughness + metallic",
+  "61": "SAVE · 07_texture/textured"
+ }
+}

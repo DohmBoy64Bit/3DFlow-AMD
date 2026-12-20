@@ -1,0 +1,23 @@
+{
+ "input": "F:\\Projects\\3DFlow-AMD-eval\\repo\\trellis2_runs\\coarse_ultratex\\05_retopo\\character_lowpoly_quadriflow.glb",
+ "verts": 4314,
+ "faces": 8632,
+ "direction_buckets": 14,
+ "charts_after_direction_split": 1442,
+ "charts_after_merge": 94,
+ "min_faces_merge": 20,
+ "uv_islands": 94,
+ "uv_signed_area_sum": 0.559004749422289,
+ "uv_inverted_faces": 5,
+ "uv_atlas_coverage_1024": 0.5582,
+ "uv_min": [
+  0.0022,
+  0.0023
+ ],
+ "uv_max": [
+  0.9902,
+  0.9978
+ ],
+ "uv_faces_outside_0_1": 0,
+ "seconds": 2.5
+}
