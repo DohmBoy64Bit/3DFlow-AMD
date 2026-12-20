@@ -448,14 +448,32 @@ def step_bake(ctx: Ctx):
     if not ao_png.is_file():
         raise SystemExit("Cycles AO output cycles_ao_ao.png missing")
     ctx.stage_in(ao_png, "cp_ao.png")
+    # Deterministic PBR post-pass: dielectric clean-up of the baked roughness/metallic maps (configurable rules).
+    # Fixes the two root causes of the "wet plastic" look upstream too: UV GLBs no longer carry a metallicFactor=0
+    # placeholder material (blender_uv_chart.py), and the MR pass uses its own extra_views OFF conditioning, so the
+    # model's own metallic map now survives BakeForger. This pass only removes residual metal on cloth/skin/glow.
+    pp = ctx.cfg.get("pbr_postpass") or {}
+    pp_enabled = bool(pp.get("enabled", True))
+    rough_src, metal_src = bdir / "bake_roughness.png", bdir / "bake_metallic.png"
+    if pp_enabled:
+        rules = {k: v for k, v in pp.items() if not k.startswith("_") and k != "enabled"}
+        ctx.run_py("pbr_postpass.py", [
+            "--basecolor", bdir / "bake_basecolor.png", "--roughness", rough_src, "--metallic", metal_src,
+            "--ao", ao_png, "--out-dir", bdir, "--report", bdir / "pbr_postpass_report.json",
+            "--rules-json", json.dumps(rules)], "pbr_postpass.log")
+        rough_final, metal_final = bdir / "bake_roughness_fixed.png", bdir / "bake_metallic_fixed.png"
+        ctx.stage_in(rough_final, "cp_roughness.png")
+        ctx.stage_in(metal_final, "cp_metallic.png")
+    else:
+        rough_final, metal_final = rough_src, metal_src
     # Stage 8 map sheet: the five baked maps side by side for eyeballing (Pillow, no ComfyUI graph change).
     pretty = ctx.char.replace("_", " ").title()
     map_sheet = bdir / "maps_sheet.png"
     ctx.run_py("make_context_sheet.py", [
         f"base colour 4096={bdir / 'bake_basecolor.png'}",
         f"normal 4096={bdir / 'bake_normal.png'}",
-        f"roughness 2048={bdir / 'bake_roughness.png'}",
-        f"metallic 2048 (black = non-metal)={bdir / 'bake_metallic.png'}",
+        f"roughness 2048={'final' if pp_enabled else 'raw'}={rough_final}",
+        f"metallic 2048 (black = non-metal, {'final' if pp_enabled else 'raw'})={metal_final}",
         f"AO 2048 (Cycles)={ao_png}",
         map_sheet, "--cols", "3", "--cell", "512",
         "--title", f"{pretty} \u2014 Stage 8 baked maps (high \u2192 low)",
@@ -469,8 +487,12 @@ def step_bake(ctx: Ctx):
     dst = bdir / "character_final_textured_lowpoly.glb"
     shutil.copy2(fin, dst)
     ctx.stage_in(dst, "cp_rig_input.glb")
+    # Regression guard: material factors must pass the ORM texture through (1.0) and metallic must be non-empty.
+    ctx.run_py("pbr_postpass.py", ["--glb", dst, "--report", bdir / "pbr_glb_report.json"], "pbr_glb_check.log")
     ctx.mark("bake", t0, maps_mb=maps, ao_png_mb=round(ao_png.stat().st_size / 1e6, 2),
              maps_sheet="08_bake/maps_sheet.png",
+             pbr_postpass=("08_bake/pbr_postpass_report.json" if pp_enabled else "disabled"),
+             pbr_glb_report="08_bake/pbr_glb_report.json",
              final_lowpoly=str(dst.relative_to(ROOT)), final_mb=round(dst.stat().st_size / 1e6, 2))
 
 

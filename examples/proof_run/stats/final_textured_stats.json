@@ -1,5 +1,5 @@
 {
- "file": "F:\\Projects\\3DFlow-AMD\\08_bake\\character_final_textured_lowpoly.glb",
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\08_bake\\character_final_textured_lowpoly.glb",
  "objects": [
   {
    "name": "Mesh_0",
@@ -39,22 +39,22 @@
  "light_scale_total": 0.25,
  "image_stats": {
   "final_textured_front.png": {
-   "mean": 89.4,
-   "p99": 118.0,
+   "mean": 87.3,
+   "p99": 122.0,
    "frac_gt_250": 0.0,
-   "max": 223
+   "max": 222
   },
   "final_textured_three_quarter.png": {
-   "mean": 91.9,
-   "p99": 121.0,
+   "mean": 89.7,
+   "p99": 122.0,
    "frac_gt_250": 0.0,
    "max": 221
   },
   "final_textured_back.png": {
-   "mean": 88.9,
-   "p99": 117.0,
+   "mean": 87.4,
+   "p99": 125.0,
    "frac_gt_250": 0.0,
-   "max": 217
+   "max": 211
   }
  }
 }

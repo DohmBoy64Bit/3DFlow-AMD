@@ -53,11 +53,12 @@
    ]
   },
   "g4": {
-   "title": "7c · CONDITIONING — UltraTex, extra_views ON",
+   "title": "7c · CONDITIONING — albedo extra_views ON · MR clean",
    "color": "#1c8a8a",
    "nodes": [
     "20",
-    "21"
+    "21",
+    "22"
    ]
   },
   "g5": {
@@ -111,8 +112,9 @@
   "70": "Extra · right side (cp_right_side.png 1024)",
   "72": "Extra · back (cp_back.png 1024)",
   "74": "Extra · left side (cp_left_side.png 1024)",
-  "20": "UltraTex Conditioning · reference + extra_views ON (right/back/left)",
+  "20": "UltraTex Conditioning · albedo · extra_views ON (right/back/left)",
   "21": "Empty Flux2 latent · batch 6",
+  "22": "UltraTex Conditioning · MR pass · extra_views OFF (clean material separation)",
   "30": "KSampler · albedo · 4 st · s1",
   "31": "VAE Decode",
   "32": "BakeTextureFromViews · albedo 4096",

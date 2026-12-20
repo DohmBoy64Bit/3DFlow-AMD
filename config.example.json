@@ -39,6 +39,19 @@
     "low_check_res": 512,
     "low_samples": 10
   },
+  "pbr_postpass": {
+    "_comment": "Stage 8 deterministic map clean-up + GLB material check (scripts/pbr_postpass.py). The baked roughness/metallic maps now keep the model's own material data (metallic restored after fixing the UV placeholder material and giving the MR pass an extra_views-OFF conditioning); these rules only clamp residual metal/gloss on colour-classified dielectric regions. Set enabled=false to use raw bake maps.",
+    "enabled": true,
+    "chroma_neutral_max": 0.08,
+    "crimson_metal_scale": 0.0,
+    "crimson_rough_floor": 0.70,
+    "skin_metal_scale": 0.15,
+    "skin_rough_floor": 0.50,
+    "glow_metal_scale": 0.0,
+    "glow_rough_floor": 0.70,
+    "metal_noise_amplitude": 0.0,
+    "noise_seed": 0
+  },
   "ao": {
     "res": 2048,
     "samples": 64,

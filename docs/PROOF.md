@@ -134,13 +134,17 @@ example) in the live ComfyUI frontend; every one reported `overlaps=0 outside=0 
 - `08a_bake.json` (BakeForger, high = textured 300k, low = UV low-poly, normal/base colour 4096, roughness/metallic
   2048, emission/AO off, fallback ALWAYS, cage 0.006 / ray 0.06 / far 0.04 / 0.16, margin 16): maps
   `bake_basecolor.png` 9.75 MB, `bake_normal.png` 10.53 MB, `bake_roughness.png` 1.23 MB, `bake_metallic.png` 0.01 MB
-  (near-black metallic map, same note as the original proof: black = non-metal), plus the node's own
+  (in the original run the metallic map was near-black/zero — this turned out to be the `metallicFactor: 0`
+  placeholder-material bug fixed afterwards; with the fix baked metallic is a real mask, foreground mean ~0.375, see
+  **PBR material fix** below), plus the node's own
   `LODTailorBakeForger/latest/`.
 - `scripts/blender_bake_ao.py --res 2048 --samples 64 --distance 0.25 --cage 0.03` (Cycles, HIP GPU): `cycles_ao_ao.png` 2.89 MB.
 - `08b_assemble.json` (ApplyTextureToMesh base colour + normal + roughness + metallic + occlusion) →
   `08_bake/character_final_textured_lowpoly.glb` 24.54 MB. Bake stage total **64.3 s**.
 - Final textured low-poly + rigged previews inspected (`final_textured_*`, `final_rigged_*`): IMGSTATS 0 clipped
-  pixels (max 211–220), dark iron armour, glowing ember core, crimson cloth, skin arms, readable back plate.
+  pixels (max 211–220), dark iron armour, glowing ember core, crimson cloth, skin arms, readable back plate. (The
+  tracked previews/stats in `examples/proof_run/` were refreshed from the fixed evaluation run described under
+  **PBR material fix** — metallic restored, final ORM blue 0.281 mean, max 0.918.)
 
 ### Stage 9 — Rig (SkinTokens) — PROVEN
 - `09_rig.json` (SkinTokens int8, Mixamo, articulation, seed 0, 10 beams): **8.2 s** → `09_rig/character_rigged.glb`
@@ -224,6 +228,58 @@ models hardlinked from the earlier runtime; the folder was removed afterwards). 
   `scripts/check.py`) and not re-executed on the GPU; the modular graph itself, including the identical outputs it copies,
   was executed as reported above. The default `core` path and the core proof are unchanged.
 
+## PBR material fix — metallic restored (post-proof, evaluated in temp clone, then ported and verified statically)
+The original run's final GLB had **no metallic** (`metallicFactor: 0.0`, ORM blue = 0) and read as glossy dielectric
+("plastic/wet"). A temp evaluation clone (fresh runtime from `setup.py` + seeded earlier proof stage assets) diagnosed
+and fixed it; the changes were then ported to this repo (commit after `b4d24ba`).
+
+Diagnosis (numbers from the eval clone):
+- **Roughness/encoding were already correct:** baked roughness foreground mean 0.548 / p50 0.545 vs UltraTex MR
+  texture G mean 0.551; decoding the PNG as sRGB-encoded would give 0.278 — it does not. ORM G matches raw baked values
+  (no sRGB shift; `SaveImageAdvanced.input_color_space` only tags the PNG). `bake_metallic.png` was **0.0 everywhere**.
+- **Root cause 1 — material override:** `blender_uv_chart.py` exported the UV GLBs with Blender's placeholder material
+  `{"metallicFactor": 0}`. ComfyUI's glTF reader keeps that as an override and `SaveGLB` re-applied it after adding the
+  ORM texture (`metallicFactor` 1.0 → overridden back to 0.0), so the textured high-poly GLB imported into BakeForger
+  with Metallic unlinked/default 0 → baked metallic zero, and the final GLB multiplied its ORM metallic channel by 0.
+- **Root cause 2 — MR conditioning polluted by extra views:** feeding the `extra_views ON` conditioning to both passes
+  gave metallic mean 0.679 (armour 0.728, **crimson 0.572, skin 0.448, glow 0.180**, roughness 0.716). Giving the MR
+  KSampler its own `UltraTexConditioning` with `extra_views: "off"` restored the model's clean separation: metallic
+  armour 0.428 / crimson 0.029 / skin 0.296 / glow 0.133, roughness 0.545 / 0.702 / 0.445 / 0.746. Extra turnaround views
+  are colour references for albedo only.
+
+Changes ported:
+1. `scripts/blender_uv_chart.py` clears the imported placeholder material before saving/exporting the UV GLBs (checker
+   preview material is still added after export for renders). UV GLBs have no `materials`; textured GLBs then carry
+   `metallicFactor: 1.0, roughnessFactor: 1.0` and BakeForger bakes the real metallic map.
+2. `scripts/build_workflows.py` / `build_layouts.py` + regenerated `07_texture` api/ui/layout: new node **22**
+   `UltraTexConditioning` (`extra_views: "off"`, same normals/masks/reference) feeds MR KSampler 40; albedo KSampler 30
+   keeps node 20 with all three extra views ON (native 1024). UI relaid out in live ComfyUI: `nodes=34 links=54 groups=7
+   overlaps=0 outside=0 titleOverflow=0 -> OK` (`examples/proof_run/previews/ui_previews/07_texture.png`).
+3. New `scripts/pbr_postpass.py` + `step_bake` hook (config `pbr_postpass`, enabled by default): deterministic
+   colour-driven clean-up of residual metallic/gloss on colour-classified dielectric regions — crimson cloth metal×0 /
+   rough floor 0.70, ember glow ×0 / 0.70, warm skin ×0.15 / 0.50; neutral armour untouched; optional metal roughness
+   noise default 0 — writes `08_bake/bake_roughness_fixed.png`, `bake_metallic_fixed.png`, `pbr_postpass_report.json` and
+   stages the fixed maps for `08b_assemble`; the map sheet shows the final maps. After assembly `pbr_postpass.py --glb`
+   verifies `metallicFactor`/`roughnessFactor` 1.0 with a non-empty ORM blue metallic channel (`pbr_glb_report.json`,
+   non-zero exit on failure; it fails the old proof GLB and passes the fixed one).
+
+Verified in the eval clone (fixed scripts): UV→texture→bake→finalize 512.6 s, bake→finalize 160.7 s. Baked metallic
+foreground mean 0.375 → post-pass 0.351; segments before→after: crimson 0.030→0.000, skin 0.245→0.037, glow 0.088→0.000,
+armour 0.446→0.427; roughness overall 0.548→0.557. Final GLB `metallicFactor 1.0 / roughnessFactor 1.0`, ORM
+R(AO) 0.549 · G(rough) 0.627 · B(metal) 0.281 (max 0.918, 51 % of atlas texels >0.1); GLB check `ok: true`. Renders
+inspected (0 clipped pixels): dark iron armour with metal highlights, matte crimson cloth, natural skin, glowing ember
+core. Refreshed artefacts in `examples/proof_run/`: `final_rigged_*`, `final_textured_*`, `final_*_stats.json`,
+`stage8_maps_sheet.png` (final maps with real metallic mask), `pbr_postpass_report.json`, `pbr_glb_report.json`,
+`pbr_fix_before_after.png` (neutral-exposure old-vs-fixed), `ui_previews/07_texture.png`, logs
+`pbr_postpass.log`, `pbr_glb_check.log`, `pbr_eval_run_*.log`.
+Not picked: heuristic metal-mask replacement (model metallic already sound), albedo highlight flattening (positive
+painted deviation mean only 0.018), extra detail-normal noise (normal xy deviation 0.27), emission map (no emission input
+on core ApplyTextureToMesh 0.49 — deferred), MR steps/seed/LoRA tweaks (unnecessary). Honest gaps: the main repo's own
+runtime had been removed before the fix, so porting was validated with `py_compile`, `build_workflows.py --check`,
+`build_layouts.py --check`, `check.py` static checks (OK) and the refreshed artefacts come from the eval clone seeded with
+the earlier proof's stage assets; the optional `07b_texture_ultratex_modular` output was not re-checked with
+`pbr_postpass --glb`.
+
 ## Added after the proof run — optional negative prompts
 Optional negative-prompt support was added after the proof run as a runner/parameter hook, not a graph change: the
 checked-in workflows keep `negative_prompt: ""` and `cfg: 1.0`, so the proof results above remain the output of those
@@ -277,7 +333,10 @@ shipped for them are therefore produced as follows and flagged accordingly:
    the retired local LATO.2 port; QuadriFlow remains the second equal variant.
 4. `setup.py` installs ComfyUI/AI models from public sources into the repo; on this machine the weights were hardlinked
    from the earlier proof setup instead of re-downloaded (same files).
-5. Sample timings differ from the original proof only where noted (A-pose edit slowed by desktop VRAM use; 2511 views
+5. PBR material fixes ported after the proof run (from the temp eval clone): UV GLBs exported without placeholder
+   material (`blender_uv_chart.py`), separate MR conditioning with `extra_views: "off"` in `07_texture`, and the
+   deterministic `pbr_postpass.py` + GLB material guard in `step_bake` (see **PBR material fix**).
+6. Sample timings differ from the original proof only where noted (A-pose edit slowed by desktop VRAM use; 2511 views
    443.6 s here vs ~115 s per view earlier; texture with extra views 286.9 s vs 162.4 s without).
 
 ## Honest gaps

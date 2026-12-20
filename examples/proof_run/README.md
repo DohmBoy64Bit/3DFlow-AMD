@@ -9,8 +9,9 @@ The large outputs (GLBs, textures, `.blend`, runtime, models) are not tracked; t
 ```
 previews/
   context_sheet.png                             concept + A-pose front + 4 views, 3x2 labelled tiles (new make_context_sheet.py)
-  final_rigged_{front,three_quarter,back}.png   textured rigged character, AgX +0.9 EV, IMGSTATS 0 clipped
-  final_textured_{front,three_quarter,back}.png textured low-poly before rig (same run)
+  final_rigged_{front,three_quarter,back}.png   textured rigged character, AgX +0.9 EV, IMGSTATS 0 clipped (PBR-fixed run)
+  final_textured_{front,three_quarter,back}.png textured low-poly before rig (same PBR-fixed run)
+  pbr_fix_before_after.png                      neutral-exposure (AgX 0.0 EV) comparison: old proof vs fixed character
   anim_sheet1..3.png                            36 proof frames of the 10 clips (Idle..Death)
   stage3_vecshape_{front,three_quarter}.png     VecShape coarse clay (744,293 v / 1,488,870 tris)
   stage3_direct3d_{front,three_quarter}.png     Direct3D-V3 refined clay (6,702,956 v / 13,529,800 tris)
@@ -20,7 +21,7 @@ previews/
   stage7_highpoly_textured_{front,three_quarter,back}.png  rendered textured 300k high-poly model (materials kept)
   stage7_modular8k_{front,three_quarter,back}.png  optional UltraTex Modular 8K/Real-ESR pass: textured high-poly renders
   stage7_modular8k_views_contact.png             optional UltraTex Modular 8K pass: 10 albedo views (6 + 4 guided 45°)
-  stage8_maps_sheet.png                          bake maps + Cycles AO side by side (3x2 labelled; metallic near-black = non-metal)
+  stage8_maps_sheet.png                          final Stage 8 maps + Cycles AO (3x2 labelled; real metallic mask: white = metal, black = non-metal)
   uv_low_checker_{front,three_quarter,back}.png UV checker renders of the low-poly
   ui_previews/*.png                             12 laid-out UI workflows (overlaps 0, outside 0, titleOverflow 0)
 stats/
@@ -35,6 +36,8 @@ stats/
   stage7_modular8k_stats.json                   optional modular 8K pass render stats (299,992 tris, IMGSTATS 0 clipped)
   final_textured_stats.json, final_rigged_stats.json  5,609 v / 8,160 tris, 25 bones, 1 material, 3 images, IMGSTATS
   10_animation_clips.json                       10 clips; Walk/Run foot slide 0.0 / 0.0 cm/s
+  pbr_postpass_report.json                      before/after metallic+roughness stats per region (crimson, skin, glow, neutral, overall)
+  pbr_glb_report.json                           final GLB material factors 1.0/1.0 and ORM channel stats (ok: true)
 logs/
   setup.log                                     setup.py log (venv, ComfyUI, nodes, hardlinked models, LATO.2)
   run_console_concept_attempt.log               first invocation: concept 310.4 s (then stopped to split stage 2)
@@ -43,6 +46,8 @@ logs/
   cleanup_islands.log, retopo_quadriflow.log, uv_low.log, uv_high.log, bake_ao.log, animation.log,
   animation_proof.log, contact_sheets.log, preview_*.log
   ultratex_modular_8k_run.log                   optional UltraTex Modular 8K/Real-ESR run (826.3 s, 76.6 MB GLB, 8192 bake)
+  pbr_postpass.log, pbr_glb_check.log           PBR clean-up + GLB material guard from the PBR-fixed evaluation run
+  pbr_eval_run_bake.log, pbr_eval_run_uv_to_finalize.log   fixed-script runs in the temp eval clone (bake->finalize 160.7 s; UV->finalize 512.6 s)
 ```
 
 Notes
@@ -64,7 +69,11 @@ Notes
   10 views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake) run in a separate evaluation clone of this repo with
   the same models (plus the released UltraTex PEFT adapters/decoder and realesr-general-x4v3); details, backend timings
   (sparse / dense SDPA / SageAttention) and provenance are in `docs/PROOF.md`.
-- `stage8_maps_sheet.png` was generated with the new `make_context_sheet.py` from the earlier proof's five bake maps
-  (`BakeLow_basecolor/normal/roughness/metallic.png` + `cycles_ao_ao.png`) because the new run's `08_bake/` maps were
-  cleaned; the runner now builds this sheet automatically at the end of its bake step (`08_bake/maps_sheet.png`,
-  copied to `previews/stage8_maps_sheet.png`). Metallic near-black is expected (black = non-metal).
+- PBR material fix (post-proof, evaluated in a temp clone seeded with this proof's stage assets and then ported):
+  `final_rigged_*`, `final_textured_*`, `final_*_stats.json`, `stage8_maps_sheet.png`,
+  `pbr_postpass_report.json`, `pbr_glb_report.json`, `pbr_fix_before_after.png` and `ui_previews/07_texture.png` are
+  from the fixed run — UV GLBs without placeholder material, MR conditioning with `extra_views: off`, deterministic
+  `pbr_postpass.py` clean-up, and `metallicFactor/roughnessFactor` 1.0 with a real metallic map (ORM blue mean 0.281,
+  max 0.918). The old proof's metallic was all zero because Blender's placeholder material exported
+  `metallicFactor: 0`; diagnosis and numbers are in `docs/PROOF.md` (**PBR material fix**). The other artefacts
+  (concept/turnaround/3D/cleanup/retopo/UV/animation/modular/UI previews) are from the original proof run.

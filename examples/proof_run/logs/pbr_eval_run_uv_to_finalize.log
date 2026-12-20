@@ -1,0 +1,88 @@
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py start --port 8188
+ComfyUI up on port 8188 (pid 48856)
+3DFlow-AMD pipeline: uv, texture, bake, rig, animation, finalize  (port 8188, blender C:\Program Files\Blender Foundation\Blender 5.2\blender.exe, texture core)
+== uv
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py -- F:\Projects\3DFlow-AMD-eval\repo\05_retopo\character_lowpoly_quadriflow.glb F:\Projects\3DFlow-AMD-eval\repo\06_uv\character_lowpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\06_uv\character_lowpoly_uv.blend F:\Projects\3DFlow-AMD-eval\re
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:265: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py:284: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    UV DONE 7.6s
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_uv_chart.py -- F:\Projects\3DFlow-AMD-eval\repo\04_cleanup\character_clean_300k.glb F:\Projects\3DFlow-AMD-eval\repo\06_uv\character_highpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\06_uv\character_highpoly_uv.blend F:\Projects\3DFlow-AMD-eval\repo\06
+    UV DONE 28.5s
+== texture
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py restart --port 8188
+    stopped pid 48856
+    ComfyUI up on port 8188 (pid 45444)
+submitted 07_texture.json -> prompt_id 9f3ade82-afc6-4af9-8236-2b7245573139 (queue 0)
+status=success completed=True elapsed=230.0s
+  output node 52 [images]: {"filename": "metallic_00001.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 51 [images]: {"filename": "roughness_00001.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 53 [images]: {"filename": "views_albedo_00001.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 53 [images]: {"filename": "views_albedo_00002.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 53 [images]: {"filename": "views_albedo_00003.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 53 [images]: {"filename": "views_albedo_00004.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 53 [images]: {"filename": "views_albedo_00005.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 53 [images]: {"filename": "views_albedo_00006.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  output node 50 [images]: {"filename": "albedo_00001.png", "subfolder": "07_texture", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 61 [3d]: {"filename": "textured_00001_.glb", "subfolder": "07_texture", "type": "output"}
+  [07_texture.json] 230.0s
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\contact_sheets.py F:\Projects\3DFlow-AMD-eval\repo\comfyui\output\07_texture F:\Projects\3DFlow-AMD-eval\repo\previews\stage7_views_sheet.png --glob views_albedo_*.png --order  --sort natural --cols 3 --rows 2 --max 6 --cell 512 --single --title Cinder Warden � UltraTex albedo views (extra_views ON
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\07_texture\character_highpoly_textured.glb F:\Projects\3DFlow-AMD-eval\repo\previews\stage7_highpoly_textured --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"stage7_highpoly_textured_front.png": {"mean": 84.2, "p99": 115.0, "frac_gt_250": 0.0, "max": 223}, "stage7_highpoly_textured_three_quarter.png": {"mean": 86.4, "p99": 111.0, "frac_gt_250": 0.0, "max": 223}, "stage7_highpoly_textu
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\07_texture\\character_highpoly_textured.glb", "armatures": [], "actions": [], "bbox_min": [-0.4504891633987427, -0.15589125454425812, -0.47627365589141846], "bbox_max": [0.451327711343765
+    OBJSTATS [{"name": "Mesh_0", "verts": 899628, "polys": 299992, "tris": 299992, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+== bake
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py restart --port 8188
+    stopped pid 45444
+    ComfyUI up on port 8188 (pid 26768)
+submitted 08a_bake.json -> prompt_id 7e340e27-4c73-40ea-bf18-000e723425de (queue 0)
+status=success completed=True elapsed=42.5s
+  output node 6 [images]: {"filename": "normal_00001.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 7 [images]: {"filename": "roughness_00001.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 5 [images]: {"filename": "basecolor_00001.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 4096, "height": 4096}}
+  output node 8 [images]: {"filename": "metallic_00001.png", "subfolder": "08_bake", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  [08a_bake.json] 42.5s
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py -- F:\Projects\3DFlow-AMD-eval\repo\07_texture\character_highpoly_textured.glb F:\Projects\3DFlow-AMD-eval\repo\06_uv\character_lowpoly_uv.glb F:\Projects\3DFlow-AMD-eval\repo\08_bake\cycles_ao --res 2048 --samples 64 --distance 0.25 --cage
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_bake_ao.py:57: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    AOSTATS {"png": "F:\\Projects\\3DFlow-AMD-eval\\repo\\08_bake\\cycles_ao_ao.png", "res": 2048, "mean": 0.5488185882568359, "min": 0.0, "max": 1.0, "dark_frac": 0.28386878967285156}
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\make_context_sheet.py base colour 4096=F:\Projects\3DFlow-AMD-eval\repo\08_bake\bake_basecolor.png normal 4096=F:\Projects\3DFlow-AMD-eval\repo\08_bake\bake_normal.png roughness 2048=F:\Projects\3DFlow-AMD-eval\repo\08_bake\bake_roughness.png metallic 2048 (black = non-metal)=F:\Projects\3DFlow-AMD
+submitted 08b_assemble.json -> prompt_id 54ea0ff0-0800-4741-9fd8-4d13d6a47876 (queue 1)
+status=success completed=True elapsed=4.0s
+  output node 21 [3d]: {"filename": "final_lowpoly_00001_.glb", "subfolder": "08_bake", "type": "output"}
+  [08b_assemble.json] 4.0s
+== rig
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py restart --port 8188
+    stopped pid 26768
+    ComfyUI up on port 8188 (pid 39624)
+submitted 09_rig.json -> prompt_id 17f15a68-a14c-46c3-b7f5-8285278bedae (queue 0)
+status=success completed=True elapsed=10.1s
+  output node 4 [3d]: {"filename": "rigged_00001_.glb", "subfolder": "09_rig", "type": "output"}
+  [09_rig.json] 10.1s
+== animation
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py restart --port 8188
+    stopped pid 39624
+    ComfyUI up on port 8188 (pid 27384)
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_animate.py -- F:\Projects\3DFlow-AMD-eval\repo\09_rig\character_rigged.glb F:\Projects\3DFlow-AMD-eval\repo\10_animation\cinder_warden
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_anim_proof.py -- F:\Projects\3DFlow-AMD-eval\repo\10_animation\cinder_warden.blend F:\Projects\3DFlow-AMD-eval\repo\previews\anim_frames 320 8
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_anim_proof.py:34: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\contact_sheets.py F:\Projects\3DFlow-AMD-eval\repo\previews\anim_frames F:\Projects\3DFlow-AMD-eval\repo\previews\anim_sheet --cols 4 --max 36
+== finalize
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py restart --port 8188
+    stopped pid 27384
+    ComfyUI up on port 8188 (pid 27136)
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\08_bake\character_final_textured_lowpoly.glb F:\Projects\3DFlow-AMD-eval\repo\previews\final_textured --res 768 --samples 24 --views front,three_quarter,back --keep-materials --exposure 0.9 --json F:\Proj
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"final_textured_front.png": {"mean": 84.2, "p99": 113.0, "frac_gt_250": 0.0, "max": 223}, "final_textured_three_quarter.png": {"mean": 86.6, "p99": 111.0, "frac_gt_250": 0.0, "max": 221}, "final_textured_back.png": {"mean": 84.1, 
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\08_bake\\character_final_textured_lowpoly.glb", "armatures": [], "actions": [], "bbox_min": [-0.45059725642204285, -0.15449771285057068, -0.4773746728897095], "bbox_max": [0.4508018791675
+    OBJSTATS [{"name": "Mesh_0", "verts": 5609, "polys": 8160, "tris": 8160, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\repo\09_rig\character_rigged.glb F:\Projects\3DFlow-AMD-eval\repo\previews\final_rigged --res 768 --samples 24 --views front,three_quarter,back --keep-materials --exposure 0.9 --json F:\Projects\3DFlow-AMD-eva
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:66: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py:152: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+    IMGSTATS {"final_rigged_front.png": {"mean": 101.8, "p99": 110.0, "frac_gt_250": 0.0, "max": 221}, "final_rigged_three_quarter.png": {"mean": 102.3, "p99": 110.0, "frac_gt_250": 0.0, "max": 219}, "final_rigged_back.png": {"mean": 101.7, "p9
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\09_rig\\character_rigged.glb", "armatures": [{"name": "Armature", "bones": ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "HeadTop_End", "LeftShoulder", "LeftArm", "LeftForeArm", "
+    OBJSTATS [{"name": "Mesh_0", "verts": 5609, "polys": 8160, "tris": 8160, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 25, "modifiers": ["ARMATURE"]}, {"name": "Icosphere", "verts": 42, "polys": 80, "tris": 80, "materials": 
+$ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -I F:\Projects\3DFlow-AMD-eval\repo\scripts\serve.py stop
+DONE in 512.6s -> logs/pipeline_run.json

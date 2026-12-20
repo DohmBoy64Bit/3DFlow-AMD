@@ -1,5 +1,5 @@
 {
- "file": "F:\\Projects\\3DFlow-AMD\\09_rig\\character_rigged.glb",
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\repo\\09_rig\\character_rigged.glb",
  "objects": [
   {
    "name": "Mesh_0",
@@ -82,22 +82,22 @@
  "light_scale_total": 0.25,
  "image_stats": {
   "final_rigged_front.png": {
-   "mean": 102.9,
+   "mean": 102.5,
    "p99": 110.0,
    "frac_gt_250": 0.0,
    "max": 220
   },
   "final_rigged_three_quarter.png": {
-   "mean": 103.5,
+   "mean": 103.0,
    "p99": 110.0,
    "frac_gt_250": 0.0,
    "max": 219
   },
   "final_rigged_back.png": {
-   "mean": 102.8,
+   "mean": 102.5,
    "p99": 110.0,
    "frac_gt_250": 0.0,
-   "max": 211
+   "max": 209
   }
  }
 }

@@ -246,7 +246,13 @@ def main():
     os.makedirs(os.path.dirname(o["prefix"]) or ".", exist_ok=True)
     with open(o["prefix"] + "_uv_metrics.json", "w", encoding="utf-8") as f: json.dump(metrics, f, indent=1)
     print("UVMETRICS", json.dumps(metrics))
-    # save blend (before checker material so the asset stays clean? keep material for preview, fine)
+    # Drop the imported placeholder material before saving/exporting: a Blender Principled default exports
+    # {"metallicFactor": 0}, and ComfyUI's glTF reader keeps that as a material override that later forces
+    # metallicFactor=0 on ApplyTextureToMesh/SaveGLB outputs (zeroing the metallic-roughness texture and the
+    # BakeForger metallic bake). With no material the glTF defaults (metallicFactor=1, roughnessFactor=1) apply,
+    # so texture-packed ORM values pass through unchanged. The checker preview material is added below, after export.
+    obj.data.materials.clear()
+    # save blend (before checker material so the asset stays clean)
     bpy.ops.wm.save_as_mainfile(filepath=o["out_blend"])
     # export glb with UVs
     obj.select_set(True); bpy.context.view_layer.objects.active = obj

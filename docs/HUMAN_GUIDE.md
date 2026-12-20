@@ -204,6 +204,10 @@ blender --background --factory-startup --python scripts\blender_uv_chart.py -- 0
 blender --background --factory-startup --python scripts\blender_uv_chart.py -- 04_cleanup\character_clean_300k.glb 06_uv\character_highpoly_uv.glb 06_uv\character_highpoly_uv.blend 06_uv\uv_high --dirs 14 --min-faces 400 --no-render
 ```
 Targets: low-poly <100 islands, >50% coverage, 0 inverted faces; inspect `06_uv/uv_low_checker_*.png`.
+The script exports the UV GLBs **without any material** on purpose (it clears the imported Blender placeholder material
+before saving; glTF then defaults `metallicFactor`/`roughnessFactor` to 1.0, so texture-packed ORM channels pass through
+unchanged). A Blender placeholder material writes `{"metallicFactor": 0}`, which ComfyUI keeps as a material override and
+which would force `metallicFactor: 0.0` on every textured GLB and make BakeForger bake an all-zero metallic map.
 Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
 
 ### Stage 7 — Texture (UltraTex, extra views ON)
@@ -212,10 +216,15 @@ Copy `06_uv/character_highpoly_uv.glb` → `comfyui/input/cp_highpoly_uv.glb`.
   `UltraTexConditioning.extra_views.right/back/left` directly at their native 1024×1024 — downscaling them to 512
   caused flat grey dropouts on the back view tile in a probe run, see `docs/PROOF.md`).
 - Workflow: `07_texture` (see CLAUDE.md for the node stack: FLUX.2 klein 9B + distill/albedo/MR LoRAs, SLA 20%,
-  6 orbit views, albedo 4 steps seed 1, MR 8 steps seed 4, bake 4096, ApplyTextureToMesh, SaveGLB).
+  6 orbit views, albedo 4 steps seed 1, MR 8 steps seed 4, bake 4096, ApplyTextureToMesh, SaveGLB). It has **two**
+  `UltraTexConditioning` nodes: node 20 feeds the albedo KSampler with `extra_views = on` (right/back/left connected),
+  node 22 feeds the MR KSampler with `extra_views = off`. The extra turnaround views are colour references for albedo
+  only — sharing them with the MR pass pushes metallic onto cloth/skin (crimson ~0.57, skin ~0.45 instead of ~0.03).
 - Outputs under `comfyui/output/07_texture/`: `textured_*.glb`, `albedo_*.png`, `roughness_*.png`, `metallic_*.png`,
   `views_albedo_*.png`. Copy them to `07_texture/`; name the GLB `07_texture/character_highpoly_textured.glb` and
-  copy it to `comfyui/input/cp_textured.glb`.
+  copy it to `comfyui/input/cp_textured.glb`. The MR texture is now semantically meaningful (armour neutral metallic
+  ~0.43, crimson cloth ~0.03, ember glow ~0.13, roughness 0.54–0.75) and the GLB material is
+  `metallicFactor: 1.0, roughnessFactor: 1.0` (the packed ORM blue/green values are used directly).
 - Build the UltraTex **view sheet** and render the **textured high-poly model** proof images (the runner does both
   automatically at the end of its texture step):
   ```powershell
@@ -281,16 +290,35 @@ guided 45° albedo views at 2048, Real-ESRGAN view enhancement (`realesr-general
   blender --background --factory-startup --python scripts\blender_bake_ao.py -- 07_texture\character_highpoly_textured.glb 06_uv\character_lowpoly_uv.glb 08_bake\cycles_ao --res 2048 --samples 64 --distance 0.25 --cage 0.03
   ```
   Copy `08_bake/cycles_ao_ao.png` → `08_bake/cycles_ao_ao.png` (done) and `comfyui/input/cp_ao.png`.
-- Build the **Stage 8 map sheet** (the five baked maps side by side for eyeballing; the runner does this automatically
-  after the AO bake, and copies it to `previews\stage8_maps_sheet.png`):
+- **Deterministic PBR post-pass** (the runner runs this automatically after the AO bake, before `08b_assemble`):
   ```powershell
-  venv\Scripts\python.exe -I scripts\make_context_sheet.py "base colour 4096=08_bake\bake_basecolor.png" "normal 4096=08_bake\bake_normal.png" "roughness 2048=08_bake\bake_roughness.png" "metallic 2048 (black = non-metal)=08_bake\bake_metallic.png" "AO 2048 (Cycles)=08_bake\cycles_ao_ao.png" 08_bake\maps_sheet.png --cols 3 --cell 512 --title "Cinder Warden — Stage 8 baked maps (high → low)"
+  venv\Scripts\python.exe -I scripts\pbr_postpass.py --basecolor 08_bake\bake_basecolor.png --roughness 08_bake\bake_roughness.png --metallic 08_bake\bake_metallic.png --ao 08_bake\cycles_ao_ao.png --out-dir 08_bake --report 08_bake\pbr_postpass_report.json
+  Copy-Item 08_bake\bake_roughness_fixed.png comfyui\input\cp_roughness.png -Force
+  Copy-Item 08_bake\bake_metallic_fixed.png comfyui\input\cp_metallic.png -Force
+  ```
+  It reads the baked base colour, roughness, metallic and AO maps and applies configurable rules (section
+  `pbr_postpass` in `config.example.json` / `config.local.json`; set `enabled: false` to use the raw maps): metallic is
+  scaled down and roughness clamped to a floor on colour-classified dielectric regions — crimson cloth (×0, rough ≥0.70),
+  ember glow (×0, rough ≥0.70), warm skin (×0.15, rough ≥0.50) — while neutral armour pixels keep the model's own
+  values. Optional `metal_noise_amplitude` (default 0) adds deterministic roughness micro-variation on metal.
+  It writes `bake_roughness_fixed.png`, `bake_metallic_fixed.png` and `pbr_postpass_report.json` (before/after stats
+  per region). The baked metallic map is now a real mask (armour metallic ~0.45, cloth/skin ~0 before the clean-up):
+  the old all-zero/black metallic map was a material-override bug, see `docs/PROOF.md`.
+- Build the **Stage 8 map sheet** (the five final maps side by side for eyeballing; the runner does this automatically
+  after the AO bake + post-pass, and copies it to `previews\stage8_maps_sheet.png`):
+  ```powershell
+  venv\Scripts\python.exe -I scripts\make_context_sheet.py "base colour 4096=08_bake\bake_basecolor.png" "normal 4096=08_bake\bake_normal.png" "roughness 2048=final=08_bake\bake_roughness_fixed.png" "metallic 2048 (black = non-metal, final)=08_bake\bake_metallic_fixed.png" "AO 2048 (Cycles)=08_bake\cycles_ao_ao.png" 08_bake\maps_sheet.png --cols 3 --cell 512 --title "Cinder Warden — Stage 8 baked maps (high → low)"
   Copy-Item 08_bake\maps_sheet.png previews\stage8_maps_sheet.png
   ```
-  The metallic map is near-black on purpose (black = non-metal), not a failed bake.
+  On the metallic map light/white areas are metal (armour) and black is non-metal (cloth, skin, glow).
 - Workflow `08b_assemble` (inputs `cp_lowpoly_uv.glb` + `cp_basecolor/normal/roughness/metallic/ao.png`) →
   `SaveGLB` (`08_bake/final_lowpoly`). Copy to `08_bake/character_final_textured_lowpoly.glb` and to
-  `comfyui/input/cp_rig_input.glb`. Look at the maps and a textured render before accepting.
+  `comfyui/input/cp_rig_input.glb`. Run the GLB material guard (the runner does this automatically):
+  ```powershell
+  venv\Scripts\python.exe -I scripts\pbr_postpass.py --glb 08_bake\character_final_textured_lowpoly.glb --report 08_bake\pbr_glb_report.json
+  ```
+  It checks the final material keeps `metallicFactor`/`roughnessFactor` 1.0 with the packed ORM texture and that the
+  blue (metallic) channel is non-empty (exit code 1 otherwise). Look at the maps and a textured render before accepting.
 
 ### Stage 9 — Rig
 - Workflow `09_rig`, input `cp_rig_input.glb` → `SkinTokensModelLoader(skintokens_int8_convrot)` →
@@ -341,6 +369,7 @@ metrics JSON, clip JSON and foot slide.
 | Out of VRAM / extremely slow iteration | another heavy job is running, or a model download was active while sampling; run one heavy job at a time and always launch the server through `serve.py` (`--cache-none`). On a 16 GB card with a busy desktop, restart the server between heavy graphs (`scripts\serve.py restart` or `run_pipeline.py --restart-between-steps`): a 300 s/it A-pose edit is usually the 19.5 GB 2511 stack competing for VRAM/RAM |
 | Host RAM balloons / hangs | `PYTORCH_HIP_ALLOC_CONF` or `PYTORCH_CUDA_ALLOC_CONF` has `expandable_segments:True` — remove it from your environment |
 | White patches in baked maps | keep the wider cage/ray factors and `fallback_bake_mode="ALWAYS"` already set in `08a_bake` |
+| Plastic/wet look, all-black metallic map, `metallicFactor: 0.0` in the GLB | fixed: UV GLBs must have **no material** (`blender_uv_chart.py` clears it; a placeholder material exports `metallicFactor: 0` which zeroes the ORM metallic channel), the MR pass must use its own `UltraTexConditioning` with `extra_views = off` (node 22), and the runner runs `pbr_postpass.py` after AO + the `--glb` guard after assembly. If you reuse old UV/textured GLBs, re-export them or check with `pbr_postpass.py --glb` |
 
 ## 7. Resetting
 

@@ -198,6 +198,36 @@
    ]
   }
  },
+ "22": {
+  "class_type": "UltraTexConditioning",
+  "inputs": {
+   "conditioning": [
+    "6",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ],
+   "normals": [
+    "13",
+    0
+   ],
+   "masks": [
+    "13",
+    1
+   ],
+   "reference": [
+    "15",
+    0
+   ],
+   "reference_mask": [
+    "17",
+    0
+   ],
+   "extra_views": "off"
+  }
+ },
  "21": {
   "class_type": "EmptyFlux2LatentImage",
   "inputs": {
@@ -274,11 +304,11 @@
     0
    ],
    "positive": [
-    "20",
+    "22",
     0
    ],
    "negative": [
-    "20",
+    "22",
     0
    ],
    "latent_image": [

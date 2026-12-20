@@ -56,9 +56,9 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | 3 Image to 3D | `03_image_to_3d` — BiRefNet masks → VecShape (512, 50 steps) → Direct3D-V3 multiview refine (1536, 8 steps, dual contouring, front+back+right) | — |
 | 4 Cleanup | `04_cleanup` — MeshQuad Reconstruct → WTiVo Watertight → LODTailor Trimmer 300k | `cleanup_islands.py` (0.5% floaters + manifold check) |
 | 5 Retopo (two equal variants) | `05a_retopo_lato2` — LATO.2 Low-Poly Remesh node (ZGltYQ/ComfyUI-LATO2) | `blender_quadriflow.py --faces 4400` (variant B) |
-| 6 UVs | — | `blender_uv_chart.py` (directional charting + unwrap + pack; low + high) |
-| 7 Texture | `07_texture` — UltraTex FLUX.2 klein 9B, **extra_views ON** (front reference + right/back/left required), bake 4096. Optional high-fidelity variant: `07b_texture_ultratex_modular` — UltraTex Modular (10 views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake) | — |
-| 8 Bake | `08a_bake` — BakeForger (normal/base colour 4096, roughness/metallic 2048, fallback ALWAYS); `08b_assemble` — ApplyTextureToMesh + AO | `blender_bake_ao.py` (Cycles AO 2048/64) |
+| 6 UVs | — | `blender_uv_chart.py` (directional charting + unwrap + pack; low + high; exports material-less GLBs so ORM factors pass through) |
+| 7 Texture | `07_texture` — UltraTex FLUX.2 klein 9B, **extra_views ON** for albedo (front reference + right/back/left required) and a clean **extra_views OFF** conditioning for the MR pass, bake 4096. Optional high-fidelity variant: `07b_texture_ultratex_modular` — UltraTex Modular (10 views @2048 + Real-ESRGAN + MR @1536 + 8192 Quality bake) | — |
+| 8 Bake | `08a_bake` — BakeForger (normal/base colour 4096, roughness/metallic 2048, fallback ALWAYS); `08b_assemble` — ApplyTextureToMesh + AO; `pbr_postpass.py` — deterministic dielectric metal/gloss clean-up + GLB material check | `blender_bake_ao.py` (Cycles AO 2048/64), `pbr_postpass.py` |
 | 9 Rig | `09_rig` — SkinTokens (Mixamo, articulation, 10 beams) | — |
 | 10 Animation | — | `blender_animate.py` (10 clips, 24 fps, analytic leg IK), `blender_anim_proof.py`, `contact_sheets.py` |
 | End-to-end 01–04 | `e2e_01_concept_to_04_cleanup` — concept **or 1B uploaded image** (switch node) → A-pose → 4 views → VecShape → Direct3D → cleanup | — |

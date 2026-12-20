@@ -229,13 +229,18 @@ def build_07_texture():
         "15": {"class_type": "ResizeAndPadImage", "inputs": {"image": ["14", 0], "target_width": 512, "target_height": 512, "padding_color": "white", "interpolation": "area"}},
         "16": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}},
         "17": {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["16", 0], "image": ["15", 0], "resolution": 512}},
+        # Albedo conditioning: extra turnaround views ON (right/back/left required).
         "20": {"class_type": "UltraTexConditioning", "inputs": {"conditioning": ["6", 0], "vae": ["7", 0], "normals": ["13", 0], "masks": ["13", 1],
                "reference": ["15", 0], "reference_mask": ["17", 0], "extra_views": "on"}},
+        # MR conditioning: extra views OFF. The extra views are colour references; feeding them to the metallic/roughness
+        # pass pushes metallic onto cloth/skin (crimson 0.57 / skin 0.45 instead of ~0.03 / ~0.04) and roughness up globally.
+        "22": {"class_type": "UltraTexConditioning", "inputs": {"conditioning": ["6", 0], "vae": ["7", 0], "normals": ["13", 0], "masks": ["13", 1],
+               "reference": ["15", 0], "reference_mask": ["17", 0], "extra_views": "off"}},
         "21": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 6}},
         "30": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["20", 0], "negative": ["20", 0], "latent_image": ["21", 0], "seed": 1, "steps": 4, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "31": {"class_type": "VAEDecode", "inputs": {"samples": ["30", 0], "vae": ["7", 0]}},
         "32": {"class_type": "BakeTextureFromViews", "inputs": {"mesh": ["11", 0], "images": ["31", 0], "camera_info": ["12", 0], "resolution": 4096, "blend_exponent": 4.0, "fill_unseen": True}},
-        "40": {"class_type": "KSampler", "inputs": {"model": ["5", 0], "positive": ["20", 0], "negative": ["20", 0], "latent_image": ["21", 0], "seed": 4, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+        "40": {"class_type": "KSampler", "inputs": {"model": ["5", 0], "positive": ["22", 0], "negative": ["22", 0], "latent_image": ["21", 0], "seed": 4, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "41": {"class_type": "VAEDecode", "inputs": {"samples": ["40", 0], "vae": ["7", 0]}},
         "42": {"class_type": "BakeTextureFromViews", "inputs": {"mesh": ["11", 0], "images": ["41", 0], "camera_info": ["12", 0], "resolution": 4096, "blend_exponent": 4.0, "fill_unseen": True}},
         "43": {"class_type": "SplitImageChannels", "inputs": {"image": ["42", 0]}},
