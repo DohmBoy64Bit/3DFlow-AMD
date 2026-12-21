@@ -82,6 +82,9 @@ Godot MCP Pro tools (through `scripts/game_godot_mcp.py`, an MCP stdio client, n
 - Boss attacks: the Thornwarden rears back and trembles during wind-up, whips forward/down into a slam with an
   expanding shockwave ring (`SpawnShockwave` / `UpdateShockwaves`), and rocks side-to-side while pursuing; it no longer
   only bounces in place via scale squashes.
+- Enemy/boss facing: generated GLBs have their front on +Z, so enemies yaw toward the player with
+  `atan2(dir.x, dir.z)` (dormant boss faces down the path, −Z/π). The boss's glowing eyes/chest core now face the
+  hero instead of showing its back; slam wind-up/lunge signs match front +Z.
 
 ## Known limits (this proof run)
 

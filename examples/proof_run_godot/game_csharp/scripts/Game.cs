@@ -821,6 +821,9 @@ public partial class Game : Node3D
             e.Bob += dt;
             Vector3 pos = e.Body.GlobalPosition; Vector3 to = ppos - pos; to.Y = 0f; float dist = to.Length();
             Vector3 dir = dist > 0.001f ? to / dist : Vector3.Zero;
+            // generated GLBs are authored front +Z; turn enemies (including the boss) to face their target/player
+            if (e.Boss) { if (e.Awake) e.Body.Rotation = new Vector3(0f, Mathf.Atan2(dir.X, dir.Z), 0f); }
+            else e.Body.Rotation = new Vector3(0f, Mathf.Atan2(dir.X, dir.Z), 0f);
             if (e.Kind == "Puffcap" && (e.State == 1 || e.State == 0)) e.Body.GlobalPosition = new Vector3(pos.X, GroundY + Mathf.Abs(Mathf.Sin(e.Bob * 5f)) * 0.28f, pos.Z);
 
             if (e.Boss)
@@ -836,6 +839,8 @@ public partial class Game : Node3D
                     }
                     else
                     {
+                        // dormant boss faces down the path toward the approaching player (-Z)
+                        e.Body.Rotation = new Vector3(0f, Mathf.Pi, 0f);
                         // dormant boss: light sway on the ground, no sinking or scale bouncing
                         e.Visual.Scale = Vector3.One;
                         e.Visual.RotationDegrees = new Vector3(0f, 0f, Mathf.Sin(e.Bob * 0.9f) * 2.0f);
@@ -886,7 +891,7 @@ public partial class Game : Node3D
                             // lumbering walk: side-to-side rocking with arm/torso lean, feet stay grounded
                             float wob = Mathf.Sin(e.Bob * 6.5f);
                             e.Visual.Scale = Vector3.One;
-                            e.Visual.RotationDegrees = new Vector3(-6f + Mathf.Abs(wob) * 3f, 0f, wob * 7f);
+                            e.Visual.RotationDegrees = new Vector3(5f + Mathf.Abs(wob) * 3f, 0f, wob * 7f); // leans forward (+X rotation tips +Z front down)
                             e.Visual.Position = new Vector3(0f, Mathf.Abs(wob) * 0.07f, 0f);
                         }
                         else e.Visual.Scale = new Vector3(1f + Mathf.Sin(e.Bob * 6f) * 0.05f, 1f - Mathf.Sin(e.Bob * 6f) * 0.03f, 1f);
@@ -900,7 +905,7 @@ public partial class Game : Node3D
                         // boss rears back and raises its arms/body, trembling before the slam
                         float k = 1f - Mathf.Clamp(e.StateTimer / e.Windup, 0f, 1f);
                         e.Visual.Scale = Vector3.One * (1f + 0.06f * k);
-                        e.Visual.RotationDegrees = new Vector3(28f * k, 0f, Mathf.Sin(e.Bob * 26f) * 2.2f * k);
+                        e.Visual.RotationDegrees = new Vector3(-28f * k, 0f, Mathf.Sin(e.Bob * 26f) * 2.2f * k); // rear back (front +Z tips up)
                         e.Visual.Position = new Vector3(0f, 0.34f * k, 0f);
                     }
                     else e.Visual.Scale = new Vector3(1.08f, 0.88f, 1.08f);
@@ -926,8 +931,8 @@ public partial class Game : Node3D
                         // slam: fast whip forward/down from the reared-back wind-up, then settle upright
                         float tf = 1f - Mathf.Clamp(e.StateTimer / 0.7f, 0f, 1f);
                         float rot, fwdOffset;
-                        if (tf < 0.2f) { float u = tf / 0.2f; rot = Mathf.Lerp(28f, -54f, u); fwdOffset = Mathf.Lerp(0f, -0.55f, u); }
-                        else { float u = (tf - 0.2f) / 0.8f; float eu = 1f - (1f - u) * (1f - u); rot = Mathf.Lerp(-54f, 0f, eu); fwdOffset = Mathf.Lerp(-0.55f, 0f, eu); }
+                        if (tf < 0.2f) { float u = tf / 0.2f; rot = Mathf.Lerp(-28f, 54f, u); fwdOffset = Mathf.Lerp(0f, 0.55f, u); }
+                        else { float u = (tf - 0.2f) / 0.8f; float eu = 1f - (1f - u) * (1f - u); rot = Mathf.Lerp(54f, 0f, eu); fwdOffset = Mathf.Lerp(0.55f, 0f, eu); } // lunge along +Z front
                         e.Visual.Scale = Vector3.One;
                         e.Visual.RotationDegrees = new Vector3(rot, 0f, 0f);
                         e.Visual.Position = new Vector3(0f, 0f, fwdOffset);

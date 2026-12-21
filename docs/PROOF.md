@@ -648,7 +648,11 @@ Pixal3D/MoGe/Pixal3D switch, GGUF loaders.
   - *Boss attacks:* no longer only squash/stretch. The Thornwarden now rears back and trembles during wind-up
     (state 2), whips forward/down into a slam on the strike, and spawns an expanding orange shockwave ring on the
     ground (`SpawnShockwave`/`UpdateShockwaves`); while pursuing it rocks side-to-side with a lumbering gait.
-    `08_boss_phase2.png` and `12_boss_slam.png` inspected.
+    The Thornwarden (and the other enemies) now yaw to face the player (`atan2(dir.x, dir.z)`, generated GLBs have
+    front +Z); dormant, the boss faces down the path toward the approaching hero. The slam lean/lunge signs were
+    also corrected for front +Z (rear back tips up, strike lunges along local +Z). `07_boss_phase1.png` and
+    `12_boss_slam.png` inspected after the fix: the Thornwarden's glowing eyes and chest core face the player/camera
+    (previously its mossy back was shown).
 - Level built from `layout_manifest.json`; gameplay numbers match the template (100 HP, 0.6 s protection, 0.25 block,
   0.35/0.35/0.55 s combo, Dewblob 40 HP, Puffcap 55 HP, boss 220 HP + phase 2 ×1.35 below 50%). Static props get
   collision volumes sized from the manifest (Mossrock convex hull, Glowbark cylinder trunk, MossyHut/GardenFence boxes).

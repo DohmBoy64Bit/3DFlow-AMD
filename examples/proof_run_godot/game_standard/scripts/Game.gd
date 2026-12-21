@@ -808,6 +808,12 @@ func update_enemies(dt: float) -> void:
 		to.y = 0
 		var dist := to.length()
 		var dir := to / dist if dist > 0.001 else Vector3.ZERO
+		# generated GLBs are authored front +Z; turn enemies (including the boss) to face their target/player
+		if e["boss"]:
+			if e["awake"]:
+				body.rotation = Vector3(0, atan2(dir.x, dir.z), 0)
+		else:
+			body.rotation = Vector3(0, atan2(dir.x, dir.z), 0)
 		if e["kind"] == "Puffcap" and (int(e["state"]) == 0 or int(e["state"]) == 1):
 			body.global_position = Vector3(pos.x, GROUND_Y + abs(sin(float(e["bob"]) * 5.0)) * 0.28, pos.z)
 		if e["boss"]:
@@ -818,6 +824,8 @@ func update_enemies(dt: float) -> void:
 					save_shot("07_boss_phase1")
 					print("BOSS_AWAKE")
 				else:
+					# dormant boss faces down the path toward the approaching player (-Z)
+					body.rotation = Vector3(0, PI, 0)
 					# dormant boss: light sway on the ground, no sinking or scale bouncing
 					vis.scale = Vector3.ONE
 					vis.rotation_degrees = Vector3(0, 0, sin(float(e["bob"]) * 0.9) * 2.0)
@@ -861,7 +869,7 @@ func update_enemies(dt: float) -> void:
 				# lumbering walk: side-to-side rocking with arm/torso lean, feet stay grounded
 				var wob := sin(float(e["bob"]) * 6.5)
 				vis.scale = Vector3.ONE
-				vis.rotation_degrees = Vector3(-6.0 + abs(wob) * 3.0, 0, wob * 7.0)
+				vis.rotation_degrees = Vector3(5.0 + abs(wob) * 3.0, 0, wob * 7.0) # leans forward (+X rotation tips +Z front down)
 				vis.position = Vector3(0, abs(wob) * 0.07, 0)
 			else:
 				vis.scale = Vector3(1.0 + sin(float(e["bob"]) * 6.0) * 0.05, 1.0 - sin(float(e["bob"]) * 6.0) * 0.03, 1.0)
@@ -875,7 +883,7 @@ func update_enemies(dt: float) -> void:
 				# boss rears back and raises its body, trembling before the slam
 				var kb := 1.0 - clampf(float(e["timer"]) / float(e["windup"]), 0.0, 1.0)
 				vis.scale = Vector3.ONE * (1.0 + 0.06 * kb)
-				vis.rotation_degrees = Vector3(28.0 * kb, 0, sin(float(e["bob"]) * 26.0) * 2.2 * kb)
+				vis.rotation_degrees = Vector3(-28.0 * kb, 0, sin(float(e["bob"]) * 26.0) * 2.2 * kb) # rear back (front +Z tips up)
 				vis.position = Vector3(0, 0.34 * kb, 0)
 			else:
 				vis.scale = Vector3(1.08, 0.88, 1.08)
@@ -900,13 +908,13 @@ func update_enemies(dt: float) -> void:
 				var fwd_off := 0.0
 				if tf < 0.2:
 					var u := tf / 0.2
-					rot = lerpf(28.0, -54.0, u)
-					fwd_off = lerpf(0.0, -0.55, u)
+					rot = lerpf(-28.0, 54.0, u)
+					fwd_off = lerpf(0.0, 0.55, u) # lunge along +Z front
 				else:
 					var u2 := (tf - 0.2) / 0.8
 					var eu := 1.0 - (1.0 - u2) * (1.0 - u2)
-					rot = lerpf(-54.0, 0.0, eu)
-					fwd_off = lerpf(-0.55, 0.0, eu)
+					rot = lerpf(54.0, 0.0, eu)
+					fwd_off = lerpf(0.55, 0.0, eu)
 				vis.scale = Vector3.ONE
 				vis.rotation_degrees = Vector3(rot, 0, 0)
 				vis.position = Vector3(0, 0, fwd_off)
