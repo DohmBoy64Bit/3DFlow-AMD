@@ -27,7 +27,7 @@ BOSS_AWAKE
 PLAYTEST PASS boss_phase2
 BOSS_PHASE2
 PLAYTEST PASS boss_defeated
-GAME_VICTORY time=12.7 kills=5 pickups=13
+GAME_VICTORY time=12.6 kills=5 pickups=13
 PLAYTEST PASS win_results_screen
 PLAYTEST PASS win_reached_grove_restored
 PLAYTEST PASS restart_after_victory_resets

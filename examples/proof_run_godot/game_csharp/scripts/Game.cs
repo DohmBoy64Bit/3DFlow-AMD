@@ -241,9 +241,9 @@ public partial class Game : Node3D
         body.Position = pos; AddChild(body);
     }
 
-    void AddBoxObstacle(Vector3 pos, Vector3 size)
+    void AddBoxObstacle(Vector3 pos, Vector3 size, float yawDeg = 0f)
     {
-        var body = new StaticBody3D { Name = "PropCollision", Position = pos };
+        var body = new StaticBody3D { Name = "PropCollision", Position = pos, RotationDegrees = new Vector3(0f, yawDeg, 0f) };
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
         AddChild(body);
     }
@@ -281,10 +281,10 @@ public partial class Game : Node3D
             string asset = p.Asset ?? "";
             float sc = p.Scale;
             // static prop collision works for both GLB props and primitive fallbacks
-            if (asset == "MossyHut") AddBoxObstacle(pos + new Vector3(0, 1.8f * sc, 0), new Vector3(4.4f, 3.6f, 4.2f) * sc);
-            else if (asset == "Mossrock") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.4f, 1.1f, 1.2f) * sc);
-            else if (asset == "GardenFence") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.8f, 1.1f, 0.3f) * sc);
-            else if (asset == "Glowbark") AddBoxObstacle(pos + new Vector3(0, 2.5f * sc, 0), new Vector3(0.9f, 5.0f, 0.9f) * sc);
+            if (asset == "MossyHut") AddBoxObstacle(pos + new Vector3(0, 1.8f * sc, 0), new Vector3(4.4f, 3.6f, 4.2f) * sc, p.RotationYDeg);
+            else if (asset == "Mossrock") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.4f, 1.1f, 1.2f) * sc, p.RotationYDeg);
+            else if (asset == "GardenFence") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.8f, 1.1f, 0.3f) * sc, p.RotationYDeg);
+            else if (asset == "Glowbark") AddBoxObstacle(pos + new Vector3(0, 2.5f * sc, 0), new Vector3(0.9f, 5.0f, 0.9f) * sc, p.RotationYDeg);
             // vertex-colour terrain collision wall boxes use the same raised base
             Node3D? glb = TryLoadGlb($"res://assets/props/{asset}.glb");
             if (glb != null)

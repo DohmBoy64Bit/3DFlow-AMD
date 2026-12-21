@@ -85,6 +85,10 @@ Godot MCP Pro tools (through `scripts/game_godot_mcp.py`, an MCP stdio client, n
 - Enemy/boss facing: generated GLBs have their front on +Z, so enemies yaw toward the player with
   `atan2(dir.x, dir.z)` (dormant boss faces down the path, −Z/π). The boss's glowing eyes/chest core now face the
   hero instead of showing its back; slam wind-up/lunge signs match front +Z.
+- Fence gate: prop collision boxes now rotate with the prop yaw, and the inner GardenFence pieces were moved apart
+  (centres x = -1.85 / +2.15, outer -3.95 / +4.25) so the path opening gives a ~1.9 m visual gate and ~1.5 m of
+  collision clearance (previously the unrotated boxes left only ~1.35 m, with the starting x = 0 line just 1 cm from
+  the left box edge, so walking straight W felt blocked by an invisible wall).
 
 ## Known limits (this proof run)
 

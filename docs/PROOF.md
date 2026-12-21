@@ -653,6 +653,11 @@ Pixal3D/MoGe/Pixal3D switch, GGUF loaders.
     also corrected for front +Z (rear back tips up, strike lunges along local +Z). `07_boss_phase1.png` and
     `12_boss_slam.png` inspected after the fix: the Thornwarden's glowing eyes and chest core face the player/camera
     (previously its mossy back was shown).
+  - *Fence gate (invisible blocker):* the static-prop collision boxes were unrotated and the inner GardenFence pieces
+    left only ~1.35 m between boxes, with the player's starting x = 0 line 1 cm from the left box edge; walking
+    straight W hit the collision box while the visual gap looked open. Prop colliders now take the prop yaw, and the
+    fence layout was widened to x = -3.95 / -1.85 / +2.15 / +4.25 (~1.9 m visual gate, ~1.5 m collision corridor).
+    `01_start.png` inspected: the gate is visibly wider with the hero centred in it.
 - Level built from `layout_manifest.json`; gameplay numbers match the template (100 HP, 0.6 s protection, 0.25 block,
   0.35/0.35/0.55 s combo, Dewblob 40 HP, Puffcap 55 HP, boss 220 HP + phase 2 ×1.35 below 50%). Static props get
   collision volumes sized from the manifest (Mossrock convex hull, Glowbark cylinder trunk, MossyHut/GardenFence boxes).

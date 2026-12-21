@@ -238,10 +238,11 @@ func add_wall(pos: Vector3, size: Vector3) -> void:
 	body.position = pos
 	add_child(body)
 
-func add_box_obstacle(pos: Vector3, size: Vector3) -> void:
+func add_box_obstacle(pos: Vector3, size: Vector3, yaw_deg := 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.name = "PropCollision"
 	body.position = pos
+	body.rotation_degrees = Vector3(0, yaw_deg, 0)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = size
@@ -260,13 +261,13 @@ func build_props() -> void:
 		var rot := float(p.get("rotation_y_deg", 0.0))
 		var sc := float(p.get("scale", 1.0))
 		if asset == "MossyHut":
-			add_box_obstacle(pos + Vector3(0, 1.8 * sc, 0), Vector3(4.4, 3.6, 4.2) * sc)
+			add_box_obstacle(pos + Vector3(0, 1.8 * sc, 0), Vector3(4.4, 3.6, 4.2) * sc, rot)
 		elif asset == "Mossrock":
-			add_box_obstacle(pos + Vector3(0, 0.55 * sc, 0), Vector3(1.4, 1.1, 1.2) * sc)
+			add_box_obstacle(pos + Vector3(0, 0.55 * sc, 0), Vector3(1.4, 1.1, 1.2) * sc, rot)
 		elif asset == "GardenFence":
-			add_box_obstacle(pos + Vector3(0, 0.55 * sc, 0), Vector3(1.8, 1.1, 0.3) * sc)
+			add_box_obstacle(pos + Vector3(0, 0.55 * sc, 0), Vector3(1.8, 1.1, 0.3) * sc, rot)
 		elif asset == "Glowbark":
-			add_box_obstacle(pos + Vector3(0, 2.5 * sc, 0), Vector3(0.9, 5.0, 0.9) * sc)
+			add_box_obstacle(pos + Vector3(0, 2.5 * sc, 0), Vector3(0.9, 5.0, 0.9) * sc, rot)
 		var glb := try_load_glb("res://assets/props/%s.glb" % asset)
 		if glb != null:
 			glb.position = pos
