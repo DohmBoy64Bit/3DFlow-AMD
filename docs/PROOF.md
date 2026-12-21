@@ -457,11 +457,12 @@ Shared (mirrored byte-identical API/UI, executed by the module runner in every m
   The `lato2` retopo variant and `trellis2.ultratex_variant=modular` option are wired through the runner but only the
   QuadriFlow + core-UltraTex + built-in-painter paths were run in the module proof.
 - QuadriFlow outputs are not closed on the two full-mode runs (12 and 14 boundary edges; 0 on coarse runs). UV charting
-  reports small numbers of inverted faces on low-poly (0–14 of ~8k faces) and more on the 300k high-poly (30–593 of ~300k
-  faces; 0 faces outside 0–1). These metrics differ from the original proof's 0-inverted / closed QuadriFlow result
-  because TRELLIS.2 generates a different 300k surface (Euler −4…−12, i.e. genus > 0 handles) than VecShape/Direct3D; they
-  are reported as measured, not hidden. Visual renders show no obvious checker artefacts; a targeted UV re-chart pass is
-  left as future work.
+  reported small numbers of inverted faces on low-poly (0–14 of ~8k faces) and more on the 300k high-poly (30–593 of ~300k
+  faces; 0 faces outside 0–1) in the original proof runs. These metrics differ from the original proof's 0-inverted /
+  closed QuadriFlow result because TRELLIS.2 generates a different 300k surface (Euler −4…−12, i.e. genus > 0 handles)
+  than VecShape/Direct3D; they are reported as measured, not hidden. **Fixed post-proof** by the UV repair pass in
+  `scripts/blender_uv_chart.py` — see *UV repair pass* below (all four proof assets now 0 inverted, 0 degenerate,
+  0 outside; checker render inspected).
 - The built-in painter's PBR maps are approximate (high metallic across the foreground); `pbr_postpass.py` clamps
   crimson/skin/glow regions but the neutral armour stays highly metallic. Use the UltraTex option when PBR material
   separation matters.
@@ -476,4 +477,44 @@ Shared (mirrored byte-identical API/UI, executed by the module runner in every m
   clean cold `python setup.py --only trellis2` into an empty `comfyui/models` was not itself re-run end-to-end.
 - `examples/proof_run_trellis2/*/logs/console.log` are the raw runner console captures; `logs/check_live.txt` is the
   eval-clone `check.py --live` output and includes the two unrelated expected missing items listed above.
+
+## UV repair pass (post-proof fix for the module's inverted UV faces)
+
+Diagnosis of the proof UV GLBs showed the inverted faces were not flipped charts: on the 300k high-poly meshes almost all
+were isolated micro-slivers (UV area ≤ 1% of the median face area, 489/490, 594/594 and 103/103 single-face clusters) left
+by the ANGLE_BASED unwrap; low-poly had 0–14 inverted faces (one 12-face cluster plus isolated faces). `scripts/blender_uv_chart.py`
+now runs a repair pass after unwrap and before `pack_islands`: every polygon with signed UV area ≤ 1e-12 (inverted or
+zero-area) has its edges flagged as seams and is planar-projected on the cluster's dominant normal axis with forced positive
+orientation (bad faces connected by shared vertices share one projection/island; disagreeing or fully degenerate 3D faces
+get an individual island). The atlas is re-packed, then validated, and a post-pack pass repairs any borderline sliver that
+packing rescaled below the epsilon. New metrics: `uv_degenerate_faces`, `uv_repaired_faces` (next to `uv_inverted_faces`,
+`uv_faces_outside_0_1`). Both runners (`run_pipeline.py`, `run_pipeline_trellis2.py`) now gate their `uv` step on these
+metrics and stop if any inverted, degenerate or outside face remains. No chart merge/unwrap settings changed, so meshes that already had 0 inverted faces (the
+CharacterPipeline proof assets) take the same path as before apart from recording the new counters.
+
+Re-run on the four TRELLIS.2 proof inputs in the eval clone (`examples/proof_run_trellis2/uv_repair/uv_repair_metrics.json`;
+per-run low-poly checker previews in `uv_repair/previews/`):
+
+| Run | Low-poly before → after | High-poly before → after |
+|---|---|---|
+| `full_ultratex` | inv 14 → **0**, deg 0, repaired 14, islands 85 → 94, cov 56.5% → 57.6% | inv 489 → **0**, deg 0, repaired 601, islands 157 → 372, cov 45.2% → 45.1% |
+| `full_builtin` | inv 0 → **0**, deg 0, repaired 0, islands 102 → 102, cov 54.5% → 54.5% | inv 593 → **0**, deg 0, repaired 844, islands 159 → 526, cov 44.9% → 45.3% |
+| `coarse_ultratex` | inv 5 → **0**, deg 0, repaired 5, islands 94 → 99, cov 55.8% → 56.1% | inv 102 → **0**, deg 0, repaired 120, islands 167 → 211, cov 44.8% → 44.0% |
+| `coarse_builtin` | inv 2 → **0**, deg 0, repaired 2, islands 86 → 88, cov 56.6% → 56.4% | inv 30 → **0**, deg 0, repaired 40, islands 160 → 169, cov 44.7% → 44.4% |
+
+All four: `uv_inverted_faces = 0`, `uv_degenerate_faces = 0`, `uv_faces_outside_0_1 = 0`; low-poly islands 88–102 (<100
+except `full_builtin`'s pre-existing 102, unchanged because that mesh had no bad faces), coverage > 50%. The added atlas
+entries are the tiny repaired islands (high-poly island counts rise because each cluster of bad faces becomes its own
+island; coverage changes are < 1 percentage point).
+
+Downstream regression (`trellis2_runs/full_ultratex_uvfix` in the eval clone, runner `--only uv,texture,bake,rig`,
+full + ultratex, fixed inputs, total **447.3 s**): UV 47.9 s (low 94 islands/57.55%, high 372 islands/45.12%, both
+0 inverted/degenerate/outside) → UltraTex `07_texture` 325.8 s, 50.26 MB textured high-poly GLB → Stage 8 bake 63.1 s,
+27.21 MB final low-poly, `pbr_postpass --glb` **ok=true** (`metallicFactor=1`, `roughnessFactor=1`, ORM R 0.537 / G 0.636 /
+B 0.248, max 0.886) → SkinTokens rig 10.4 s, 27.33 MB. The textured high-poly render and Stage 8 map sheet
+(`examples/proof_run_trellis2/uv_repair/previews/regression_stage7_highpoly_textured_front.png`,
+`regression_stage8_maps_sheet.png`) were inspected and match the original proof quality (render IMGSTATS clipped fraction
+0.0). Not done: the original CharacterPipeline proof assets were not re-run with the patched script (that proof data was
+cleaned from the repo; the repair pass is a no-op when no face has signed area ≤ 1e-12); QuadriFlow boundary edges on the
+TRELLIS.2 full-mode runs (12/14) are a retopo matter and remain as documented.
 

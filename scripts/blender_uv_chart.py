@@ -8,8 +8,10 @@ Algorithm:
  2. connected components inside each direction bucket = charts
  3. merge charts smaller than --min-faces into the adjacent chart that shares the most edges
  4. mark seams on every edge between two charts (and boundaries), unwrap with ANGLE_BASED conformal unwrap
- 5. pack islands into the 0..1 atlas (rotate+scale)
- 6. measure: island count, atlas coverage, inverted faces, produce checker renders + JSON
+ 5. repair: any face left with inverted or zero UV signed area by the unwrap (typically isolated micro-slivers)
+    is planar-projected on its dominant normal axis with forced positive orientation (own tiny UV island)
+ 6. pack islands into the 0..1 atlas (rotate+scale)
+ 7. measure: island count, atlas coverage, inverted/degenerate faces (+ how many were repaired), checker renders + JSON
 """
 import bpy, bmesh, sys, os, json, math, time
 import numpy as np
@@ -70,6 +72,94 @@ class DSU:
     def union(self, a, b):
         ra, rb = self.find(a), self.find(b)
         if ra != rb: self.p[rb] = ra
+
+UV_AREA_EPS = 1e-12
+
+def uv_signed_area(uvdata, poly):
+    """Signed area of one polygon in UV space (same convention as the metrics below: <0 = inverted)."""
+    pts = [(uvdata[li].uv[0], uvdata[li].uv[1]) for li in poly.loop_indices]
+    s = 0.0
+    for k in range(1, len(pts) - 1):
+        s += 0.5 * ((pts[k][0] - pts[0][0]) * (pts[k + 1][1] - pts[0][1])
+                    - (pts[k + 1][0] - pts[0][0]) * (pts[k][1] - pts[0][1]))
+    return s
+
+def planar_signed_area(pts):
+    s = 0.0
+    for k in range(1, len(pts) - 1):
+        s += 0.5 * ((pts[k][0] - pts[0][0]) * (pts[k + 1][1] - pts[0][1])
+                    - (pts[k + 1][0] - pts[0][0]) * (pts[k][1] - pts[0][1]))
+    return s
+
+def _raw_pts(me, poly, ua, va):
+    return [(float(me.vertices[v].co[ua]), float(me.vertices[v].co[va])) for v in poly.vertices]
+
+def repair_uv_faces(me, uvdata, bad_ids):
+    """Replace inverted / zero-area polygons with planar-projected, positively oriented UV islands.
+
+    Bad faces connected through shared vertices are projected together with one dominant-axis mapping (same axis and
+    reflection sign, same offset), so a folded patch stays a single island and shared vertices keep identical UVs.
+    A face whose winding disagrees with the cluster (or a fully degenerate 3D polygon) gets its own reflected island.
+    """
+    if not bad_ids:
+        return 0
+    edge_lookup = {tuple(sorted(e.vertices)): e for e in me.edges}
+    for pi in bad_ids:
+        vs = list(me.polygons[pi].vertices)
+        for k in range(len(vs)):
+            e = edge_lookup.get(tuple(sorted((vs[k], vs[(k + 1) % len(vs)]))))
+            if e is not None:
+                e.use_seam = True
+    parent = {}
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+    for pi in bad_ids:
+        for v in me.polygons[pi].vertices:
+            union(("f", pi), ("v", int(v)))
+    clusters = {}
+    for pi in bad_ids:
+        clusters.setdefault(find(("f", pi)), []).append(pi)
+    for ci, (_, faces) in enumerate(sorted(clusters.items(), key=lambda kv: min(kv[1]))):
+        nx = ny = nz = 0.0
+        for pi in faces:
+            p = me.polygons[pi]
+            w = max(float(p.area), 1e-12)
+            nx += p.normal.x * w; ny += p.normal.y * w; nz += p.normal.z * w
+        if abs(nx) + abs(ny) + abs(nz) < 1e-20:
+            n0 = me.polygons[faces[0]].normal
+            nx, ny, nz = n0.x, n0.y, n0.z
+        ax = max(range(3), key=lambda k: abs((nx, ny, nz)[k]))
+        ua, va = (1, 2) if ax == 0 else ((0, 2) if ax == 1 else (0, 1))
+        first = _raw_pts(me, me.polygons[faces[0]], ua, va)
+        s = -1.0 if planar_signed_area(first) < 0 else 1.0
+        off = ci * 1e-4
+        for pi in faces:
+            p = me.polygons[pi]
+            pts = [(s * u, v) for u, v in _raw_pts(me, p, ua, va)]
+            area = planar_signed_area(pts)
+            if area <= UV_AREA_EPS:
+                pts = _raw_pts(me, p, ua, va)
+                a0 = planar_signed_area(pts)
+                if a0 < 0:
+                    pts = [(-u, v) for u, v in pts]; a0 = -a0
+                if a0 <= UV_AREA_EPS:
+                    cx = sum(q[0] for q in pts) / len(pts); cy = sum(q[1] for q in pts) / len(pts)
+                    k = len(pts)
+                    pts = [(cx + 1e-3 * math.cos(2.0 * math.pi * i / k), cy + 1e-3 * math.sin(2.0 * math.pi * i / k)) for i in range(k)]
+                foff = 1.0 + pi * 1e-5
+            else:
+                foff = off
+            for li, (u, v) in zip(p.loop_indices, pts):
+                uvdata[li].uv = (u + foff, v + foff)
+    return len(bad_ids)
+
 
 def main():
     o = parse()
@@ -170,15 +260,37 @@ def main():
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     try:
-        bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=0.001)
+        bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=0.001, fill_holes=True, correct_aspect=True)
     except Exception as e:
         print("unwrap angle_based failed, trying conformal:", e); bpy.ops.uv.unwrap(method='CONFORMAL', margin=0.001)
-    try:
-        bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.0025)
-    except Exception as e:
-        print("pack_islands arg fallback:", e); bpy.ops.uv.pack_islands()
     bpy.ops.object.mode_set(mode='OBJECT')
     me.update()
+    # 5b. Repair inverted / zero-area faces left by the unwrap (TRELLIS.2/QuadriFlow meshes: isolated micro-slivers
+    # or small folded patches). Each bad face becomes its own positively oriented planar-projected island; the
+    # subsequent pack_islands call places them in the atlas. Seams are flagged on their edges so islands stay split.
+    bad = [p.index for p in me.polygons if uv_signed_area(me.uv_layers.active.data, p) <= UV_AREA_EPS]
+    repaired = repair_uv_faces(me, me.uv_layers.active.data, bad) if bad else 0
+    if bad:
+        me.update()
+        still = sum(1 for p in me.polygons if uv_signed_area(me.uv_layers.active.data, p) <= UV_AREA_EPS)
+        print(f"UV repair: {repaired} inverted/zero-area face(s) planar-projected; remaining bad before pack: {still}")
+    for _pass in range(3):
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.select_all(action='SELECT')
+        try:
+            bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.0025)
+        except Exception as e:
+            print("pack_islands arg fallback:", e); bpy.ops.uv.pack_islands()
+        bpy.ops.object.mode_set(mode='OBJECT')
+        me.update()
+        still = [p.index for p in me.polygons if uv_signed_area(me.uv_layers.active.data, p) <= UV_AREA_EPS]
+        if not still:
+            break
+        # packing can in principle rescale a borderline sliver below the epsilon: repair it and repack
+        repaired += repair_uv_faces(me, me.uv_layers.active.data, still)
+        print(f"UV repair (post-pack pass): {len(still)} face(s) planar-projected; total repaired {repaired}")
+        me.update()
     # 6. metrics
     uv = me.uv_layers.active.data
     polys = [list(p.loop_indices) for p in me.polygons]
@@ -240,6 +352,7 @@ def main():
     metrics = {"input": o["inp"], "verts": len(me.vertices), "faces": len(me.polygons), "direction_buckets": o["dirs"],
                "charts_after_direction_split": charts_before, "charts_after_merge": n_charts, "min_faces_merge": o["min_faces"],
                "uv_islands": islands, "uv_signed_area_sum": uv_area, "uv_inverted_faces": inverted,
+               "uv_degenerate_faces": int((np.abs(signed) <= UV_AREA_EPS).sum()), "uv_repaired_faces": repaired,
                "uv_atlas_coverage_1024": round(coverage, 4), "uv_min": [round(float(alluv.min(0)[0]), 4), round(float(alluv.min(0)[1]), 4)],
                "uv_max": [round(float(alluv.max(0)[0]), 4), round(float(alluv.max(0)[1]), 4)],
                "uv_faces_outside_0_1": int(((alluv < -1e-4) | (alluv > 1.0001)).any(axis=1).sum()), "seconds": round(time.time() - t0, 1)}

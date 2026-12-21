@@ -1,0 +1,37 @@
+{
+ "stage": "pbr_glb_check",
+ "glb": "character_final_textured_lowpoly.glb",
+ "ok": true,
+ "problems": [],
+ "materials": [
+  {
+   "material": 0,
+   "metallicFactor": 1.0,
+   "roughnessFactor": 1.0,
+   "has_mr_texture": true,
+   "has_normal_texture": true,
+   "occlusion_in_mr": true,
+   "orm_size": [
+    2048,
+    2048
+   ],
+   "orm_channels": {
+    "R_occlusion": {
+     "mean": 0.5366,
+     "max": 1.0,
+     "frac_gt_0.1": 0.7145
+    },
+    "G_roughness": {
+     "mean": 0.636,
+     "max": 0.9725,
+     "frac_gt_0.1": 1.0
+    },
+    "B_metallic": {
+     "mean": 0.2481,
+     "max": 0.8863,
+     "frac_gt_0.1": 0.6196
+    }
+   }
+  }
+ ]
+}

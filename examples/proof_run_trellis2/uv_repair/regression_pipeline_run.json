@@ -1,0 +1,89 @@
+{
+  "module": {
+    "trellis_mode": "full",
+    "texture_backend": "ultratex",
+    "trellis_workflow": "03b_trellis2_full_mesh.json",
+    "output_dir": "trellis2_runs\\full_ultratex_uvfix",
+    "character": "cinder_warden_trellis2"
+  },
+  "generation": {
+    "negative_prompt": "",
+    "cfg": 1.0,
+    "views_negative_prompt": "",
+    "views_cfg": 1.0
+  },
+  "uv": {
+    "low": "trellis2_runs\\full_ultratex_uvfix\\06_uv\\character_lowpoly_uv.glb",
+    "high": "trellis2_runs\\full_ultratex_uvfix\\06_uv\\character_highpoly_uv.glb",
+    "low_mb": 0.22,
+    "high_mb": 32.39,
+    "seconds": 47.9
+  },
+  "texture": {
+    "backend": "ultratex",
+    "workflow": "07_texture.json",
+    "glb": "trellis2_runs\\full_ultratex_uvfix\\07_texture\\character_highpoly_textured.glb",
+    "mb": 50.26,
+    "pngs": [
+      "albedo_00001.png",
+      "albedo_00002.png",
+      "albedo_00003.png",
+      "metallic_00001.png",
+      "metallic_00002.png",
+      "metallic_00003.png",
+      "roughness_00001.png",
+      "roughness_00002.png",
+      "roughness_00003.png",
+      "views_albedo_00001.png",
+      "views_albedo_00002.png",
+      "views_albedo_00003.png",
+      "views_albedo_00004.png",
+      "views_albedo_00005.png",
+      "views_albedo_00006.png",
+      "views_albedo_00007.png",
+      "views_albedo_00008.png",
+      "views_albedo_00009.png",
+      "views_albedo_00010.png",
+      "views_albedo_00011.png",
+      "views_albedo_00012.png",
+      "views_albedo_00013.png",
+      "views_albedo_00014.png",
+      "views_albedo_00015.png",
+      "views_albedo_00016.png",
+      "views_albedo_00017.png",
+      "views_albedo_00018.png",
+      "views_sheet.png"
+    ],
+    "views_sheet": "trellis2_runs\\full_ultratex_uvfix\\07_texture\\views_sheet.png",
+    "highpoly_previews": "trellis2_runs\\full_ultratex_uvfix\\previews/stage7_highpoly_textured_*.png",
+    "seconds": 325.8
+  },
+  "bake": {
+    "maps_mb": {
+      "basecolor": 10.29,
+      "normal": 11.39,
+      "roughness": 1.28,
+      "metallic": 1.35
+    },
+    "ao_png_mb": 3.06,
+    "maps_sheet": "trellis2_runs\\full_ultratex_uvfix\\08_bake\\maps_sheet.png",
+    "pbr_postpass": "trellis2_runs\\full_ultratex_uvfix\\08_bake\\pbr_postpass_report.json",
+    "pbr_glb_report": "trellis2_runs\\full_ultratex_uvfix\\08_bake\\pbr_glb_report.json",
+    "final_lowpoly": "trellis2_runs\\full_ultratex_uvfix\\08_bake\\character_final_textured_lowpoly.glb",
+    "final_mb": 27.21,
+    "seconds": 63.1
+  },
+  "rig": {
+    "glb": "trellis2_runs\\full_ultratex_uvfix\\09_rig\\character_rigged.glb",
+    "mb": 27.33,
+    "seconds": 10.4
+  },
+  "_total_seconds": 447.3,
+  "_steps": [
+    "uv",
+    "texture",
+    "bake",
+    "rig"
+  ],
+  "_failed": null
+}

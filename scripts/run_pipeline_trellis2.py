@@ -359,8 +359,25 @@ def step_uv(ctx: Ctx):
     high_glb = udir / "character_highpoly_uv.glb"
     ctx.blender_py("blender_uv_chart.py", [high, high_glb, udir / "character_highpoly_uv.blend", udir / "uv_high",
                                            "--dirs", uv["dirs"], "--min-faces", uv["high_min_faces"], "--no-render"], "uv_high.log")
+    checks = uv_metric_gate(udir)
     ctx.mark("uv", t0, low=rel(low_glb), high=rel(high_glb),
-             low_mb=round(low_glb.stat().st_size / 1e6, 2), high_mb=round(high_glb.stat().st_size / 1e6, 2))
+             low_mb=round(low_glb.stat().st_size / 1e6, 2), high_mb=round(high_glb.stat().st_size / 1e6, 2), checks=checks)
+
+
+def uv_metric_gate(udir: Path) -> dict:
+    """Fail the stage if the UV charting metrics report inverted/degenerate or out-of-atlas faces."""
+    checks = {}
+    for name in ("uv_low_uv_metrics.json", "uv_high_uv_metrics.json"):
+        mf = udir / name
+        if not mf.is_file():
+            continue
+        m = json.loads(mf.read_text(encoding="utf-8"))
+        bad = {k: m.get(k) for k in ("uv_inverted_faces", "uv_degenerate_faces", "uv_faces_outside_0_1") if m.get(k, 0)}
+        checks[name.removesuffix("_uv_metrics.json")] = {"inverted": m.get("uv_inverted_faces"), "degenerate": m.get("uv_degenerate_faces"),
+                                                          "outside": m.get("uv_faces_outside_0_1"), "repaired": m.get("uv_repaired_faces")}
+        if bad:
+            raise SystemExit(f"UV charting check failed for {name}: {bad} (see {mf})")
+    return checks
 
 
 def step_texture(ctx: Ctx):

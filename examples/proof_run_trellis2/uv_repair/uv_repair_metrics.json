@@ -1,0 +1,204 @@
+{
+  "script": "scripts/blender_uv_chart.py",
+  "fix": "post-unwrap repair: inverted/zero-area faces planar-projected on dominant axis with positive orientation (connected bad faces share one island), repacked, post-pack validation pass",
+  "runs": {
+    "full_ultratex": {
+      "low": {
+        "before": {
+          "uv_inverted_faces": 14,
+          "uv_islands": 85,
+          "uv_atlas_coverage_1024": 0.5654,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 14,
+          "uv_islands": 94,
+          "uv_atlas_coverage_1024": 0.5755,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 2.4
+      },
+      "high": {
+        "before": {
+          "uv_inverted_faces": 489,
+          "uv_islands": 157,
+          "uv_atlas_coverage_1024": 0.4524,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 601,
+          "uv_islands": 372,
+          "uv_atlas_coverage_1024": 0.4512,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 33.0
+      }
+    },
+    "full_builtin": {
+      "low": {
+        "before": {
+          "uv_inverted_faces": 0,
+          "uv_islands": 102,
+          "uv_atlas_coverage_1024": 0.5452,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 0,
+          "uv_islands": 102,
+          "uv_atlas_coverage_1024": 0.5452,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 2.6
+      },
+      "high": {
+        "before": {
+          "uv_inverted_faces": 593,
+          "uv_islands": 159,
+          "uv_atlas_coverage_1024": 0.4489,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 844,
+          "uv_islands": 526,
+          "uv_atlas_coverage_1024": 0.4532,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 45.1
+      }
+    },
+    "coarse_ultratex": {
+      "low": {
+        "before": {
+          "uv_inverted_faces": 5,
+          "uv_islands": 94,
+          "uv_atlas_coverage_1024": 0.5582,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 5,
+          "uv_islands": 99,
+          "uv_atlas_coverage_1024": 0.5605,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 2.6
+      },
+      "high": {
+        "before": {
+          "uv_inverted_faces": 102,
+          "uv_islands": 167,
+          "uv_atlas_coverage_1024": 0.448,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 120,
+          "uv_islands": 211,
+          "uv_atlas_coverage_1024": 0.4397,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 32.5
+      }
+    },
+    "coarse_builtin": {
+      "low": {
+        "before": {
+          "uv_inverted_faces": 2,
+          "uv_islands": 86,
+          "uv_atlas_coverage_1024": 0.5661,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 2,
+          "uv_islands": 88,
+          "uv_atlas_coverage_1024": 0.5636,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 2.5
+      },
+      "high": {
+        "before": {
+          "uv_inverted_faces": 30,
+          "uv_islands": 160,
+          "uv_atlas_coverage_1024": 0.4472,
+          "uv_faces_outside_0_1": 0
+        },
+        "after": {
+          "uv_inverted_faces": 0,
+          "uv_degenerate_faces": 0,
+          "uv_repaired_faces": 40,
+          "uv_islands": 169,
+          "uv_atlas_coverage_1024": 0.4444,
+          "uv_faces_outside_0_1": 0
+        },
+        "seconds_after": 34.3
+      }
+    }
+  },
+  "regression": {
+    "output_dir": "trellis2_runs/full_ultratex_uvfix (eval clone)",
+    "steps": [
+      "uv",
+      "texture",
+      "bake",
+      "rig"
+    ],
+    "total_seconds": 447.3,
+    "uv_seconds": 47.9,
+    "texture_seconds": 325.8,
+    "bake_seconds": 63.1,
+    "rig_seconds": 10.4,
+    "uv_low": {
+      "uv_inverted_faces": 0,
+      "uv_degenerate_faces": 0,
+      "uv_repaired_faces": 14,
+      "uv_islands": 94,
+      "uv_atlas_coverage_1024": 0.5755,
+      "uv_faces_outside_0_1": 0
+    },
+    "uv_high": {
+      "uv_inverted_faces": 0,
+      "uv_degenerate_faces": 0,
+      "uv_repaired_faces": 601,
+      "uv_islands": 372,
+      "uv_atlas_coverage_1024": 0.4512,
+      "uv_faces_outside_0_1": 0
+    },
+    "texture_mb": 50.26,
+    "final_lowpoly_mb": 27.21,
+    "rigged_mb": 27.33,
+    "pbr_glb_check": {
+      "ok": true,
+      "problems": [],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "orm_R_occlusion": {
+        "mean": 0.5366,
+        "max": 1.0,
+        "frac_gt_0.1": 0.7145
+      },
+      "orm_G_roughness": {
+        "mean": 0.636,
+        "max": 0.9725,
+        "frac_gt_0.1": 1.0
+      },
+      "orm_B_metallic": {
+        "mean": 0.2481,
+        "max": 0.8863,
+        "frac_gt_0.1": 0.6196
+      }
+    }
+  }
+}

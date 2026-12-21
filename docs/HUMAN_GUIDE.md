@@ -203,7 +203,12 @@ blender --background --factory-startup --python scripts\blender_uv_chart.py -- 0
 # high-poly 300k (for texturing)
 blender --background --factory-startup --python scripts\blender_uv_chart.py -- 04_cleanup\character_clean_300k.glb 06_uv\character_highpoly_uv.glb 06_uv\character_highpoly_uv.blend 06_uv\uv_high --dirs 14 --min-faces 400 --no-render
 ```
-Targets: low-poly <100 islands, >50% coverage, 0 inverted faces; inspect `06_uv/uv_low_checker_*.png`.
+Targets: low-poly <100 islands, >50% coverage, 0 inverted/zero-area faces, 0 outside 0–1; inspect `06_uv/uv_low_checker_*.png`.
+After unwrap, the script repairs any face left with inverted or zero UV signed area (common with TRELLIS.2/QuadriFlow
+meshes): connected bad faces are planar-projected on their dominant normal axis into positively oriented islands and
+repacked; the JSON reports `uv_inverted_faces`, `uv_degenerate_faces`, `uv_repaired_faces` and `uv_faces_outside_0_1`.
+Both runners (`run_pipeline.py`, `run_pipeline_trellis2.py`) gate step `uv` on those metrics and stop the run if any
+inverted/degenerate/outside face remains.
 The script exports the UV GLBs **without any material** on purpose (it clears the imported Blender placeholder material
 before saving; glTF then defaults `metallicFactor`/`roughnessFactor` to 1.0, so texture-packed ORM channels pass through
 unchanged). A Blender placeholder material writes `{"metallicFactor": 0}`, which ComfyUI keeps as a material override and

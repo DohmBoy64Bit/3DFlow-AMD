@@ -65,6 +65,12 @@ previews/ui_previews/03{a,b,c,d}_*.png    laid-out UI screenshots of the four ne
 logs/check_live.txt                                               eval-clone `check.py --live` output: static checks OK,
                                                                   live check done (only unrelated expected messages: LATO.2
                                                                   weights absent in the reuse setup, optional UTX* nodes)
+uv_repair/
+  uv_repair_metrics.json                                          before/after UV metrics for all four runs (low + high)
+  previews/uv_low_checker_{front,three_quarter,back}.png          low-poly UV checker renders after the repair pass
+  previews/regression_stage7_highpoly_textured_front.png          UltraTex re-run on the repaired UVs
+  previews/regression_stage8_maps_sheet.png                       Stage 8 bake re-run on the repaired UVs
+  regression_pipeline_run.json, regression_pbr_glb_report.json    uv -> texture -> bake -> rig regression run (ok=true)
 ```
 
 ## Key facts (details and caveats in `docs/PROOF.md`)
