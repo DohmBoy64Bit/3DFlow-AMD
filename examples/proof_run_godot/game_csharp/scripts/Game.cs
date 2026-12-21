@@ -15,6 +15,7 @@ public partial class Game : Node3D
     const float MoveSpeed = 4.4f, JumpVelocity = 4.0f, Gravity = 14.0f;
     const float CamDist = 4.2f, CamHeight = 2.4f, CamFov = 50f, LookAhead = 1.0f;
     const float PickupMagnet = 3.0f;
+    const float GroundY = 0.6f; // top surface of terrain.glb slab (matches template terrain height 0.6 m)
 
     enum GameState { Playing, Victory, Defeat }
     GameState _state = GameState.Playing;
@@ -30,6 +31,7 @@ public partial class Game : Node3D
         public bool Dead = false, Boss = false, Awake = false, Phase2 = false, Aggro = false;
         public Vector3 Home = Vector3.Zero;
         public float Bob = 0f, RingTimer = 0f;
+        public float SlamAge = -1f; // boss slam AoE visual timer
         public MeshInstance3D? Telegraph = null!;
         public StandardMaterial3D? BaseMat = null!;
     }
@@ -41,6 +43,15 @@ public partial class Game : Node3D
         public bool Taken = false;
         public bool FromDrop = false;
         public float Phase = 0f;
+    }
+
+    class Shockwave
+    {
+        public MeshInstance3D Mesh = null!;
+        public StandardMaterial3D Mat = null!;
+        public float Age = 0f, Dur = 0.5f;
+        public Vector3 Origin = Vector3.Zero;
+        public float MaxScale = 4.5f;
     }
 
     class LayoutDto
@@ -63,6 +74,12 @@ public partial class Game : Node3D
     Vector3 _camTarget;
     readonly List<Enemy> _enemies = new();
     readonly List<PickupItem> _pickups = new();
+    readonly List<Shockwave> _shockwaves = new();
+    AnimationPlayer? _heroAnim = null;
+    string _heroClip = "";
+    string _heroAttackClip = "LightAttack";
+    float _heroAttackSpeed = 1f;
+    bool _shotHeroAttack = false, _shotBossSlam = false;
     Enemy? _boss;
     readonly List<Node3D> _dynamic = new();
     Label _hpLabel = null!, _pickupLabel = null!, _killLabel = null!, _objectiveLabel = null!, _bannerLabel = null!, _bannerTitle = null!;
@@ -191,9 +208,9 @@ public partial class Game : Node3D
             var pathMat = Mat(new Color(0.64f, 0.50f, 0.34f));
             AddChild(Prim(new BoxMesh { Size = new Vector3(3.0f, 0.03f, 28f) }, new Vector3(0f, 0.015f, -2f), pathMat));
         }
-        // reliable walkable collision for the slab (top at y = 0)
+        // reliable walkable collision for the slab (top at terrain surface y = GroundY)
         var floorBody = new StaticBody3D { Name = "TerrainCollision" };
-        var cs = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(39.4f, 1.0f, 39.4f) }, Position = new Vector3(0f, -0.5f, 0f) };
+        var cs = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(39.4f, 1.0f, 39.4f) }, Position = new Vector3(0f, GroundY - 0.5f, 0f) };
         floorBody.AddChild(cs); AddChild(floorBody);
         // invisible level edge walls
         foreach (var (pos, sz) in new (Vector3, Vector3)[] { (new Vector3(0, 1.5f, -19.8f), new Vector3(40, 3, 0.5f)), (new Vector3(0, 1.5f, 19.8f), new Vector3(40, 3, 0.5f)), (new Vector3(-19.8f, 1.5f, 0), new Vector3(0.5f, 3, 40)), (new Vector3(19.8f, 1.5f, 0), new Vector3(0.5f, 3, 40)) })
@@ -203,7 +220,7 @@ public partial class Game : Node3D
         for (int i = 0; i < 8; i++)
         {
             float ang = i * Mathf.Pi * 2f / 8f;
-            var p = new Vector3(Mathf.Cos(ang) * 5.0f, 0.25f, 10.5f + Mathf.Sin(ang) * 5.0f);
+            var p = new Vector3(Mathf.Cos(ang) * 5.0f, GroundY + 0.25f, 10.5f + Mathf.Sin(ang) * 5.0f);
             AddChild(Prim(new BoxMesh { Size = new Vector3(1.1f, 0.5f, 0.7f) }, p, stone));
         }
     }
@@ -260,6 +277,7 @@ public partial class Game : Node3D
         foreach (var p in props)
         {
             Vector3 pos = V3(p.Position);
+            pos.Y += GroundY; // layout positions are relative to the terrain slab top
             string asset = p.Asset ?? "";
             float sc = p.Scale;
             // static prop collision works for both GLB props and primitive fallbacks
@@ -267,6 +285,7 @@ public partial class Game : Node3D
             else if (asset == "Mossrock") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.4f, 1.1f, 1.2f) * sc);
             else if (asset == "GardenFence") AddBoxObstacle(pos + new Vector3(0, 0.55f * sc, 0), new Vector3(1.8f, 1.1f, 0.3f) * sc);
             else if (asset == "Glowbark") AddBoxObstacle(pos + new Vector3(0, 2.5f * sc, 0), new Vector3(0.9f, 5.0f, 0.9f) * sc);
+            // vertex-colour terrain collision wall boxes use the same raised base
             Node3D? glb = TryLoadGlb($"res://assets/props/{asset}.glb");
             if (glb != null)
             {
@@ -319,7 +338,8 @@ public partial class Game : Node3D
     // ------------------------------------------------------------------ player / camera
     void BuildPlayer()
     {
-        Vector3 start = _layout.PlayerStart != null ? V3(_layout.PlayerStart) : new Vector3(0f, 0.6f, -14f);
+        Vector3 start = _layout.PlayerStart != null ? V3(_layout.PlayerStart) : new Vector3(0f, 0.65f, -14f);
+        start.Y = GroundY + 0.65f;
         _player = new CharacterBody3D { Name = "Player", Position = start };
         var shape = new CapsuleShape3D { Radius = 0.34f, Height = 1.15f };
         _player.AddChild(new CollisionShape3D { Shape = shape });
@@ -328,9 +348,21 @@ public partial class Game : Node3D
         var glb = TryLoadGlb("res://assets/props/Tavi.glb");
         if (glb != null)
         {
-            // cleaned GLB is 1.0-ish m tall with origin at the feet; lift to capsule bottom
-            glb.Position = new Vector3(0, -0.57f, 0);
+            // rigged animated hero GLB has its origin at the feet (1.2 m tall); capsule bottom is at -0.575
+            glb.Position = new Vector3(0, -0.575f, 0);
             _playerVisual.AddChild(glb);
+            _heroAnim = glb.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+            if (_heroAnim != null)
+            {
+                GD.Print("HERO_ANIM clips=" + string.Join(",", _heroAnim.GetAnimationList()));
+                foreach (var loopClip in new[] { "Idle", "Walk", "Run", "Block" })
+                {
+                    var a = _heroAnim.GetAnimation(loopClip);
+                    if (a != null) a.LoopMode = Animation.LoopModeEnum.Linear;
+                }
+                PlayHeroAnim("Idle", 1f);
+            }
+            else GD.PushWarning("Tavi.glb has no AnimationPlayer; hero will stay in rest pose");
         }
         else
         {
@@ -344,6 +376,33 @@ public partial class Game : Node3D
         }
         AddChild(_player);
         _facing = Vector3.Back;
+    }
+
+    void PlayHeroAnim(string clip, float speed = 1f, bool restart = false)
+    {
+        if (_heroAnim == null || !_heroAnim.HasAnimation(clip)) return;
+        string key = clip + "|" + Mathf.Round(speed * 100f);
+        if (!restart && _heroClip == key && _heroAnim.IsPlaying()) return;
+        if (!_heroAnim.IsPlaying() || _heroClip != key) _heroAnim.Play(clip, customBlend: 0.1);
+        _heroAnim.SpeedScale = Mathf.Max(0.05f, speed);
+        _heroClip = key;
+    }
+
+    void AnimatePlayer(Vector3 dir, bool blocking)
+    {
+        if (_heroAnim == null) return;
+        if (_attackTimer > 0f) { PlayHeroAnim(_heroAttackClip, _heroAttackSpeed); return; }
+        if (!_player.IsOnFloor() && _player.Velocity.Y > 0.1f) { PlayHeroAnim("Jump", 1.5f); return; }
+        if (blocking) { PlayHeroAnim("Block", 1f); return; }
+        if (dir.LengthSquared() > 0.01f) { PlayHeroAnim("Run", 2.4f); return; }
+        PlayHeroAnim("Idle", 1f);
+    }
+
+    void CameraAxes(out Vector3 fwd, out Vector3 right)
+    {
+        var b = _camera.GlobalTransform.Basis;
+        fwd = -b.Z; fwd.Y = 0f; fwd = fwd.LengthSquared() > 1e-5f ? fwd.Normalized() : Vector3.Back;
+        right = b.X; right.Y = 0f; right = right.LengthSquared() > 1e-5f ? right.Normalized() : Vector3.Right;
     }
 
     void BuildCamera()
@@ -426,17 +485,18 @@ public partial class Game : Node3D
         _enemies.Add(_boss);
 
         if (_layout.Pickups != null)
-            foreach (var p in _layout.Pickups) SpawnPickup(V3(p, 0f) + new Vector3(0, 0.55f, 0), false);
+            foreach (var p in _layout.Pickups) SpawnPickup(new Vector3(p[0], GroundY + 0.55f, p[2]), false);
         if (_pickups.Count == 0)
         {
-            SpawnPickup(new Vector3(-0.8f, 0.55f, -9f), false);
-            SpawnPickup(new Vector3(1.0f, 0.55f, -4f), false);
+            SpawnPickup(new Vector3(-0.8f, GroundY + 0.55f, -9f), false);
+            SpawnPickup(new Vector3(1.0f, GroundY + 0.55f, -4f), false);
         }
     }
 
     Enemy SpawnEnemy(string type, Vector3 pos, bool boss)
     {
-        var body = new CharacterBody3D { Name = boss ? "Boss" : "Enemy_" + type, Position = pos + new Vector3(0, boss ? 0.05f : 0.0f, 0) };
+        // all enemy GLBs have their origin at the feet: put the body root on the terrain surface
+        var body = new CharacterBody3D { Name = boss ? "Boss" : "Enemy_" + type, Position = new Vector3(pos.X, GroundY + pos.Y, pos.Z) };
         body.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = boss ? 1.1f : 0.42f }, Position = new Vector3(0, boss ? 1.5f : 0.5f, 0) });
         var vis = new Node3D { Name = "Visual" };
         body.AddChild(vis);
@@ -445,6 +505,7 @@ public partial class Game : Node3D
         if (boss)
         {
             e.MaxHp = e.Hp = 220f; e.Speed = 1.45f; e.Damage = BossContactDamage; e.AttackRange = 3.1f; e.Windup = 0.75f; e.Awake = false;
+            // boss root sits on GroundY; visual local 0 = feet on terrain surface
             var glb = TryLoadGlb("res://assets/props/Thornwarden.glb");
             if (glb != null) { glb.Scale = new Vector3(1.35f, 1.35f, 1.35f); vis.AddChild(glb); }
             else
@@ -511,7 +572,7 @@ public partial class Game : Node3D
     void SpawnDrops(Vector3 pos)
     {
         for (int i = 0; i < 2; i++)
-            SpawnPickup(new Vector3(pos.X + (i == 0 ? -0.7f : 0.7f), 0.55f, pos.Z + (i == 0 ? 0.3f : -0.2f)), true);
+            SpawnPickup(new Vector3(pos.X + (i == 0 ? -0.7f : 0.7f), GroundY + 0.55f, pos.Z + (i == 0 ? 0.3f : -0.2f)), true);
     }
 
     void RestartRun()
@@ -519,8 +580,13 @@ public partial class Game : Node3D
         _state = GameState.Playing;
         _hp = HeroHp; _invuln = 0f; _attackTimer = 0f; _attackCooldown = 0f; _attackTimer = 0f; _comboTimer = 0f; _comboIndex = 0;
         _blocking = false; _kills = 0; _collected = 0; _runTime = 0f; _defeatTimer = 0f;
-        Vector3 start = _layout.PlayerStart != null ? V3(_layout.PlayerStart) : new Vector3(0f, 0.6f, -14f);
+        Vector3 start = _layout.PlayerStart != null ? V3(_layout.PlayerStart) : new Vector3(0f, 0.65f, -14f);
+        start.Y = GroundY + 0.65f;
         _player.Position = start; _player.Velocity = Vector3.Zero; _facing = Vector3.Back;
+        _player.Rotation = new Vector3(0f, Mathf.Atan2(_facing.X, _facing.Z), 0f);
+        _heroClip = ""; PlayHeroAnim("Idle", 1f, true);
+        foreach (var w in _shockwaves) if (IsInstanceValid(w.Mesh)) w.Mesh.QueueFree();
+        _shockwaves.Clear();
         SpawnEncounters();
         UpdateHud();
     }
@@ -542,6 +608,7 @@ public partial class Game : Node3D
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        UpdateShockwaves(dt);
         if (_autoplay && !_testDone) BotThink(dt);
         if (_state == GameState.Playing)
         {
@@ -582,16 +649,17 @@ public partial class Game : Node3D
 
         float ax = Input.GetAxis("move_left", "move_right");
         float az = Input.GetAxis("move_back", "move_forward");
-        Vector3 dir = new Vector3(ax, 0f, az);
+        // camera-relative movement: screen up = camera forward, screen right = camera right
+        CameraAxes(out Vector3 camFwd, out Vector3 camRight);
+        Vector3 dir = camRight * ax + camFwd * az;
         if (dir.LengthSquared() > 1f) dir = dir.Normalized();
         _lastMoveDir = dir;
         if (dir.LengthSquared() > 0.01f && _attackTimer <= 0f)
         {
             _facing = dir.Normalized();
         }
-        // face mouse when mouse was moved recently (keeps bot/walk behaviour when no mouse movement)
-        // (player forward = -Z, rotation.y from facing: atan2(-x, -z))
-        _player.Rotation = new Vector3(0f, Mathf.Atan2(-_facing.X, -_facing.Z), 0f);
+        // Tavi's imported GLB front is +Z, so rotation.y = atan2(facing.x, facing.z) faces movement
+        _player.Rotation = new Vector3(0f, Mathf.Atan2(_facing.X, _facing.Z), 0f);
 
         _blocking = Input.IsActionPressed("block") && _attackTimer <= 0f;
         Vector3 vel = _player.Velocity;
@@ -609,7 +677,13 @@ public partial class Game : Node3D
             float dur = _comboIndex switch { 0 => Attack1, 1 => Attack2, _ => Attack3 };
             _attackTimer = dur; _attackCooldown = dur + 0.06f;
             _lastAttackHit = false;
-            // simple visual swing
+            // animation: combo 1-2 use LightAttack, combo 3 uses HeavyAttack; fit clip to hit timing
+            _heroAttackClip = _comboIndex >= 2 ? "HeavyAttack" : "LightAttack";
+            float clipLen = _heroAnim != null && _heroAnim.HasAnimation(_heroAttackClip) ? (float)_heroAnim.GetAnimation(_heroAttackClip).Length : dur;
+            _heroAttackSpeed = clipLen > 0.01f ? clipLen / dur : 1f;
+            if (_heroAnim != null) PlayHeroAnim(_heroAttackClip, _heroAttackSpeed, true);
+            if (!_shotHeroAttack) { _shotHeroAttack = true; SaveShot("11_hero_attack"); }
+            // fallback primitive blade swing
             var blade = _playerVisual.GetNodeOrNull<Node3D>("Blade");
             if (blade != null) { blade.RotationDegrees = new Vector3(-55f, 0f, 25f); }
             float dmg = _comboIndex switch { 0 => 26f, 1 => 30f, _ => 40f };
@@ -628,7 +702,7 @@ public partial class Game : Node3D
             var blade = _playerVisual.GetNodeOrNull<Node3D>("Blade");
             if (blade != null) blade.RotationDegrees = new Vector3(0f, 0f, 12f);
         }
-        _playerVisual.Position = new Vector3(0f, Mathf.Sin(_runTime * 10f) * 0.025f * (dir.LengthSquared() > 0.01f ? 1f : 0.3f), 0f);
+        AnimatePlayer(dir, _blocking);
     }
 
     void ApplyPlayerHit(float baseDmg, float range)
@@ -688,10 +762,44 @@ public partial class Game : Node3D
         if (_hp <= 0f)
         {
             _hp = 0f; _state = GameState.Defeat; _defeatTimer = 1.3f; _deaths++;
+            PlayHeroAnim("Death", 1.3f, true);
             ReleaseBotActions();
             SaveShot("10_defeat");
             ShowPanel("Defeated", $"The grove fades...\nTime {_runTime:0.0}s · creatures {_kills} · Lumenbuds {_collected}\nRestarting...");
             GD.Print($"GAME_DEFEAT time={_runTime:0.0} deaths={_deaths}");
+        }
+    }
+
+    void SpawnShockwave(Vector3 pos, float maxScale)
+    {
+        var mat = Mat(new Color(1f, 0.55f, 0.16f, 0.92f), 0.35f, 0f, new Color(1f, 0.45f, 0.12f));
+        mat.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        mat.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+        var mesh = new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = 0.82f, OuterRadius = 1.0f, Rings = 32, RingSegments = 8 },
+            MaterialOverride = mat,
+            Position = new Vector3(pos.X, GroundY + 0.08f, pos.Z),
+            Scale = Vector3.One * (maxScale * 0.25f),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        AddChild(mesh);
+        _shockwaves.Add(new Shockwave { Mesh = mesh, Mat = mat, Origin = mesh.Position, MaxScale = maxScale, Dur = 0.55f });
+    }
+
+    void UpdateShockwaves(float dt)
+    {
+        for (int i = _shockwaves.Count - 1; i >= 0; i--)
+        {
+            var w = _shockwaves[i];
+            if (!IsInstanceValid(w.Mesh)) { _shockwaves.RemoveAt(i); continue; }
+            w.Age += dt;
+            float t = Mathf.Clamp(w.Age / w.Dur, 0f, 1f);
+            float e = 1f - (1f - t) * (1f - t);
+            w.Mesh.Scale = Vector3.One * Mathf.Lerp(w.MaxScale * 0.25f, w.MaxScale, e);
+            var c = w.Mat.AlbedoColor; c.A = Mathf.Pow(1f - t, 1.4f); w.Mat.AlbedoColor = c;
+            var em = w.Mat.Emission; em.A = c.A; w.Mat.Emission = em;
+            if (t >= 1f) { w.Mesh.QueueFree(); _shockwaves.RemoveAt(i); }
         }
     }
 
@@ -704,15 +812,16 @@ public partial class Game : Node3D
             if (e.Dead)
             {
                 e.StateTimer += dt;
-                float s = Mathf.Max(0.01f, 1f - e.StateTimer / (e.Boss ? 1.4f : 0.45f));
+                float fade = e.Boss ? 1.4f : 0.45f;
+                float s = Mathf.Max(0.01f, 1f - e.StateTimer / fade);
                 e.Visual.Scale = new Vector3(s, s * (e.Boss ? 0.5f : 1f), s);
-                if (e.StateTimer > (e.Boss ? 1.4f : 0.45f)) { e.Body.Visible = false; }
+                if (e.StateTimer > fade) { e.Body.Visible = false; }
                 continue;
             }
             e.Bob += dt;
             Vector3 pos = e.Body.GlobalPosition; Vector3 to = ppos - pos; to.Y = 0f; float dist = to.Length();
             Vector3 dir = dist > 0.001f ? to / dist : Vector3.Zero;
-            if (e.Kind == "Puffcap" && (e.State == 1 || e.State == 0)) e.Body.GlobalPosition = new Vector3(pos.X, 0f + Mathf.Abs(Mathf.Sin(e.Bob * 5f)) * 0.28f, pos.Z);
+            if (e.Kind == "Puffcap" && (e.State == 1 || e.State == 0)) e.Body.GlobalPosition = new Vector3(pos.X, GroundY + Mathf.Abs(Mathf.Sin(e.Bob * 5f)) * 0.28f, pos.Z);
 
             if (e.Boss)
             {
@@ -727,7 +836,10 @@ public partial class Game : Node3D
                     }
                     else
                     {
-                        e.Visual.Scale = Vector3.One * (1f + Mathf.Sin(e.Bob * 1.6f) * 0.02f);
+                        // dormant boss: light sway on the ground, no sinking or scale bouncing
+                        e.Visual.Scale = Vector3.One;
+                        e.Visual.RotationDegrees = new Vector3(0f, 0f, Mathf.Sin(e.Bob * 0.9f) * 2.0f);
+                        e.Visual.Position = new Vector3(0f, 0f, 0f);
                         continue;
                     }
                 }
@@ -748,7 +860,13 @@ public partial class Game : Node3D
             switch (e.State)
             {
                 case 0: // idle
-                    e.Visual.Scale = Vector3.One * (1f + Mathf.Sin(e.Bob * 2.2f) * 0.04f);
+                    if (e.Boss)
+                    {
+                        e.Visual.Scale = Vector3.One;
+                        e.Visual.RotationDegrees = new Vector3(0f, 0f, Mathf.Sin(e.Bob * 1.1f) * 2.5f);
+                        e.Visual.Position = new Vector3(0f, Mathf.Sin(e.Bob * 1.4f) * 0.03f, 0f);
+                    }
+                    else e.Visual.Scale = Vector3.One * (1f + Mathf.Sin(e.Bob * 2.2f) * 0.04f);
                     if (e.Aggro && !e.Boss) e.State = 1;
                     break;
                 case 1: // pursue
@@ -758,27 +876,62 @@ public partial class Game : Node3D
                         {
                             Vector3 step = dir * sp * dt;
                             float nx = Mathf.Clamp(pos.X + step.X, -18.5f, 18.5f); float nz = Mathf.Clamp(pos.Z + step.Z, -18.5f, 18.5f);
-                            e.Body.GlobalPosition = new Vector3(nx, e.Boss ? 0f : (e.Kind == "Puffcap" ? e.Body.GlobalPosition.Y : 0f), nz);
+                            float ny = e.Kind == "Puffcap" ? pos.Y : GroundY;
+                            e.Body.GlobalPosition = new Vector3(nx, ny, nz);
                         }
-                        if (dist <= e.AttackRange) { e.State = 2; e.StateTimer = e.Windup; if (e.Telegraph != null) { e.Telegraph.Visible = true; e.Telegraph.Scale = Vector3.One * (e.Phase2 ? 1.6f : 1.0f); } }
-                        e.Visual.Scale = new Vector3(1f + Mathf.Sin(e.Bob * 6f) * 0.05f, 1f - Mathf.Sin(e.Bob * 6f) * 0.03f, 1f);
+                        if (dist <= e.AttackRange && !e.Boss) { e.State = 2; e.StateTimer = e.Windup; if (e.Telegraph != null) { e.Telegraph.Visible = true; e.Telegraph.Scale = Vector3.One; } }
+                        else if (dist <= e.AttackRange && e.Boss) { e.State = 2; e.StateTimer = e.Windup; if (e.Telegraph != null) { e.Telegraph.Visible = true; e.Telegraph.Scale = Vector3.One * (e.Phase2 ? 1.6f : 1.0f); } }
+                        if (e.Boss)
+                        {
+                            // lumbering walk: side-to-side rocking with arm/torso lean, feet stay grounded
+                            float wob = Mathf.Sin(e.Bob * 6.5f);
+                            e.Visual.Scale = Vector3.One;
+                            e.Visual.RotationDegrees = new Vector3(-6f + Mathf.Abs(wob) * 3f, 0f, wob * 7f);
+                            e.Visual.Position = new Vector3(0f, Mathf.Abs(wob) * 0.07f, 0f);
+                        }
+                        else e.Visual.Scale = new Vector3(1f + Mathf.Sin(e.Bob * 6f) * 0.05f, 1f - Mathf.Sin(e.Bob * 6f) * 0.03f, 1f);
                     }
                     break;
-                case 2: // telegraph
+                case 2: // telegraph / wind-up
                     e.StateTimer -= dt;
                     if (e.Telegraph != null) { float k = 1f - Mathf.Clamp(e.StateTimer / e.Windup, 0f, 1f); e.Telegraph.Scale = Vector3.One * Mathf.Lerp(e.Phase2 ? 1.7f : 1.05f, 0.65f, k) * (e.Phase2 ? 1.6f : 1f); }
-                    e.Visual.Scale = new Vector3(1.08f, 0.88f, 1.08f);
+                    if (e.Boss)
+                    {
+                        // boss rears back and raises its arms/body, trembling before the slam
+                        float k = 1f - Mathf.Clamp(e.StateTimer / e.Windup, 0f, 1f);
+                        e.Visual.Scale = Vector3.One * (1f + 0.06f * k);
+                        e.Visual.RotationDegrees = new Vector3(28f * k, 0f, Mathf.Sin(e.Bob * 26f) * 2.2f * k);
+                        e.Visual.Position = new Vector3(0f, 0.34f * k, 0f);
+                    }
+                    else e.Visual.Scale = new Vector3(1.08f, 0.88f, 1.08f);
                     if (e.StateTimer <= 0f)
                     {
                         if (e.Telegraph != null) e.Telegraph.Visible = false;
                         float reach = e.AttackRange + 0.75f + (e.Phase2 ? 0.6f : 0f) + (e.Boss ? 0.8f : 0f);
                         if (dist <= reach) DealPlayerDamage(e.Damage);
                         e.State = 4; e.StateTimer = e.Boss ? 0.7f : 0.45f;
-                        e.Visual.Scale = new Vector3(0.9f, 1.12f, 0.9f);
+                        if (e.Boss)
+                        {
+                            e.Visual.Scale = Vector3.One;
+                            SpawnShockwave(e.Body.GlobalPosition, e.Phase2 ? 5.4f : 3.9f);
+                            if (!_shotBossSlam) { _shotBossSlam = true; SaveShot("12_boss_slam"); }
+                        }
+                        else e.Visual.Scale = new Vector3(0.9f, 1.12f, 0.9f);
                     }
                     break;
                 case 4: // recover
                     e.StateTimer -= dt;
+                    if (e.Boss)
+                    {
+                        // slam: fast whip forward/down from the reared-back wind-up, then settle upright
+                        float tf = 1f - Mathf.Clamp(e.StateTimer / 0.7f, 0f, 1f);
+                        float rot, fwdOffset;
+                        if (tf < 0.2f) { float u = tf / 0.2f; rot = Mathf.Lerp(28f, -54f, u); fwdOffset = Mathf.Lerp(0f, -0.55f, u); }
+                        else { float u = (tf - 0.2f) / 0.8f; float eu = 1f - (1f - u) * (1f - u); rot = Mathf.Lerp(-54f, 0f, eu); fwdOffset = Mathf.Lerp(-0.55f, 0f, eu); }
+                        e.Visual.Scale = Vector3.One;
+                        e.Visual.RotationDegrees = new Vector3(rot, 0f, 0f);
+                        e.Visual.Position = new Vector3(0f, 0f, fwdOffset);
+                    }
                     if (e.StateTimer <= 0f) e.State = 1;
                     break;
             }
@@ -885,8 +1038,10 @@ public partial class Game : Node3D
             return;
         }
         Vector3 d = to.Normalized();
-        PressIf(d.Z > 0.25f, "move_forward"); PressIf(d.Z < -0.25f, "move_back");
-        PressIf(d.X > 0.25f, "move_right"); PressIf(d.X < -0.25f, "move_left");
+        CameraAxes(out Vector3 camFwd, out Vector3 camRight);
+        float ax = d.Dot(camRight), az = d.Dot(camFwd);
+        PressIf(az > 0.25f, "move_forward"); PressIf(az < -0.25f, "move_back");
+        PressIf(ax > 0.25f, "move_right"); PressIf(ax < -0.25f, "move_left");
     }
 
     void BotThink(float dt)

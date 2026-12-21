@@ -121,6 +121,21 @@ def smooth(x):
 def lerp(a, b, t): return a + (b - a) * t
 
 # ------------------------------------------------------------------ clip pose functions
+ARM_DOWN = 64.0  # degrees arms are lowered from the T-pose rest at the side
+
+def arm_rot(t, is_right):
+    """Arm delta in armature space: lower the T-pose arm to the side (RY), then swing it forward/back (RX).
+    The old RXYZ() applied RX before lowering, which only rolled the outstretched arm and left the hero in a T-pose."""
+    swing, lower_extra, yaw = t
+    down = ARM_DOWN + abs(lower_extra)
+    # Blender world: +X is the character's left, -X is the right, so lower left with +RY and right with -RY
+    return (RX(swing) @ RY(down if not is_right else -down)) @ RZ(yaw)
+
+def fore_rot(t, is_right):
+    """Elbow bend forward from the arm's rest line (rest forearm points +X left / -X right in the T-pose)."""
+    bend, ry, rz = t
+    return RZ(bend if not is_right else -bend) @ RX(ry) @ RY(rz)
+
 def make_pose(rig, *, hip_t=(0, 0, 0), hip_rx=0.0, hip_rz=0.0,
               spine=(0, 0, 0), spine1=(0, 0, 0), spine2=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0),
               lsh=(0, 0, 0), larm=(0, 0, 0), lfore=(0, 0, 0), lhand=(0, 0, 0),
@@ -131,8 +146,8 @@ def make_pose(rig, *, hip_t=(0, 0, 0), hip_rx=0.0, hip_rz=0.0,
     Rhip = RXYZ(hip_rx, 0.0, hip_rz) if hip_rot_extra is None else hip_rot_extra
     spec = {"Hips_T": T, "Hips": Rhip,
             "Spine": RXYZ(*spine), "Spine1": RXYZ(*spine1), "Spine2": RXYZ(*spine2), "Neck": RXYZ(*neck), "Head": RXYZ(*head),
-            "LeftShoulder": RXYZ(*lsh), "LeftArm": RXYZ(*larm), "LeftForeArm": RXYZ(*lfore), "LeftHand": RXYZ(*lhand),
-            "RightShoulder": RXYZ(*rsh), "RightArm": RXYZ(*rarm), "RightForeArm": RXYZ(*rfore), "RightHand": RXYZ(*rhand)}
+            "LeftShoulder": RXYZ(*lsh), "LeftArm": arm_rot(larm, False), "LeftForeArm": fore_rot(lfore, False), "LeftHand": RXYZ(*lhand),
+            "RightShoulder": RXYZ(*rsh), "RightArm": arm_rot(rarm, True), "RightForeArm": fore_rot(rfore, True), "RightHand": RXYZ(*rhand)}
     hip_head = rig.head[rig.hips] + T
     for side, key in (("Left", "lfoot"), ("Right", "rfoot")):
         tgt, pitch = (lfoot if side == "Left" else rfoot)

@@ -589,17 +589,21 @@ Pixal3D/MoGe/Pixal3D switch, GGUF loaders.
   25 vertex groups/bones, textures preserved). `blender_animate.py` exported 10 clips (`Idle` 96, `Walk` 24, `Run` 16,
   `Jump` 36, `LightAttack` 20, `Combo` 36, `HeavyAttack` 44, `Roar` 54, `HitReact` 16, `Death` 48 frames @24 fps;
   `stats/hero_rigged_anim_clips.json`). A `Block` clip was added by duplicating `Idle` (`hero_rigged_anim_block.glb`) —
-  it is a stand-in, not bespoke blocking animation.
+  it is a stand-in, not bespoke blocking animation. **Arm-axis fix (after playtest):** the first clips rotated the arms
+  about armature X before lowering (a roll on the T-pose arm), so the hero stayed visually in a T-pose while the legs
+  moved. `make_pose` now lowers the arms to the sides about armature Y (`ARM_DOWN = 64°`) and then swings them about X;
+  elbows bend about Z in the correct direction (see `arm_rot` / `fore_rot` in `scripts/blender_animate.py`).
 - **Stage 10 weapon fit** (`game_blender_weapon_fit.py`, `logs/weapon_fit.log`, `stats/weapon_fit_report.json`):
-  on the rigged animated hero the weapon is parented at the `RightHand` bone, measured against all 10 clips plus a
-  `Guard_synthetic` pose (right arm rotated in-script to point the blade up/forward). **All 9 checks pass**:
-  grip within 2 cm (0.0 m), not mirrored, rest no body contact (0 contacts, 0.17 m gap), clips checked, block clip
-  present, Idle/Walk/Run/Block contact-free, tip above hand in block, tip forward in block, tip forward in attacks.
-  Honest limits: extreme clips still touch/nearly touch the body (per-clip max contacts: Combo 10, LightAttack 8,
-  HitReact 15, Roar 17, Death 17; HeavyAttack and Jump 0) because the copied arm-swing animation was not re-authored
-  for a long blade; the guard pose is synthetic. The unrigged T-pose fit used for the proof-game visual
-  (`stats/weapon_fit_tpose_report.json`, `logs/weapon_fit_tpose.log`) grips at the right hand proxy with 0 body
-  contacts, 0.053 m gap and 0 hero vertices inside the handle.
+  on the rigged animated hero (v2 arm-fix clips) the weapon is parented at the `RightHand` bone, measured against all
+  10 clips plus a `Guard_synthetic` pose (right arm rotated in-script to align the current blade axis to up/forward).
+  **All 9 checks pass**: grip within 2 cm (0.0 m), not mirrored, rest no body contact (0 contacts, 0.32 m gap), clips
+  checked, block clip present, Idle/Walk/Run/Block contact-free, tip above hand in block, tip forward in block, tip
+  forward in attacks. Honest limits: only `HeavyAttack` still touches the body at some frames (max 9 contacts); all
+  other clips (Block, Combo, Death, HitReact, Idle, Jump, LightAttack, Roar, Run, Walk) and `Guard_synthetic` report 0
+  contacts. The guard pose is synthetic. The unrigged T-pose fit (`stats/weapon_fit_tpose_report.json`,
+  `logs/weapon_fit_tpose.log`) remains as the earlier static-hero measurement (0 body contacts, 0.053 m gap). The proof
+  games now use the **rigged, animated combined GLB** (`hero_with_weapon_rigged.glb`, 11 clips incl. `Block` and
+  `HeroWeapon` under `RightHand`) copied to `assets/props/Tavi.glb`.
 - `game_blender_lineup.py` was added and syntax/static-checked but not exercised in the proof run.
 
 ## Godot 4.8 proof game — Lumenwood Grove (C# / mono)
@@ -616,14 +620,35 @@ Pixal3D/MoGe/Pixal3D switch, GGUF loaders.
   for the later automation instead of the live-input tools at the user's request (they were moving the desktop mouse).
 - **Automated self-playing test** (`-- --autoplaytest`, log `logs/autoplaytest_csharp.log`, result
   `stats/playtest_results_csharp.json`): 5 enemies (2 Dewblob, 2 Puffcap, 1 Thornwarden), 13 Lumenbuds collected,
-  5 kills, `GAME_VICTORY time=12.7`, `GAME_DEFEAT time=8.8`, **13/13 PLAYTEST PASS** → `PLAYTEST_ALL_PASS`:
+  5 kills, `GAME_VICTORY time=12.7`, `GAME_DEFEAT time=7.3`, **13/13 PLAYTEST PASS** → `PLAYTEST_ALL_PASS`:
   `start_screenshot`, `encounter_screenshot`, `pickup_collected`, `hero_walk`, `combat_kill`, `walk_path_ok`,
   `boss_awake`, `boss_phase2`, `boss_defeated`, `win_results_screen`, `win_reached_grove_restored`,
   `restart_after_victory_resets`, `loss_restart_resets_encounters`. Bot drives real InputMap actions; test-only
   invulnerability is enabled for the win path and disabled for the loss case (documented in `game/README.md` and the
   results JSON). After the final asset import, both runs passed with **all GLB assets visible** in the screenshots
   (`01_start` through `10_defeat` inspected: Glowbark trees, Garden Fence, Mossrock, Lumenbud, Puffcap, Thornwarden
-  boss, Tavi + fitted sword; results panel “Grove restored” 12.7 s / 5 creatures / 13 Lumenbuds; defeat panel).
+  boss, Tavi + fitted sword; results panel “Grove restored” 12.7 s / 5 creatures / 13 Lumenbuds; defeat panel). Extra
+  proof shots `11_hero_attack.png` and `12_boss_slam.png` capture the first hero attack and the boss slam/shockwave.
+- **Playtest fixes (after the first interactive run):**
+  - *WASD / facing:* movement is now camera-relative (`CameraAxes`: screen-right = camera basis X, forward =
+    camera forward projected on XZ), which corrects the inverted A/D from the fixed +X mapping; the hero faces the
+    movement direction with the imported GLB front (+Z) using `rotation.y = atan2(facing.x, facing.z)` (previously
+    the T-pose model was rotated 180° backwards). The bot converts its world target direction into the same camera
+    axes, so the autoplaytest still passes.
+  - *T-pose / walking / sword:* the game now loads the rigged animated `Tavi.glb` (combined `hero_with_weapon_rigged.glb`
+    with the weapon under `RightHand`); an `AnimationPlayer` is found in `BuildPlayer` (log line `HERO_ANIM clips=Block,
+    Combo,Death,HeavyAttack,HitReact,Idle,Jump,LightAttack,Roar,Run,Walk`) and `AnimatePlayer` drives `Idle`/`Run`
+    (2.4×)/`Jump`/`Block`/`LightAttack`/`HeavyAttack`/`Death` (attack clips speed-fit to hit timings). The previous
+    artificial visual bob and static T-pose GLB are gone; the lowered-arm animation fix puts the sword in the hand at
+    the side rather than beside the head. Screenshots `01_start`, `04_hero_walk`, `05_encounter`, `07_boss_phase1`,
+    `08_boss_phase2`, `10_defeat` inspected: boots on the ground, arms down, sword in right hand.
+  - *Grounding:* the terrain GLB top is at `y = 0.6` but the old floor collider/props/enemies were at `y = 0`.
+    `GroundY = 0.6f` now positions the floor collider top, player start, GLB props, pickups, enemies and boss on the
+    terrain surface; the boss's feet sit on the grass (previously sunk ~0.5 m) and the hero is no longer buried.
+  - *Boss attacks:* no longer only squash/stretch. The Thornwarden now rears back and trembles during wind-up
+    (state 2), whips forward/down into a slam on the strike, and spawns an expanding orange shockwave ring on the
+    ground (`SpawnShockwave`/`UpdateShockwaves`); while pursuing it rocks side-to-side with a lumbering gait.
+    `08_boss_phase2.png` and `12_boss_slam.png` inspected.
 - Level built from `layout_manifest.json`; gameplay numbers match the template (100 HP, 0.6 s protection, 0.25 block,
   0.35/0.35/0.55 s combo, Dewblob 40 HP, Puffcap 55 HP, boss 220 HP + phase 2 ×1.35 below 50%). Static props get
   collision volumes sized from the manifest (Mossrock convex hull, Glowbark cylinder trunk, MossyHut/GardenFence boxes).
@@ -638,9 +663,9 @@ port of `Game.cs`** (same layout, all 10 GLB assets + terrain, static prop colli
 block, enemy states, boss phases + telegraph, pickups magnet/drops, HUD, results/defeat panels, restart, and the same
 13-check `--autoplaytest` bot). Godot 4.8 standard (`4.8.stable.official.6b1d9928d`) final run
 (`logs/autoplaytest_gdscript.log`, exit 0): `GAME_READY state=Playing enemies=5 autoplay=true language=GDScript
-edition=standard` → **13/13 PLAYTEST PASS** → `PLAYTEST_ALL_PASS`, `GAME_VICTORY time=12.7`, `GAME_DEFEAT time=9.0`
+edition=standard` → **13/13 PLAYTEST PASS** → `PLAYTEST_ALL_PASS`, `GAME_VICTORY time=12.7`, `GAME_DEFEAT time=7.7`
 (`stats/playtest_results_gdscript.json`); screenshots in `previews/game_standard/` inspected and matching the C# proof
-(all GLB props + hero visible, muted path). Editor/MCP proof (`logs/mcp_standard_tools.json`): 208 tools;
+(all GLB props + hero visible, muted path, animated rigged hero with arms down / sword in hand). Editor/MCP proof (`logs/mcp_standard_tools.json`): 208 tools;
 `get_project_info` → “Lumenwood Grove GD”, 4.8-stable; `play_scene`; `get_game_node_properties` before z=-8.0 →
 `simulate_action move_forward` → z=-4.03; screenshot `user://mcp_play.png`; `stop_scene`.
 
@@ -662,13 +687,12 @@ edition=standard` → **13/13 PLAYTEST PASS** → `PLAYTEST_ALL_PASS`, `GAME_VIC
 
 ## Still-open / honest limits (GodotGamePipeline)
 
-- The proof game hero is a static T-pose GLB (cleaned hero + fitted Lumenbrand combined by `game_blender_weapon_fit.py`);
-  the 25-bone rig and 10+1 animation clips are generated and measured by the pipeline but not played inside this compact
-  proof scene. The `Block` clip is a duplicate of `Idle` and the guard pose used for the fit check is synthetic; extreme
-  attack/hit/death clips still bring the long blade near the body (contact counts reported in `weapon_fit_report.json`).
+- The proof game now plays the rigged/animated hero GLB (`hero_with_weapon_rigged.glb`) with live `AnimationPlayer`
+  clips; the `Block` clip is a duplicate of `Idle` (stand-in) and the guard pose used for the fit check is synthetic.
+  Only `HeavyAttack` still brings the long blade into body contact (max 9 contacts); all other clips report 0.
 - `game_blender_lineup.py` was added and static-checked but not exercised in the proof run; the optional Blender-MCP
   hand-built terrain variant was not used (scripted slab with tuned vertex colours is the proof terrain).
 - Only the cozy_forest_action preset was exercised end-to-end; the other two presets (`arena_wave`, `moonlit_exploration`)
   and the blank template pass schema/prompt validation only.
-- Audio/music, skeletal animation playback in-engine and export builds were out of scope like the reference pipeline.
+- Audio/music and export builds were out of scope like the reference pipeline.
 - `Trellis2UpsampleStage` stays at 1024 (reference note: 1536 can hang large props).

@@ -63,20 +63,33 @@ Godot MCP Pro tools (through `scripts/game_godot_mcp.py`, an MCP stdio client, n
   BakeForger normal → unwrap → bake) and cleaned by `game_blender_cleanup.py` into `assets/props/*.glb` with 1 material
   each, bottom-centre pivot and template height / triangle budget.
 - Hero: Qwen Image 2.1 hero design → Qwen-Edit-2511 T-pose → TRELLIS.2 core low-poly `Tavi` (19,998 tris, 1.2 m) +
-  `Lumenbrand` weapon (1,498 tris, 0.62 m). The rigged path additionally ran SkinTokens `09_rig` (25 bones), the 10
-  clips from `blender_animate.py` + a `Block` clip (duplicated from Idle), and `game_blender_weapon_fit.py` measured the
-  weapon fit on the rigged animation (9/9 checks pass; `Guard_synthetic` pose added in-script; extreme clips
-  Combo/LightAttack/HitReact/Roar/Death still show blade-body proximity — reported honestly in
-  `stats/weapon_fit_report.json`). The proof game uses the unrigged T-pose `Tavi.glb` = cleaned hero + fitted weapon
-  (grip within 2 cm, 0 body contacts, 0 hero vertices inside handle, `stats/weapon_fit_tpose_report.json`); skeletal
-  animation clips are produced and validated by the pipeline but are not played by this compact proof scene.
+  `Lumenbrand` weapon (1,498 tris, 0.62 m). SkinTokens `09_rig` (25 bones), the 10 clips from `blender_animate.py` +
+  a `Block` clip (duplicated from Idle), and `game_blender_weapon_fit.py` attached the weapon at the `RightHand` bone
+  (9/9 rigged fit checks pass; `Guard_synthetic` pose added in-script; only HeavyAttack still shows blade-body contact
+  on some frames — reported in `stats/weapon_fit_report.json`). The proof game loads the rigged, animated combined GLB
+  `Tavi.glb` (`hero_with_weapon_rigged.glb`): its `AnimationPlayer` drives Idle / Run / Jump / Block / LightAttack /
+  HeavyAttack / Death, `AnimatePlayer` speeds attack clips to the combo timings, and the sword stays in the hero's
+  right hand. `blender_animate.py` lowers the T-pose arms to the sides before swinging them (`arm_rot`/`fore_rot`),
+  fixing the earlier arms-out T-pose look.
+
+## Gameplay fixes from playtesting
+
+- WASD is camera-relative: W/S map to the camera forward direction projected on XZ, A/D to the camera right vector
+  (the old fixed +X mapping mirrored A/D because the chase camera looks along +Z). The hero faces its movement
+  direction with the imported glTF front (+Z): `rotation.y = atan2(facing.x, facing.z)`.
+- Ground level: the terrain GLB top is at y = 0.6 m (`GroundY`); the floor collider top, player start, props, pickups,
+  enemies and boss are all placed on that surface, so the hero and Thornwarden stand on the grass instead of sinking.
+- Boss attacks: the Thornwarden rears back and trembles during wind-up, whips forward/down into a slam with an
+  expanding shockwave ring (`SpawnShockwave` / `UpdateShockwaves`), and rocks side-to-side while pursuing; it no longer
+  only bounces in place via scale squashes.
 
 ## Known limits (this proof run)
 
-- The proof hero is static (T-pose GLB with the weapon fitted); the skeletal animation clips are exported separately.
+- The hero's `Block` animation is a duplicated `Idle` (stand-in probe), and the guard pose used by the fit check is
+  synthetic; HeavyAttack still brings the long blade into body contact on some frames (9 max), all other clips 0.
 - Terrain is the scripted bevelled slab with vertex colours; path colour in the preset/template was tuned (`#8f8778`)
   after the first proof render came out too orange under Godot's GL Compatibility lighting (`FLOAT_COLOR` linear vertex
   colours). Blender-MCP hand-built terrain was not used.
 - Automated playtest uses in-game InputMap actions (`Input.ActionPress` / `Input.action_press`) rather than OS-level
   input; the MCP `simulate_action` path is separately proven with a live movement check through the stdio MCP client.
-- Audio/music, animation playback and export builds were out of scope (same as the reference Kimi pipeline).
+- Audio/music and export builds were out of scope (same as the reference Kimi pipeline).

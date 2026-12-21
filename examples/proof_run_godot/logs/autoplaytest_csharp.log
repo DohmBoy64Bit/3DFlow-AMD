@@ -1,6 +1,7 @@
 Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
 OpenGL API 3.3.0 Core Profile Context 26.8.1.260810 - Compatibility - Using Device: ATI Technologies Inc. - AMD  Radeon RX 7800 XT
 
+HERO_ANIM clips=Block,Combo,Death,HeavyAttack,HitReact,Idle,Jump,LightAttack,Roar,Run,Walk
 GAME_READY state=Playing enemies=5 autoplay=True
 PLAYTEST PASS start_screenshot
 PLAYTEST PASS encounter_screenshot
@@ -31,6 +32,6 @@ PLAYTEST PASS win_results_screen
 PLAYTEST PASS win_reached_grove_restored
 PLAYTEST PASS restart_after_victory_resets
 PICKUP_COLLECTED total=1
-GAME_DEFEAT time=8.8 deaths=1
+GAME_DEFEAT time=7.3 deaths=1
 PLAYTEST PASS loss_restart_resets_encounters
 PLAYTEST_ALL_PASS

@@ -22,6 +22,7 @@ const CAM_HEIGHT := 2.4
 const CAM_FOV := 50.0
 const LOOK_AHEAD := 1.0
 const PICKUP_MAGNET := 3.0
+const GROUND_Y := 0.6 # top surface of terrain.glb slab (matches template terrain height 0.6 m)
 
 var state := "playing" # playing / victory / defeat
 var layout: Dictionary = {}
@@ -36,6 +37,11 @@ var enemies: Array = []
 var boss: Dictionary = {}
 var pickups: Array = []
 var dynamic_nodes: Array = []
+var shockwaves: Array = []
+var hero_anim: AnimationPlayer = null
+var hero_clip := ""
+var hero_attack_clip := "LightAttack"
+var hero_attack_speed := 1.0
 
 var hp_bar: ProgressBar
 var hp_label: Label
@@ -211,7 +217,7 @@ func build_terrain() -> void:
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(39.4, 1.0, 39.4)
 	cs.shape = shape
-	cs.position = Vector3(0, -0.5, 0)
+	cs.position = Vector3(0, GROUND_Y - 0.5, 0) # floor top at terrain surface y = GROUND_Y
 	floor_body.add_child(cs)
 	add_child(floor_body)
 	for w in [[Vector3(0, 1.5, -19.8), Vector3(40, 3, 0.5)], [Vector3(0, 1.5, 19.8), Vector3(40, 3, 0.5)],
@@ -219,7 +225,7 @@ func build_terrain() -> void:
 		add_wall(w[0], w[1])
 	for i in 8:
 		var ang := i * TAU / 8.0
-		add_child(prim(box(Vector3(1.1, 0.5, 0.7)), Vector3(cos(ang) * 5.0, 0.25, 10.5 + sin(ang) * 5.0), make_mat(Color(0.56, 0.57, 0.52))))
+		add_child(prim(box(Vector3(1.1, 0.5, 0.7)), Vector3(cos(ang) * 5.0, GROUND_Y + 0.25, 10.5 + sin(ang) * 5.0), make_mat(Color(0.56, 0.57, 0.52))))
 
 func add_wall(pos: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
@@ -249,6 +255,7 @@ func build_props() -> void:
 		props = [{"asset": "MossyHut", "position": [-5.5, 0.0, -15.5], "rotation_y_deg": 18.0, "scale": 1.0}]
 	for p in props:
 		var pos := v3(p.get("position"))
+		pos.y += GROUND_Y # layout positions are relative to the terrain slab top
 		var asset: String = str(p.get("asset", ""))
 		var rot := float(p.get("rotation_y_deg", 0.0))
 		var sc := float(p.get("scale", 1.0))
@@ -306,6 +313,7 @@ func build_player() -> void:
 	var start := v3(layout.get("player_start"), 0.65)
 	if not layout.has("player_start"):
 		start = Vector3(0, 0.65, -14.0)
+	start.y = GROUND_Y + 0.65
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.position = start
@@ -320,8 +328,19 @@ func build_player() -> void:
 	player.add_child(player_visual)
 	var glb := try_load_glb("res://assets/props/Tavi.glb")
 	if glb != null:
-		glb.position = Vector3(0, -0.57, 0)
+		# rigged animated hero GLB has its origin at the feet (1.2 m tall); capsule bottom is at -0.575
+		glb.position = Vector3(0, -0.575, 0)
 		player_visual.add_child(glb)
+		hero_anim = glb.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if hero_anim != null:
+			print("HERO_ANIM clips=%s" % ",".join(hero_anim.get_animation_list()))
+			for loop_clip in ["Idle", "Walk", "Run", "Block"]:
+				var a = hero_anim.get_animation(loop_clip)
+				if a != null:
+					a.loop_mode = Animation.LOOP_LINEAR
+			play_hero_anim("Idle", 1.0, true)
+		else:
+			push_warning("Tavi.glb has no AnimationPlayer; hero will stay in rest pose")
 	else:
 		player_visual.add_child(prim(sphere(0.30, 0.78, 10, 4), Vector3(0, 0.08, 0), make_mat(Color(0.92, 0.86, 0.68)), 1.0, 1.0, 1.0))
 		player_visual.add_child(prim(sphere(0.30, 0.58, 10, 6), Vector3(0, 0.30, 0), make_mat(Color(0.30, 0.52, 0.24))))
@@ -334,6 +353,44 @@ func build_player() -> void:
 		player_visual.add_child(blade)
 	add_child(player)
 	facing = Vector3(0, 0, 1)
+
+func play_hero_anim(clip_name: String, speed := 1.0, restart := false) -> void:
+	if hero_anim == null or not hero_anim.has_animation(clip_name):
+		return
+	var key := "%s|%d" % [clip_name, int(round(speed * 100.0))]
+	if not restart and hero_clip == key and hero_anim.is_playing():
+		return
+	if restart or not hero_anim.is_playing() or hero_clip != key:
+		hero_anim.play(clip_name, 0.1)
+	hero_anim.speed_scale = maxf(0.05, speed)
+	hero_clip = key
+
+func animate_player(dir: Vector3, is_blocking: bool) -> void:
+	if hero_anim == null:
+		return
+	if attack_timer > 0.0:
+		play_hero_anim(hero_attack_clip, hero_attack_speed)
+		return
+	if not player.is_on_floor() and player.velocity.y > 0.1:
+		play_hero_anim("Jump", 1.5)
+		return
+	if is_blocking:
+		play_hero_anim("Block", 1.0)
+		return
+	if dir.length_squared() > 0.01:
+		play_hero_anim("Run", 2.4)
+		return
+	play_hero_anim("Idle", 1.0)
+
+func camera_fwd() -> Vector3:
+	var f := -camera.global_transform.basis.z
+	f.y = 0.0
+	return f.normalized() if f.length_squared() > 1e-5 else Vector3(0, 0, 1)
+
+func camera_right() -> Vector3:
+	var r := camera.global_transform.basis.x
+	r.y = 0.0
+	return r.normalized() if r.length_squared() > 1e-5 else Vector3(1, 0, 0)
 
 func build_camera() -> void:
 	camera = Camera3D.new()
@@ -438,15 +495,17 @@ func spawn_encounters() -> void:
 	var plist = layout.get("pickups", [])
 	if plist is Array:
 		for p in plist:
-			spawn_pickup(v3(p) + Vector3(0, 0.55, 0), false)
+			var pp := v3(p)
+			spawn_pickup(Vector3(pp.x, GROUND_Y + 0.55, pp.z), false)
 	if pickups.is_empty():
-		spawn_pickup(Vector3(-0.8, 0.55, -9), false)
-		spawn_pickup(Vector3(1.0, 0.55, -4), false)
+		spawn_pickup(Vector3(-0.8, GROUND_Y + 0.55, -9), false)
+		spawn_pickup(Vector3(1.0, GROUND_Y + 0.55, -4), false)
 
 func spawn_enemy(kind: String, pos: Vector3, is_boss: bool) -> Dictionary:
 	var body := CharacterBody3D.new()
 	body.name = "Boss" if is_boss else "Enemy_" + kind
-	body.position = pos + Vector3(0, 0.05 if is_boss else 0.0, 0)
+	# all enemy GLBs have their origin at the feet: put the body root on the terrain surface
+	body.position = Vector3(pos.x, GROUND_Y + pos.y, pos.z)
 	var cs := CollisionShape3D.new()
 	var sph := SphereShape3D.new()
 	sph.radius = 1.1 if is_boss else 0.42
@@ -511,7 +570,7 @@ func spawn_pickup(pos: Vector3, from_drop: bool) -> void:
 
 func spawn_drops(pos: Vector3) -> void:
 	for i in 2:
-		spawn_pickup(Vector3(pos.x + (-0.7 if i == 0 else 0.7), 0.55, pos.z + (0.3 if i == 0 else -0.2)), true)
+		spawn_pickup(Vector3(pos.x + (-0.7 if i == 0 else 0.7), GROUND_Y + 0.55, pos.z + (0.3 if i == 0 else -0.2)), true)
 
 func restart_run() -> void:
 	state = "playing"
@@ -520,9 +579,17 @@ func restart_run() -> void:
 	var start := v3(layout.get("player_start"), 0.65)
 	if not layout.has("player_start"):
 		start = Vector3(0, 0.65, -14.0)
+	start.y = GROUND_Y + 0.65
 	player.position = start
 	player.velocity = Vector3.ZERO
 	facing = Vector3(0, 0, 1)
+	player.rotation = Vector3(0, atan2(facing.x, facing.z), 0)
+	hero_clip = ""
+	play_hero_anim("Idle", 1.0, true)
+	for w in shockwaves:
+		if is_instance_valid(w["mesh"]):
+			w["mesh"].queue_free()
+	shockwaves.clear()
 	spawn_encounters()
 	update_hud()
 
@@ -541,6 +608,7 @@ func press_if(on: bool, action: String) -> void:
 
 # ----------------------------------------------------------------------------- main loop
 func _physics_process(delta: float) -> void:
+	update_shockwaves(delta)
 	if autoplay and not test_done:
 		bot_think(delta)
 	if state == "playing":
@@ -570,13 +638,15 @@ func update_player(dt: float) -> void:
 		combo_index = 0
 	var ax := Input.get_axis("move_left", "move_right")
 	var az := Input.get_axis("move_back", "move_forward")
-	var dir := Vector3(ax, 0, az)
+	# camera-relative movement: screen up = camera forward, screen right = camera right
+	var dir := camera_right() * ax + camera_fwd() * az
 	if dir.length_squared() > 1.0:
 		dir = dir.normalized()
 	last_move_dir = dir
 	if dir.length_squared() > 0.01 and attack_timer <= 0.0:
 		facing = dir.normalized()
-	player.rotation = Vector3(0, atan2(-facing.x, -facing.z), 0)
+	# Tavi's imported GLB front is +Z, so rotation.y = atan2(facing.x, facing.z) faces movement
+	player.rotation = Vector3(0, atan2(facing.x, facing.z), 0)
 	blocking = Input.is_action_pressed("block") and attack_timer <= 0.0
 	var vel := player.velocity
 	var speed := MOVE_SPEED * (0.55 if blocking else 1.0)
@@ -594,6 +664,14 @@ func update_player(dt: float) -> void:
 		var dur: float = [ATTACK1, ATTACK2, ATTACK3][combo_index]
 		attack_timer = dur
 		attack_cooldown = dur + 0.06
+		# animation: combo 1-2 use LightAttack, combo 3 uses HeavyAttack; fit clip to hit timing
+		hero_attack_clip = "HeavyAttack" if combo_index >= 2 else "LightAttack"
+		var clip_len: float = 0.0
+		if hero_anim != null and hero_anim.has_animation(hero_attack_clip):
+			clip_len = hero_anim.get_animation(hero_attack_clip).length
+		hero_attack_speed = clip_len / dur if clip_len > 0.01 else 1.0
+		if hero_anim != null:
+			play_hero_anim(hero_attack_clip, hero_attack_speed, true)
 		var dmg: float = [26.0, 30.0, 40.0][combo_index]
 		apply_player_hit(dmg, 2.35)
 		combo_index = 0 if combo_index >= 2 else combo_index + 1
@@ -606,8 +684,7 @@ func update_player(dt: float) -> void:
 	else:
 		if blade != null:
 			blade.rotation_degrees = Vector3(0, 0, 12)
-	var moving := 1.0 if dir.length_squared() > 0.01 else 0.3
-	player_visual.position = Vector3(0, sin(run_time * 10.0) * 0.025 * moving, 0)
+	animate_player(dir, blocking)
 
 func apply_player_hit(base_dmg: float, reach: float) -> void:
 	var origin := player.global_position
@@ -664,10 +741,51 @@ func deal_player_damage(dmg: float) -> void:
 	invuln = HIT_PROTECTION
 	if hp <= 0.0:
 		hp = 0.0; state = "defeat"; defeat_timer = 1.3; deaths += 1
+		play_hero_anim("Death", 1.3, true)
 		release_bot_actions()
 		save_shot("10_defeat")
 		show_panel("Defeated", "The grove fades...\nTime %.1fs · creatures %d · Lumenbuds %d\nRestarting..." % [run_time, kills, collected])
 		print("GAME_DEFEAT time=%.1f deaths=%d" % [run_time, deaths])
+
+func spawn_shockwave(pos: Vector3, max_scale: float) -> void:
+	var mat := make_mat(Color(1, 0.55, 0.16, 0.92), 0.35, 0.0, Color(1, 0.45, 0.12))
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.82
+	torus.outer_radius = 1.0
+	torus.rings = 32
+	torus.ring_segments = 8
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = torus
+	mesh.material_override = mat
+	mesh.position = Vector3(pos.x, GROUND_Y + 0.08, pos.z)
+	mesh.scale = Vector3.ONE * (max_scale * 0.25)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+	shockwaves.append({"mesh": mesh, "mat": mat, "age": 0.0, "dur": 0.55, "max_scale": max_scale})
+
+func update_shockwaves(dt: float) -> void:
+	for i in range(shockwaves.size() - 1, -1, -1):
+		var w: Dictionary = shockwaves[i]
+		var mesh: MeshInstance3D = w["mesh"]
+		if not is_instance_valid(mesh):
+			shockwaves.remove_at(i)
+			continue
+		w["age"] = float(w["age"]) + dt
+		var t: float = clampf(float(w["age"]) / float(w["dur"]), 0.0, 1.0)
+		var e: float = 1.0 - (1.0 - t) * (1.0 - t)
+		mesh.scale = Vector3.ONE * lerpf(float(w["max_scale"]) * 0.25, float(w["max_scale"]), e)
+		var mat: StandardMaterial3D = w["mat"]
+		var c := mat.albedo_color
+		c.a = pow(1.0 - t, 1.4)
+		mat.albedo_color = c
+		var em := mat.emission
+		em.a = c.a
+		mat.emission = em
+		if t >= 1.0:
+			mesh.queue_free()
+			shockwaves.remove_at(i)
 
 func update_enemies(dt: float) -> void:
 	var ppos := player.global_position
@@ -691,7 +809,7 @@ func update_enemies(dt: float) -> void:
 		var dist := to.length()
 		var dir := to / dist if dist > 0.001 else Vector3.ZERO
 		if e["kind"] == "Puffcap" and (int(e["state"]) == 0 or int(e["state"]) == 1):
-			body.global_position = Vector3(pos.x, abs(sin(float(e["bob"]) * 5.0)) * 0.28, pos.z)
+			body.global_position = Vector3(pos.x, GROUND_Y + abs(sin(float(e["bob"]) * 5.0)) * 0.28, pos.z)
 		if e["boss"]:
 			if not e["awake"]:
 				if ppos.z >= boss_trigger_z:
@@ -700,7 +818,10 @@ func update_enemies(dt: float) -> void:
 					save_shot("07_boss_phase1")
 					print("BOSS_AWAKE")
 				else:
-					vis.scale = Vector3.ONE * (1.0 + sin(float(e["bob"]) * 1.6) * 0.02)
+					# dormant boss: light sway on the ground, no sinking or scale bouncing
+					vis.scale = Vector3.ONE
+					vis.rotation_degrees = Vector3(0, 0, sin(float(e["bob"]) * 0.9) * 2.0)
+					vis.position = Vector3.ZERO
 					continue
 			if not e["phase2"] and float(e["hp"]) <= float(e["max_hp"]) * BOSS_PHASE2_FRAC:
 				e["phase2"] = true
@@ -715,7 +836,12 @@ func update_enemies(dt: float) -> void:
 			vis.scale = Vector3.ONE * (1.0 + float(e["flash"]) * 1.6)
 		var st := int(e["state"])
 		if st == 0:
-			vis.scale = Vector3.ONE * (1.0 + sin(float(e["bob"]) * 2.2) * 0.04)
+			if e["boss"]:
+				vis.scale = Vector3.ONE
+				vis.rotation_degrees = Vector3(0, 0, sin(float(e["bob"]) * 1.1) * 2.5)
+				vis.position = Vector3(0, sin(float(e["bob"]) * 1.4) * 0.03, 0)
+			else:
+				vis.scale = Vector3.ONE * (1.0 + sin(float(e["bob"]) * 2.2) * 0.04)
 			if e["aggro"] and not e["boss"]:
 				e["state"] = 1
 		elif st == 1:
@@ -724,21 +850,35 @@ func update_enemies(dt: float) -> void:
 				var step := dir * sp * dt
 				var nx := clampf(pos.x + step.x, -18.5, 18.5)
 				var nz := clampf(pos.z + step.z, -18.5, 18.5)
-				var ny := 0.0 if e["boss"] else (body.global_position.y if e["kind"] == "Puffcap" else 0.0)
+				var ny: float = pos.y if e["kind"] == "Puffcap" else GROUND_Y
 				body.global_position = Vector3(nx, ny, nz)
 			if dist <= float(e["attack_range"]):
 				e["state"] = 2; e["timer"] = float(e["windup"])
 				if e["telegraph"] != null:
 					e["telegraph"].visible = true
 					e["telegraph"].scale = Vector3.ONE * (1.6 if e["phase2"] else 1.0)
-			vis.scale = Vector3(1.0 + sin(float(e["bob"]) * 6.0) * 0.05, 1.0 - sin(float(e["bob"]) * 6.0) * 0.03, 1.0)
+			if e["boss"]:
+				# lumbering walk: side-to-side rocking with arm/torso lean, feet stay grounded
+				var wob := sin(float(e["bob"]) * 6.5)
+				vis.scale = Vector3.ONE
+				vis.rotation_degrees = Vector3(-6.0 + abs(wob) * 3.0, 0, wob * 7.0)
+				vis.position = Vector3(0, abs(wob) * 0.07, 0)
+			else:
+				vis.scale = Vector3(1.0 + sin(float(e["bob"]) * 6.0) * 0.05, 1.0 - sin(float(e["bob"]) * 6.0) * 0.03, 1.0)
 		elif st == 2:
 			e["timer"] = float(e["timer"]) - dt
 			if e["telegraph"] != null:
 				var k := 1.0 - clampf(float(e["timer"]) / float(e["windup"]), 0.0, 1.0)
 				var base_s := 1.7 if e["phase2"] else 1.05
 				e["telegraph"].scale = Vector3.ONE * lerpf(base_s, 0.65, k) * (1.6 if e["phase2"] else 1.0)
-			vis.scale = Vector3(1.08, 0.88, 1.08)
+			if e["boss"]:
+				# boss rears back and raises its body, trembling before the slam
+				var kb := 1.0 - clampf(float(e["timer"]) / float(e["windup"]), 0.0, 1.0)
+				vis.scale = Vector3.ONE * (1.0 + 0.06 * kb)
+				vis.rotation_degrees = Vector3(28.0 * kb, 0, sin(float(e["bob"]) * 26.0) * 2.2 * kb)
+				vis.position = Vector3(0, 0.34 * kb, 0)
+			else:
+				vis.scale = Vector3(1.08, 0.88, 1.08)
 			if float(e["timer"]) <= 0.0:
 				if e["telegraph"] != null:
 					e["telegraph"].visible = false
@@ -746,9 +886,30 @@ func update_enemies(dt: float) -> void:
 				if dist <= reach:
 					deal_player_damage(float(e["damage"]))
 				e["state"] = 4; e["timer"] = 0.7 if e["boss"] else 0.45
-				vis.scale = Vector3(0.9, 1.12, 0.9)
+				if e["boss"]:
+					vis.scale = Vector3.ONE
+					spawn_shockwave(body.global_position, 5.4 if e["phase2"] else 3.9)
+				else:
+					vis.scale = Vector3(0.9, 1.12, 0.9)
 		elif st == 4:
 			e["timer"] = float(e["timer"]) - dt
+			if e["boss"]:
+				# slam: fast whip forward/down from the reared-back wind-up, then settle upright
+				var tf := 1.0 - clampf(float(e["timer"]) / 0.7, 0.0, 1.0)
+				var rot := 0.0
+				var fwd_off := 0.0
+				if tf < 0.2:
+					var u := tf / 0.2
+					rot = lerpf(28.0, -54.0, u)
+					fwd_off = lerpf(0.0, -0.55, u)
+				else:
+					var u2 := (tf - 0.2) / 0.8
+					var eu := 1.0 - (1.0 - u2) * (1.0 - u2)
+					rot = lerpf(-54.0, 0.0, eu)
+					fwd_off = lerpf(-0.55, 0.0, eu)
+				vis.scale = Vector3.ONE
+				vis.rotation_degrees = Vector3(rot, 0, 0)
+				vis.position = Vector3(0, 0, fwd_off)
 			if float(e["timer"]) <= 0.0:
 				e["state"] = 1
 
@@ -830,8 +991,10 @@ func bot_move_toward(target: Vector3, stop: bool) -> void:
 		press_if(false, "move_forward"); press_if(false, "move_back"); press_if(false, "move_left"); press_if(false, "move_right")
 		return
 	var d := to.normalized()
-	press_if(d.z > 0.25, "move_forward"); press_if(d.z < -0.25, "move_back")
-	press_if(d.x > 0.25, "move_right"); press_if(d.x < -0.25, "move_left")
+	var ax := d.dot(camera_right())
+	var az := d.dot(camera_fwd())
+	press_if(az > 0.25, "move_forward"); press_if(az < -0.25, "move_back")
+	press_if(ax > 0.25, "move_right"); press_if(ax < -0.25, "move_left")
 
 func bot_think(dt: float) -> void:
 	if not test_won:

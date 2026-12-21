@@ -180,12 +180,14 @@ See [`PROOF.md`](PROOF.md) § *GodotGamePipeline module* and [`examples/proof_ru
 the four laid-out workflows (all `overlaps=0 outside=0 titleOverflow=0`); **all eight preset assets** generated through
 ComfyUI (TRELLIS.2 + UltraTex core or Modular) and cleaned into GLBs; hero Tavi + Lumenbrand weapon generated, rigged
 (SkinTokens), animated (10 clips + Block stand-in) and measured with the stage-10 weapon-fit script (9/9 rigged checks,
-T-pose fit 0 body contacts); the **Lumenwood Grove** proof game in Godot 4.8 C# (mono) **and** a full-parity
-GDScript/standard port, both passing the **13/13 autoplaytest** with every GLB asset visible (screenshots inspected);
-MCP tool calls via the stdio helper (`get_project_info`, `build_csharp` 0 errors 0 warnings, `play_scene`, input
-simulation, screenshot, runtime properties); Blender-MCP cleanup of Dewblob; and an optional Mr. Mak Desktop source
-build (exe + NSIS installer). Remaining limits (static T-pose hero in the proof scene, synthetic guard pose, extreme
-weapon-fit clip contacts, lineup script unexercised, Mr. Mak GUI not launched) are listed in `PROOF.md`.
+T-pose fit 0 body contacts, only HeavyAttack blade contacts 9); the **Lumenwood Grove** proof game in Godot 4.8 C#
+(mono) **and** a full-parity GDScript/standard port, both playing the rigged/animated hero (`AnimationPlayer`: Idle,
+Run, Jump, LightAttack, HeavyAttack, Block, Death) with camera-relative WASD, terrain-top grounding and a rearing/
+slamming Thornwarden boss with shockwave, and both passing the **13/13 autoplaytest** with every GLB asset visible
+(screenshots inspected); MCP tool calls via the stdio helper (`get_project_info`, `build_csharp` 0 errors 0 warnings,
+`play_scene`, input simulation, screenshot, runtime properties); Blender-MCP cleanup of Dewblob; and an optional
+Mr. Mak Desktop source build (exe + NSIS installer). Remaining limits (Block Idle-copy stand-in / synthetic guard
+pose, HeavyAttack blade contacts, lineup script unexercised, Mr. Mak GUI not launched) are listed in `PROOF.md`.
 
 After regenerating any `game/assets/**/*.glb`, run Godot's importer before playing
 (`Godot_... --headless --path <game> --import`); running the game directly does not re-import changed GLBs.

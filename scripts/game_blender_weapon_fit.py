@@ -282,7 +282,10 @@ def main():
                 pb.matrix_basis = Matrix.Identity(4)
             bpy.context.view_layer.update()
             want_guard = Vector((-0.1, -0.45, 0.89)).normalized()
-            delta = target_dir.rotation_difference(want_guard).to_matrix().to_4x4()
+            dg0 = bpy.context.evaluated_depsgraph_get()
+            wev0 = weapon.evaluated_get(dg0)
+            cur_axis0 = (wev0.matrix_world.to_3x3() @ wm["tip_dir"]).normalized()
+            delta = cur_axis0.rotation_difference(want_guard).to_matrix().to_4x4()
             head = arm_bone.matrix.translation.copy()
             arm_bone.matrix = Matrix.Translation(head) @ delta @ Matrix.Translation(-head) @ arm_bone.matrix
             bpy.context.view_layer.update()
