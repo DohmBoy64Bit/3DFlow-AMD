@@ -658,6 +658,15 @@ Pixal3D/MoGe/Pixal3D switch, GGUF loaders.
     straight W hit the collision box while the visual gap looked open. Prop colliders now take the prop yaw, and the
     fence layout was widened to x = -3.95 / -1.85 / +2.15 / +4.25 (~1.9 m visual gate, ~1.5 m collision corridor).
     `01_start.png` inspected: the gate is visibly wider with the hero centred in it.
+  - *Duplicate colliders / enemy count / idles (second human test):* Godot's glTF importer turns `<Name>-colonly`
+    helpers into hidden `StaticBody3D` nodes with renamed nodes, so the old removal-by-name left full-bounds invisible
+    collision duplicates on every prop/terrain (sticking out beyond visible meshes). `RemoveCollisionHelpers` now
+    strips imported `StaticBody3D` children too; a headless scene dump confirms only the terrain collision box, 4 map
+    edge walls and the tight PropCollision boxes remain (all inside visible geometry). All four regular enemies plus
+    the boss are spawned (`2 Dewblob, 2 Puffcap, 1 Thornwarden`); each now has a billboarded `Label3D` name tag and a
+    Label3D label check passes `01_start.png`. Idle motion no longer uses a plain sine back-and-forth: `BossIdlePose`
+    is a 7.5 s keyed weight-shift/breath with holds, Dewblob uses keyed squash/breathe with holds, and Puffcap hops
+    intermittently with grounded rests (`EaseKeys`). Both engines still pass 13/13 autoplay checks.
 - Level built from `layout_manifest.json`; gameplay numbers match the template (100 HP, 0.6 s protection, 0.25 block,
   0.35/0.35/0.55 s combo, Dewblob 40 HP, Puffcap 55 HP, boss 220 HP + phase 2 ×1.35 below 50%). Static props get
   collision volumes sized from the manifest (Mossrock convex hull, Glowbark cylinder trunk, MossyHut/GardenFence boxes).

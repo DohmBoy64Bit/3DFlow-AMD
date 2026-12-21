@@ -33,6 +33,7 @@ public partial class Game : Node3D
         public float Bob = 0f, RingTimer = 0f;
         public float SlamAge = -1f; // boss slam AoE visual timer
         public MeshInstance3D? Telegraph = null!;
+        public Label3D? Label = null;
         public StandardMaterial3D? BaseMat = null!;
     }
 
@@ -229,7 +230,16 @@ public partial class Game : Node3D
     {
         foreach (Node c in n.GetChildren())
         {
-            if (c.Name.ToString().Contains("-colonly")) { c.QueueFree(); continue; }
+            string nm = c.Name.ToString();
+            // Godot's glTF importer turns Blender's `<Name>-colonly` helpers into StaticBody3D nodes
+            // (renaming them, so match by type too). The game adds its own tight colliders; leaving these
+            // duplicate full-bounds mesh bodies created invisible blocking boxes around props/terrain.
+            if (c is StaticBody3D || nm.Contains("-colonly"))
+            {
+                n.RemoveChild(c);
+                c.QueueFree();
+                continue;
+            }
             RemoveCollisionHelpers(c);
         }
     }
@@ -502,6 +512,20 @@ public partial class Game : Node3D
         body.AddChild(vis);
         AddChild(body);
         Enemy e = new() { Kind = type, Body = body, Visual = vis, Home = pos, Boss = boss, Bob = (pos.X + pos.Z) * 0.3f };
+        var nameLabel = new Label3D
+        {
+            Name = "NameLabel",
+            Text = boss ? "Thornwarden" : type,
+            Position = new Vector3(0f, boss ? 4.85f : (type == "Puffcap" ? 1.45f : 1.25f), 0f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 44,
+            PixelSize = 0.0052f,
+            OutlineSize = 12,
+            Modulate = new Color(1f, 0.95f, 0.8f),
+            OutlineModulate = new Color(0.05f, 0.05f, 0.04f, 0.9f),
+        };
+        body.AddChild(nameLabel);
+        e.Label = nameLabel;
         if (boss)
         {
             e.MaxHp = e.Hp = 220f; e.Speed = 1.45f; e.Damage = BossContactDamage; e.AttackRange = 3.1f; e.Windup = 0.75f; e.Awake = false;
@@ -803,6 +827,33 @@ public partial class Game : Node3D
         }
     }
 
+    static float EaseKeys(float t, float[] kt, float[] kv)
+    {
+        if (t <= kt[0]) return kv[0];
+        for (int i = 1; i < kt.Length; i++)
+        {
+            if (t <= kt[i])
+            {
+                float u = (t - kt[i - 1]) / Mathf.Max(1e-5f, kt[i] - kt[i - 1]);
+                u = u * u * (3f - 2f * u);
+                return Mathf.Lerp(kv[i - 1], kv[i], u);
+            }
+        }
+        return kv[kv.Length - 1];
+    }
+
+    void BossIdlePose(Enemy e)
+    {
+        // keyed weight-shift/breathing cycle with holds (less mechanical than a pure back-and-forth sine)
+        float bt = Mathf.PosMod(e.Bob, 7.5f);
+        float shift = EaseKeys(bt, new[] { 0f, 1.4f, 2.4f, 4.4f, 5.4f, 7.5f }, new[] { 0f, -2.6f, -2.6f, 3.0f, 3.0f, 0f });
+        float lean = EaseKeys(bt, new[] { 0f, 1.4f, 2.4f, 4.4f, 5.4f, 7.5f }, new[] { 0f, 1.4f, 1.4f, -1.8f, -1.8f, 0f });
+        float breath = Mathf.Sin(bt * 2f * Mathf.Tau / 7.5f);
+        e.Visual.Scale = Vector3.One * (1f + 0.012f * breath);
+        e.Visual.RotationDegrees = new Vector3(lean + 0.5f * breath, 0f, shift);
+        e.Visual.Position = new Vector3(0f, 0.02f * breath, 0f);
+    }
+
     void UpdateEnemies(float dt)
     {
         Vector3 ppos = _player.GlobalPosition;
@@ -815,16 +866,33 @@ public partial class Game : Node3D
                 float fade = e.Boss ? 1.4f : 0.45f;
                 float s = Mathf.Max(0.01f, 1f - e.StateTimer / fade);
                 e.Visual.Scale = new Vector3(s, s * (e.Boss ? 0.5f : 1f), s);
+                if (e.Label != null) e.Label.Visible = false;
                 if (e.StateTimer > fade) { e.Body.Visible = false; }
                 continue;
             }
             e.Bob += dt;
             Vector3 pos = e.Body.GlobalPosition; Vector3 to = ppos - pos; to.Y = 0f; float dist = to.Length();
             Vector3 dir = dist > 0.001f ? to / dist : Vector3.Zero;
+            if (e.Label != null) e.Label.Visible = dist < 25f;
             // generated GLBs are authored front +Z; turn enemies (including the boss) to face their target/player
             if (e.Boss) { if (e.Awake) e.Body.Rotation = new Vector3(0f, Mathf.Atan2(dir.X, dir.Z), 0f); }
             else e.Body.Rotation = new Vector3(0f, Mathf.Atan2(dir.X, dir.Z), 0f);
-            if (e.Kind == "Puffcap" && (e.State == 1 || e.State == 0)) e.Body.GlobalPosition = new Vector3(pos.X, GroundY + Mathf.Abs(Mathf.Sin(e.Bob * 5f)) * 0.28f, pos.Z);
+            if (e.Kind == "Puffcap" && (e.State == 1 || e.State == 0))
+            {
+                // intermittent hop cycles instead of a constant tween: one hop then a grounded rest
+                float hop = 0f;
+                if (e.State == 0)
+                {
+                    float ph = Mathf.PosMod(e.Bob, 2.8f);
+                    if (ph < 0.42f) hop = Mathf.Sin(Mathf.Pi * ph / 0.42f) * 0.22f;
+                }
+                else
+                {
+                    float ph = Mathf.PosMod(e.Bob, 0.9f);
+                    if (ph < 0.45f) hop = Mathf.Sin(Mathf.Pi * ph / 0.45f) * 0.26f;
+                }
+                e.Body.GlobalPosition = new Vector3(pos.X, GroundY + hop, pos.Z);
+            }
 
             if (e.Boss)
             {
@@ -841,10 +909,7 @@ public partial class Game : Node3D
                     {
                         // dormant boss faces down the path toward the approaching player (-Z)
                         e.Body.Rotation = new Vector3(0f, Mathf.Pi, 0f);
-                        // dormant boss: light sway on the ground, no sinking or scale bouncing
-                        e.Visual.Scale = Vector3.One;
-                        e.Visual.RotationDegrees = new Vector3(0f, 0f, Mathf.Sin(e.Bob * 0.9f) * 2.0f);
-                        e.Visual.Position = new Vector3(0f, 0f, 0f);
+                        BossIdlePose(e);
                         continue;
                     }
                 }
@@ -865,13 +930,23 @@ public partial class Game : Node3D
             switch (e.State)
             {
                 case 0: // idle
-                    if (e.Boss)
+                    if (e.Boss) BossIdlePose(e);
+                    else if (e.Kind == "Puffcap")
                     {
-                        e.Visual.Scale = Vector3.One;
-                        e.Visual.RotationDegrees = new Vector3(0f, 0f, Mathf.Sin(e.Bob * 1.1f) * 2.5f);
-                        e.Visual.Position = new Vector3(0f, Mathf.Sin(e.Bob * 1.4f) * 0.03f, 0f);
+                        float ph0 = Mathf.PosMod(e.Bob, 2.8f);
+                        float sq = ph0 < 0.42f ? Mathf.Sin(Mathf.Pi * ph0 / 0.42f) : 0f;
+                        e.Visual.Scale = new Vector3(1f - 0.05f * sq, 1f + 0.09f * sq, 1f - 0.05f * sq);
+                        e.Visual.RotationDegrees = new Vector3(0f, 0f, EaseKeys(ph0, new[] { 0f, 1.1f, 1.5f, 2.5f, 2.8f }, new[] { 0f, 0f, 3f, 3f, 0f }));
                     }
-                    else e.Visual.Scale = Vector3.One * (1f + Mathf.Sin(e.Bob * 2.2f) * 0.04f);
+                    else
+                    {
+                        // Dewblob: keyed breathe/squash with a hold, not a constant ping-pong pulse
+                        float ph0 = Mathf.PosMod(e.Bob, 2.6f);
+                        float sy = EaseKeys(ph0, new[] { 0f, 0.35f, 0.7f, 1.25f, 1.7f, 2.6f }, new[] { 1f, 0.94f, 1.07f, 1.0f, 0.97f, 1f });
+                        float sx = 1f + (1f - sy) * 0.6f;
+                        e.Visual.Scale = new Vector3(sx, sy, sx);
+                        e.Visual.RotationDegrees = new Vector3(0f, 0f, EaseKeys(ph0, new[] { 0f, 1.3f, 1.8f, 2.6f }, new[] { 0f, 0f, 2.5f, 0f }));
+                    }
                     if (e.Aggro && !e.Boss) e.State = 1;
                     break;
                 case 1: // pursue
@@ -894,7 +969,19 @@ public partial class Game : Node3D
                             e.Visual.RotationDegrees = new Vector3(5f + Mathf.Abs(wob) * 3f, 0f, wob * 7f); // leans forward (+X rotation tips +Z front down)
                             e.Visual.Position = new Vector3(0f, Mathf.Abs(wob) * 0.07f, 0f);
                         }
-                        else e.Visual.Scale = new Vector3(1f + Mathf.Sin(e.Bob * 6f) * 0.05f, 1f - Mathf.Sin(e.Bob * 6f) * 0.03f, 1f);
+                        else if (e.Kind == "Puffcap")
+                        {
+                            float ph1 = Mathf.PosMod(e.Bob, 0.9f);
+                            float sq = ph1 < 0.45f ? Mathf.Sin(Mathf.Pi * ph1 / 0.45f) : 0f;
+                            e.Visual.Scale = new Vector3(1f - 0.04f * sq, 1f + 0.08f * sq, 1f - 0.04f * sq);
+                        }
+                        else
+                        {
+                            float ph1 = Mathf.PosMod(e.Bob, 0.75f);
+                            float wv = Mathf.Sin(Mathf.Pi * ph1 / 0.75f);
+                            e.Visual.Scale = new Vector3(1f + 0.05f * wv, 1f - 0.06f * wv, 1f + 0.05f * wv);
+                            e.Visual.RotationDegrees = new Vector3(0f, 0f, 3f * wv);
+                        }
                     }
                     break;
                 case 2: // telegraph / wind-up

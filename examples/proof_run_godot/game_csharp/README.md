@@ -89,6 +89,15 @@ Godot MCP Pro tools (through `scripts/game_godot_mcp.py`, an MCP stdio client, n
   (centres x = -1.85 / +2.15, outer -3.95 / +4.25) so the path opening gives a ~1.9 m visual gate and ~1.5 m of
   collision clearance (previously the unrotated boxes left only ~1.35 m, with the starting x = 0 line just 1 cm from
   the left box edge, so walking straight W felt blocked by an invisible wall).
+- Duplicate invisible colliders: Godot's glTF importer converts Blender's `<Name>-colonly` helper meshes into hidden
+  `StaticBody3D` nodes and renames them (so the old `-colonly` name check missed them). Those full-bounds bodies
+  duplicated the manual colliders and stuck out invisibly around props/terrain. `RemoveCollisionHelpers` now removes
+  imported `StaticBody3D` children as well; only the tight manual boxes and floor remain, all inside the visible
+  geometry. Verified by a headless scene dump (only TerrainCollision, 4 edge walls and PropCollision boxes).
+- Enemy labels + idle: all enemies (2 Dewblob, 2 Puffcap, boss Thornwarden) are present and now carry billboarded
+  `Label3D` name tags (`Dewblob`, `Puffcap`, `Thornwarden`); labels hide on death. Idle motion is keyed with holds
+  instead of a constant sine ping-pong: the boss uses a 7.5 s weight-shift/breath cycle (`BossIdlePose`), Dewblob uses
+  a keyed breathe/squash with hold, and Puffcap does intermittent hops with a grounded rest between them.
 
 ## Known limits (this proof run)
 

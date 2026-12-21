@@ -185,7 +185,10 @@ func build_environment() -> void:
 
 func remove_collision_helpers(n: Node) -> void:
 	for c in n.get_children():
-		if String(c.name).contains("-colonly"):
+		# Godot's glTF importer turns `<Name>-colonly` helpers into StaticBody3D nodes (renamed),
+		# so match by type as well; the game adds its own tight colliders.
+		if c is StaticBody3D or String(c.name).contains("-colonly"):
+			n.remove_child(c)
 			c.queue_free()
 			continue
 		remove_collision_helpers(c)
@@ -519,7 +522,19 @@ func spawn_enemy(kind: String, pos: Vector3, is_boss: bool) -> Dictionary:
 	add_child(body)
 	var e := {"kind": kind, "body": body, "vis": vis, "home": pos, "boss": is_boss, "dead": false,
 		"state": 0, "timer": 0.0, "awake": not is_boss, "phase2": false, "aggro": false,
-		"bob": (pos.x + pos.z) * 0.3, "flash": 0.0, "telegraph": null}
+		"bob": (pos.x + pos.z) * 0.3, "flash": 0.0, "telegraph": null, "label": null}
+	var name_label := Label3D.new()
+	name_label.name = "NameLabel"
+	name_label.text = "Thornwarden" if is_boss else kind
+	name_label.position = Vector3(0, 4.85 if is_boss else (1.45 if kind == "Puffcap" else 1.25), 0)
+	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_label.font_size = 44
+	name_label.pixel_size = 0.0052
+	name_label.outline_size = 12
+	name_label.modulate = Color(1, 0.95, 0.8)
+	name_label.outline_modulate = Color(0.05, 0.05, 0.04, 0.9)
+	body.add_child(name_label)
+	e["label"] = name_label
 	if is_boss:
 		e["max_hp"] = 220.0; e["hp"] = 220.0; e["speed"] = 1.45; e["damage"] = BOSS_CONTACT; e["attack_range"] = 3.1; e["windup"] = 0.75
 		var glb := try_load_glb("res://assets/props/Thornwarden.glb")
@@ -788,6 +803,27 @@ func update_shockwaves(dt: float) -> void:
 			mesh.queue_free()
 			shockwaves.remove_at(i)
 
+func ease_keys(t: float, kt: Array, kv: Array) -> float:
+	if t <= float(kt[0]):
+		return float(kv[0])
+	for i in range(1, kt.size()):
+		if t <= float(kt[i]):
+			var u: float = (t - float(kt[i - 1])) / maxf(1e-5, float(kt[i]) - float(kt[i - 1]))
+			u = u * u * (3.0 - 2.0 * u)
+			return lerpf(float(kv[i - 1]), float(kv[i]), u)
+	return float(kv[kv.size() - 1])
+
+func boss_idle_pose(e: Dictionary) -> void:
+	# keyed weight-shift/breathing cycle with holds (less mechanical than a pure back-and-forth sine)
+	var vis: Node3D = e["vis"]
+	var bt: float = fposmod(float(e["bob"]), 7.5)
+	var shift := ease_keys(bt, [0.0, 1.4, 2.4, 4.4, 5.4, 7.5], [0.0, -2.6, -2.6, 3.0, 3.0, 0.0])
+	var lean := ease_keys(bt, [0.0, 1.4, 2.4, 4.4, 5.4, 7.5], [0.0, 1.4, 1.4, -1.8, -1.8, 0.0])
+	var breath: float = sin(bt * 2.0 * TAU / 7.5)
+	vis.scale = Vector3.ONE * (1.0 + 0.012 * breath)
+	vis.rotation_degrees = Vector3(lean + 0.5 * breath, 0, shift)
+	vis.position = Vector3(0, 0.02 * breath, 0)
+
 func update_enemies(dt: float) -> void:
 	var ppos := player.global_position
 	for e in enemies:
@@ -800,6 +836,8 @@ func update_enemies(dt: float) -> void:
 			var fade_time := 1.4 if e["boss"] else 0.45
 			var s: float = max(0.01, 1.0 - float(e["timer"]) / fade_time)
 			vis.scale = Vector3(s, s * (0.5 if e["boss"] else 1.0), s)
+			if e["label"] != null:
+				e["label"].visible = false
 			if float(e["timer"]) > fade_time:
 				body.visible = false
 			continue
@@ -809,6 +847,8 @@ func update_enemies(dt: float) -> void:
 		to.y = 0
 		var dist := to.length()
 		var dir := to / dist if dist > 0.001 else Vector3.ZERO
+		if e["label"] != null:
+			e["label"].visible = dist < 25.0
 		# generated GLBs are authored front +Z; turn enemies (including the boss) to face their target/player
 		if e["boss"]:
 			if e["awake"]:
@@ -816,7 +856,17 @@ func update_enemies(dt: float) -> void:
 		else:
 			body.rotation = Vector3(0, atan2(dir.x, dir.z), 0)
 		if e["kind"] == "Puffcap" and (int(e["state"]) == 0 or int(e["state"]) == 1):
-			body.global_position = Vector3(pos.x, GROUND_Y + abs(sin(float(e["bob"]) * 5.0)) * 0.28, pos.z)
+			# intermittent hop cycles instead of a constant tween: one hop then a grounded rest
+			var hop := 0.0
+			if int(e["state"]) == 0:
+				var ph := fposmod(float(e["bob"]), 2.8)
+				if ph < 0.42:
+					hop = sin(PI * ph / 0.42) * 0.22
+			else:
+				var ph1 := fposmod(float(e["bob"]), 0.9)
+				if ph1 < 0.45:
+					hop = sin(PI * ph1 / 0.45) * 0.26
+			body.global_position = Vector3(pos.x, GROUND_Y + hop, pos.z)
 		if e["boss"]:
 			if not e["awake"]:
 				if ppos.z >= boss_trigger_z:
@@ -827,10 +877,7 @@ func update_enemies(dt: float) -> void:
 				else:
 					# dormant boss faces down the path toward the approaching player (-Z)
 					body.rotation = Vector3(0, PI, 0)
-					# dormant boss: light sway on the ground, no sinking or scale bouncing
-					vis.scale = Vector3.ONE
-					vis.rotation_degrees = Vector3(0, 0, sin(float(e["bob"]) * 0.9) * 2.0)
-					vis.position = Vector3.ZERO
+					boss_idle_pose(e)
 					continue
 			if not e["phase2"] and float(e["hp"]) <= float(e["max_hp"]) * BOSS_PHASE2_FRAC:
 				e["phase2"] = true
@@ -846,11 +893,19 @@ func update_enemies(dt: float) -> void:
 		var st := int(e["state"])
 		if st == 0:
 			if e["boss"]:
-				vis.scale = Vector3.ONE
-				vis.rotation_degrees = Vector3(0, 0, sin(float(e["bob"]) * 1.1) * 2.5)
-				vis.position = Vector3(0, sin(float(e["bob"]) * 1.4) * 0.03, 0)
+				boss_idle_pose(e)
+			elif e["kind"] == "Puffcap":
+				var ph0 := fposmod(float(e["bob"]), 2.8)
+				var sq := sin(PI * ph0 / 0.42) if ph0 < 0.42 else 0.0
+				vis.scale = Vector3(1.0 - 0.05 * sq, 1.0 + 0.09 * sq, 1.0 - 0.05 * sq)
+				vis.rotation_degrees = Vector3(0, 0, ease_keys(ph0, [0.0, 1.1, 1.5, 2.5, 2.8], [0.0, 0.0, 3.0, 3.0, 0.0]))
 			else:
-				vis.scale = Vector3.ONE * (1.0 + sin(float(e["bob"]) * 2.2) * 0.04)
+				# Dewblob: keyed breathe/squash with a hold, not a constant ping-pong pulse
+				var ph0 := fposmod(float(e["bob"]), 2.6)
+				var sy := ease_keys(ph0, [0.0, 0.35, 0.7, 1.25, 1.7, 2.6], [1.0, 0.94, 1.07, 1.0, 0.97, 1.0])
+				var sx := 1.0 + (1.0 - sy) * 0.6
+				vis.scale = Vector3(sx, sy, sx)
+				vis.rotation_degrees = Vector3(0, 0, ease_keys(ph0, [0.0, 1.3, 1.8, 2.6], [0.0, 0.0, 2.5, 0.0]))
 			if e["aggro"] and not e["boss"]:
 				e["state"] = 1
 		elif st == 1:
@@ -872,8 +927,15 @@ func update_enemies(dt: float) -> void:
 				vis.scale = Vector3.ONE
 				vis.rotation_degrees = Vector3(5.0 + abs(wob) * 3.0, 0, wob * 7.0) # leans forward (+X rotation tips +Z front down)
 				vis.position = Vector3(0, abs(wob) * 0.07, 0)
+			elif e["kind"] == "Puffcap":
+				var ph1 := fposmod(float(e["bob"]), 0.9)
+				var sq := sin(PI * ph1 / 0.45) if ph1 < 0.45 else 0.0
+				vis.scale = Vector3(1.0 - 0.04 * sq, 1.0 + 0.08 * sq, 1.0 - 0.04 * sq)
 			else:
-				vis.scale = Vector3(1.0 + sin(float(e["bob"]) * 6.0) * 0.05, 1.0 - sin(float(e["bob"]) * 6.0) * 0.03, 1.0)
+				var ph1 := fposmod(float(e["bob"]), 0.75)
+				var wv := sin(PI * ph1 / 0.75)
+				vis.scale = Vector3(1.0 + 0.05 * wv, 1.0 - 0.06 * wv, 1.0 + 0.05 * wv)
+				vis.rotation_degrees = Vector3(0, 0, 3.0 * wv)
 		elif st == 2:
 			e["timer"] = float(e["timer"]) - dt
 			if e["telegraph"] != null:
