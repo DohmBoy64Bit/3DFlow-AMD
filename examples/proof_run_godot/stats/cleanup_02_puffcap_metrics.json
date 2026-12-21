@@ -1,0 +1,32 @@
+{
+ "asset": "02_puffcap",
+ "name": "Puffcap",
+ "kind": "monster",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\02_puffcap.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Puffcap.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\02_puffcap.blend",
+ "input_tris": 2500,
+ "output_tris": 2500,
+ "target_tris": 2500,
+ "decimated": false,
+ "scale_factor": 0.89833,
+ "target_size_m_godot_xyz": [
+  0.8,
+  0.9,
+  0.8
+ ],
+ "output_size_m_godot_xyz": [
+  0.6787,
+  0.9,
+  0.6811
+ ],
+ "components_before": 100,
+ "floating_fragments_removed": 0,
+ "material": "02_puffcap_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.66
+}

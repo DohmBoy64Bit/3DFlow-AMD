@@ -1,0 +1,32 @@
+{
+ "asset": "01_dewblob",
+ "name": "Dewblob",
+ "kind": "monster",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\01_dewblob.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Dewblob.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\01_dewblob.blend",
+ "input_tris": 2000,
+ "output_tris": 2000,
+ "target_tris": 2000,
+ "decimated": false,
+ "scale_factor": 0.79897,
+ "target_size_m_godot_xyz": [
+  0.9,
+  0.8,
+  0.9
+ ],
+ "output_size_m_godot_xyz": [
+  0.6295,
+  0.8,
+  0.6266
+ ],
+ "components_before": 46,
+ "floating_fragments_removed": 0,
+ "material": "01_dewblob_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.64
+}

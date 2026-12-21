@@ -1,0 +1,20 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:05_glowbark:t0 -> prompt_id a07058ff-7590-4177-90c9-9f8411759a5f (queue 4)
+status=success completed=True elapsed=119.4s
+  output node 9 [images]: {"filename": "05_glowbark_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 05_glowbark take 1: 05_glowbark.png (119.4s)
+== assets
+submitted asset:05_glowbark -> prompt_id 98bb0e89-b2f6-45ab-83b5-5ec307da6485 (queue 5)
+status=success completed=True elapsed=593.0s
+  output node 153 [images]: {"filename": "05_glowbark_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "05_glowbark_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "05_glowbark_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "05_glowbark_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "05_glowbark_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\05_glowbark.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\05_glowbark --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Pr
+    IMGSTATS {"05_glowbark_front.png": {"mean": 96.6, "p99": 151.0, "frac_gt_250": 0.0, "max": 197}, "05_glowbark_three_quarter.png": {"mean": 98.3, "p99": 159.0, "frac_gt_250": 0.0, "max": 197}, "05_glowbark_back.png": {"mean": 97.0, "p99": 15
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\05_glowbark.glb", "armatures": [], "actions": [], "bbox_min": [-0.3123968839645386, -0.2991308569908142, -0.5010399222373962], "bbox_max": [0.3105185925960541, 0.298531
+    OBJSTATS [{"name": "Mesh_0", "verts": 5507, "polys": 5994, "tris": 5994, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 05_glowbark: props\raw\05_glowbark.glb (7.65 MB, 593.0s, core)
+DONE in 723.2s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

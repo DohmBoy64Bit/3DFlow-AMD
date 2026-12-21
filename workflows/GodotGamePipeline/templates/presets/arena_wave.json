@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "_how_to_use": "Preset: small top-down-ish arena wave survival game in a glowing clockwork courtyard. Copy to your project root as game_template.json and edit.",
+  "template_name": "arena_wave",
+  "project_name": "Cogspark Arena",
+  "one_line_description": "A tiny arena wave-survival game: a wind-up automaton defender survives three escalating waves in a sunlit clockwork courtyard, gathering gear sparks and defeating a big steam captain.",
+  "design": {
+    "genre": "tiny 3D arena wave action game",
+    "duration_target": "about one day of AI/human work",
+    "camera": {
+      "type": "third_person_follow",
+      "distance_m": 5.5,
+      "height_m": 3.2,
+      "fov_deg": 52,
+      "look_ahead_m": 0.5,
+      "pitch_deg": -38.0
+    },
+    "setting": "One round brass-and-stone courtyard arena with low cog walls, four corner pillars and a central clock face; bright warm daylight and teal shadows.",
+    "core_loop": "Survive three waves of small clockwork critters, collect sparks, defeat the Steam Captain mini-boss, reach the results panel, and retry on loss.",
+    "controls": {"move": "WASD (camera-relative)", "aim": "mouse", "jump": "Space", "attack": "LMB", "block": "RMB"},
+    "combat": {
+      "hero_hp": 100,
+      "combo_hits": 2,
+      "combo_buffer_s": 0.25,
+      "attack1_s": 0.32,
+      "attack2_s": 0.42,
+      "attack3_s": 0.0,
+      "block_damage_multiplier": 0.2,
+      "hit_protection_s": 0.6,
+      "enemy_contact_damage": 10,
+      "enemy_attack_damage": 16,
+      "boss_contact_damage": 24,
+      "boss_phase2_hp_fraction": 0.5,
+      "boss_phase2_speed_multiplier": 1.4
+    },
+    "loot": "Gear Sparks: glowing brass nuts dropped by enemies; they fly to the hero within 2.5 m and count toward the final score.",
+    "win_condition": "Clear all three waves and defeat the Steam Captain; show a results panel with time, knockouts and sparks.",
+    "loss_condition": "Hero HP reaches 0; show defeat and restart the wave loop with everything reset.",
+    "hud": ["health bar", "wave counter", "sparks counter", "results panel"],
+    "scope_exclusions": ["inventory", "dialogue", "multiplayer"],
+    "risks": [
+      {"risk": "Too many enemies lower frame rate.", "fallback": "Cap each wave at 6 active enemies and reuse meshes."},
+      {"risk": "Arena edges let the hero leave the play area.", "fallback": "Add cylindrical/cubic invisible walls and visible cog walls."}
+    ]
+  },
+  "style": {
+    "style_prefix": "Cozy stylized clockwork fantasy game asset, chunky simplified silhouette, softly rounded low-poly forms with broad bevels, clean hand-painted color blocking, warm brass and honey-copper tones, cream stone and teal patina accents, matte painted surfaces, readable from a distant game camera, charming rather than realistic, ",
+    "framing_text": " One single isolated object, fully visible with generous margin, three-quarter front view, orthographic-like modeling reference, plain uniform light warm-gray background, soft even ambient lighting, no cast shadow, no ground shadow, no floor plane, no text, no logo, no watermark, no extra objects, no cropped parts, no surrounding scenery.",
+    "negative_prompt": "Photorealistic materials, thin delicate parts, extra objects, cropped object, text, logos, watermark, dramatic lighting, cast shadows, ground shadow, surrounding scenery.",
+    "palette": ["warm brass", "honey copper", "cream stone", "teal patina", "ember orange"],
+    "reference_image": "style-reference.png"
+  },
+  "generation": {"concept_size": 1024, "concept_steps": 25, "concept_cfg": 1.0, "sampler": "euler", "scheduler": "simple", "takes_per_asset": 2, "seed_base": 2026120201, "tpose_steps": 4, "tpose_cfg": 1.0, "tpose_takes": 3},
+  "hero": {
+    "name": "Tock",
+    "role": "A small wind-up automaton defender with a clockwork mallet; blocks, swings twice and hops.",
+    "design_prompt": "a cute chunky wind-up clockwork automaton hero with a round brass kettle body, a small cream clock-face belly, stubby rounded arms and legs, one big winding key on its back and two bright teal glass eyes",
+    "tpose_edit_prompt": "Edit only the pose and viewing angle of the exact character in the supplied image; do not redesign it. Preserve exactly its round kettle body, winding key, clock face, colours and stubby proportions. Turn it to face the camera in a symmetrical front view with both arms straight out to the sides, hands open, legs straight and slightly apart, plain light warm-gray background, no weapon, no cast shadow, no extra objects.",
+    "tpose_negative_prompt": "realistic proportions, long limbs, cropped body, weapon, held object, cape, extra objects, text, watermark, cast shadow, scenery",
+    "concept_seeds": [2026120201, 2026120202, 2026120203, 2026120204],
+    "tpose_seeds": [2026120401, 2026120402, 2026120403],
+    "target_tris": 20000,
+    "rigging": "external; proof uses code-driven stand-in motion",
+    "weapon": {"required": true, "name": "Cog Mallet", "description": "A short brass-headed wind-up mallet with a coil-spring handle.", "image_prompt": "a short chunky clockwork mallet with a rounded brass hammer head, teal patina rim and a coiled spring-wrapped handle, separate object in three-quarter view", "size_m": [0.25, 0.8, 0.25], "target_tris": 1500, "collision": "none"}
+  },
+  "assets": [
+    {"id": "01_tickersprout", "name": "Tickersprout", "kind": "monster", "role": "Small hopping wind-up critter that bumps the hero.", "image_prompt": "a small round wind-up clockwork critter with a brass shell, two stubby feet, a tiny key on top and glowing orange eyes, simple friendly silhouette", "size_m": [0.8, 0.7, 0.8], "target_tris": 2000, "collision": "none", "animation": "code-driven hop, squash and death pop", "texture_backend": "core"},
+    {"id": "02_cogbeetle", "name": "Cogbeetle", "kind": "monster", "role": "Dome-shelled beetle that winds up and charges.", "image_prompt": "a plump stylized clockwork beetle with a rounded teal-patinated dome shell, brass underbody, short legs and two orange glass eyes", "size_m": [1.0, 0.7, 1.2], "target_tris": 2500, "collision": "none", "animation": "code-driven shell wobble, charge tilt and pop", "texture_backend": "modular"},
+    {"id": "03_gear_spark", "name": "Gear Spark", "kind": "pickup", "role": "Score pickup dropped by enemies.", "image_prompt": "a glowing amber-orange brass gear nut with soft inner light and rounded teeth, single small simple object", "size_m": [0.35, 0.35, 0.35], "target_tris": 1500, "collision": "none", "animation": "spin and bob", "texture_backend": "core"},
+    {"id": "04_arena_pillar", "name": "Arena Pillar", "kind": "prop", "role": "Corner pillar and obstacle in the arena.", "image_prompt": "a chunky cream-stone arena pillar with a rounded brass capital, teal patina streaks and a simple blocky base", "size_m": [1.2, 3.2, 1.2], "target_tris": 2500, "collision": "box", "animation": "static", "texture_backend": "core"},
+    {"id": "05_cog_wall", "name": "Cog Wall", "kind": "prop", "role": "Low curved wall segment around the arena edge.", "image_prompt": "a chunky low brass-and-stone wall segment with rounded cog teeth along the top and teal patina bands", "size_m": [2.4, 1.1, 0.6], "target_tris": 2500, "collision": "box", "animation": "static", "texture_backend": "core"},
+    {"id": "06_steam_captain", "name": "Steam Captain", "kind": "boss", "role": "Final wave boss with a ground-slam telegraph and faster second phase.", "image_prompt": "a chunky friendly-menacing clockwork boss made of a big brass boiler body with two thick arms, a tall smokestack hat, a glowing orange furnace chest window and heavy rounded feet", "size_m": [2.6, 3.0, 2.6], "target_tris": 10000, "collision": "none", "animation": "code-driven stomp, steam puff and phase glow", "texture_backend": "modular"}
+  ],
+  "terrain": {"type": "slab_with_path", "size_m": [28.0, 0.6, 28.0], "path": {"start_m": [0, 0, -6], "end_m": [0, 0, 6], "width_m": 18.0, "color": "#c9b38c"}, "ground_color": "#b8a37e", "edge_color": "#6e7f74", "bevel_m": 0.15, "collision": true, "notes": "Round-feeling square courtyard slab with a lighter stone centre and darker edge ring."},
+  "godot": {"version": "4.8", "edition": "mono", "language": "csharp", "project_dir": "game", "renderer": "gl_compatibility", "viewport": [1280, 720], "main_scene": "res://scenes/level.tscn", "input_actions": {"move_forward": ["W"], "move_back": ["S"], "move_left": ["A"], "move_right": ["D"], "jump": ["Space"], "attack": ["MouseLeft"], "block": ["MouseRight"], "restart": ["R"]}},
+  "pipeline": {"concept_workflow": "01_concept_qwen_image21.json", "hero_tpose_workflow": "02_hero_tpose_qwen_edit2511.json", "lowpoly_workflow_core": "03_lowpoly_asset_trellis2_core.json", "lowpoly_workflow_modular": "03b_lowpoly_asset_trellis2_modular.json", "texture_backend": "core", "output_dir": "game_pipeline", "blender_cleanup_script": "scripts/game_blender_cleanup.py", "terrain_script": "scripts/game_blender_terrain.py"},
+  "ai": {"agent_name": "{{AI_AGENT}}", "project_root": "{{PROJECT}}", "prompts_dir": "prompts", "rules_file": "prompts/_rules.md", "notes": "LLM-agnostic template; fill or adapt then follow prompts/01..10."}
+}

@@ -1,0 +1,162 @@
+{
+ "workflow": "03_lowpoly_asset_trellis2_core",
+ "rows": [
+  [
+   "g1",
+   "g2"
+  ],
+  [
+   "g3"
+  ],
+  [
+   "g4",
+   "g5"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "03 · TRELLIS.2 — structure stage (12 st, cfg 7.5)",
+   "color": "#31679e",
+   "nodes": [
+    "100",
+    "101",
+    "102",
+    "103",
+    "104",
+    "105",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113"
+   ]
+  },
+  "g2": {
+   "title": "03 · TRELLIS.2 — shape 512 → upsample 1024 → mesh",
+   "color": "#1c8a8a",
+   "nodes": [
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "120"
+   ]
+  },
+  "g3": {
+   "title": "03 · GAME MESH — clean → cap 50k → low-poly UV → normal bake",
+   "color": "#6a55b0",
+   "nodes": [
+    "121",
+    "122",
+    "123",
+    "124",
+    "125",
+    "126",
+    "127",
+    "128",
+    "129"
+   ]
+  },
+  "g4": {
+   "title": "03 · CORETEX — FLUX.2 klein model + orbit normals + conditioning",
+   "color": "#6f8f2e",
+   "nodes": [
+    "130",
+    "131",
+    "132",
+    "133",
+    "134",
+    "135",
+    "136",
+    "137",
+    "138",
+    "139",
+    "140",
+    "141",
+    "142"
+   ]
+  },
+  "g5": {
+   "title": "03 · CORETEX — albedo + MR bake 2048 → apply → GLB",
+   "color": "#a04a2f",
+   "nodes": [
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154",
+    "155"
+   ]
+  }
+ },
+ "titles": {
+  "100": "Asset concept (cp_asset_input.png)",
+  "101": "BiRefNet loader",
+  "102": "Remove Background · 1024",
+  "103": "Crop To Mask · 1024², pad 1.1",
+  "104": "CLIP Vision · dino_v3_vit_l",
+  "105": "TRELLIS.2 UNet · int8_convrot",
+  "106": "VAE · shape bf16",
+  "107": "Trellis2 Conditioning",
+  "108": "Empty Trellis2 Latent Structure",
+  "109": "CFG Override · 1.0 (0.667→1)",
+  "110": "Rescale CFG · 0.7",
+  "111": "Model Sampling SD3 · 5",
+  "112": "KSampler · structure · 12 st",
+  "113": "VAE Decode Structure · 32",
+  "114": "CFG Override · 1.0 (0.769→1)",
+  "115": "Rescale CFG · 0.5",
+  "116": "Trellis2 Shape Stage · 512",
+  "117": "KSampler · shape 512 · 12 st",
+  "118": "Trellis2 Upsample Stage · 1024",
+  "119": "KSampler · upsample · 8 st",
+  "120": "VAE Decode Shape Trellis",
+  "121": "Mesh Quad Reconstruct · 1024",
+  "122": "WTiVo Watertight · 1024 / 1024",
+  "123": "LODTailor high cap · 50k",
+  "124": "LODTailor game low-poly · target tris",
+  "125": "Unwrap Mesh · pec · 1536",
+  "126": "Mesh Smooth Normals · 180°",
+  "127": "High-poly → GLB (50k)",
+  "128": "Low-poly → GLB (UV)",
+  "129": "Bake Forger · normal only 2048",
+  "130": "FLUX.2 klein 9B · int8",
+  "131": "Block Sparse Attention · SLA 20%",
+  "132": "+ Distill LoRA 0.5",
+  "133": "+ UltraTex albedo LoRA",
+  "134": "+ UltraTex MR LoRA",
+  "135": "Empty prompt embedding",
+  "136": "VAE · UltraTex FP32",
+  "137": "Camera Orbit · 6 views",
+  "138": "Render Mesh · world normals",
+  "139": "Reference pad 512",
+  "140": "Reference mask · BiRefNet",
+  "141": "UltraTex Conditioning · extra views off",
+  "142": "Empty Flux2 Latent · batch 6",
+  "143": "KSampler albedo · 4 st · s1",
+  "144": "VAE Decode albedo",
+  "145": "Bake Texture From Views · 2048 (albedo)",
+  "146": "KSampler MR · 8 st · s4",
+  "147": "VAE Decode MR",
+  "148": "Bake Texture From Views · 2048 (MR)",
+  "149": "Split Image Channels",
+  "150": "SAVE · basecolor 2048",
+  "151": "SAVE · roughness 2048",
+  "152": "SAVE · metallic 2048",
+  "153": "SAVE · normal 2048",
+  "154": "Apply Texture To Mesh · colour + MR + normal",
+  "155": "SAVE · game/assets/asset_final"
+ }
+}

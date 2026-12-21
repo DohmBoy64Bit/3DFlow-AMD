@@ -1,0 +1,60 @@
+{
+ "file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\01_dewblob.glb",
+ "objects": [
+  {
+   "name": "Mesh_0",
+   "verts": 1588,
+   "polys": 2000,
+   "tris": 2000,
+   "materials": [
+    "Material_0"
+   ],
+   "uv_layers": 1,
+   "vertex_groups": 0,
+   "modifiers": []
+  }
+ ],
+ "armatures": [],
+ "actions": [],
+ "bbox_min": [
+  -0.3938058018684387,
+  -0.3922484219074249,
+  -0.5013416409492493
+ ],
+ "bbox_max": [
+  0.39403045177459717,
+  0.39195844531059265,
+  0.49995157122612
+ ],
+ "extents": [
+  0.7878362536430359,
+  0.7842068672180176,
+  1.0012931823730469
+ ],
+ "materials": 1,
+ "images": 3,
+ "render_mode": "materials-kept",
+ "view_transform": "AgX",
+ "exposure": 0.9,
+ "light_scale_total": 0.25,
+ "image_stats": {
+  "01_dewblob_front.png": {
+   "mean": 106.1,
+   "p99": 188.0,
+   "frac_gt_250": 0.0,
+   "max": 242
+  },
+  "01_dewblob_three_quarter.png": {
+   "mean": 109.0,
+   "p99": 199.0,
+   "frac_gt_250": 0.0,
+   "max": 222
+  },
+  "01_dewblob_back.png": {
+   "mean": 104.8,
+   "p99": 200.0,
+   "frac_gt_250": 0.0,
+   "max": 234
+  }
+ }
+}

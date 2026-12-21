@@ -1,0 +1,21 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:04_mossrock:t0 -> prompt_id 8cbb08af-424e-49ff-bba2-28a09bb69569 (queue 2)
+status=success completed=True elapsed=102.6s
+  output node 9 [images]: {"filename": "04_mossrock_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 04_mossrock take 1: 04_mossrock.png (102.6s)
+== assets
+submitted asset:04_mossrock -> prompt_id 6e87374a-ed4b-4921-a17f-935342266747 (queue 3)
+poll error timed out
+status=success completed=True elapsed=800.5s
+  output node 153 [images]: {"filename": "04_mossrock_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "04_mossrock_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "04_mossrock_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "04_mossrock_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "04_mossrock_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\04_mossrock.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\04_mossrock --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Pr
+    IMGSTATS {"04_mossrock_front.png": {"mean": 102.8, "p99": 164.0, "frac_gt_250": 0.0, "max": 207}, "04_mossrock_three_quarter.png": {"mean": 106.1, "p99": 187.0, "frac_gt_250": 0.0, "max": 208}, "04_mossrock_back.png": {"mean": 105.5, "p99":
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\04_mossrock.glb", "armatures": [], "actions": [], "bbox_min": [-0.44893068075180054, -0.5036354064941406, -0.3702843189239502], "bbox_max": [0.4447707235813141, 0.49804
+    OBJSTATS [{"name": "Mesh_0", "verts": 1972, "polys": 1997, "tris": 1997, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 04_mossrock: props\raw\04_mossrock.glb (7.46 MB, 800.5s, core)
+DONE in 913.9s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

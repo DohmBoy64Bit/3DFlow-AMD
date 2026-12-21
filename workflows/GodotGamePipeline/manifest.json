@@ -1,0 +1,40 @@
+{
+  "name": "GodotGamePipeline",
+  "description": "LLM-agnostic, game-agnostic local game-asset and Godot 4.8 game-building workflow adapted from PixelArtistry's Kimi Game Pipeline for this repository's AMD/ROCm stack. ComfyUI workflows: Qwen Image 2.1 concepts, Qwen-Image-Edit-2511 hero T-pose, and a TRELLIS.2 fast-profile game low-poly pipeline with normal-only BakeForger + either core UltraTex or the optional UltraTex Modular texture pass. Game definitions are fillable JSON templates (blank schema + presets); ten prompts drive any AI agent or human through design, concepts, hero, assets, script-based (or optional Blender MCP) cleanup, Godot level, polish, gameplay + automated playtest and weapon fit. Godot MCP Pro tools are the default Godot interface (CLI optional).",
+  "entrypoint": "api/03_lowpoly_asset_trellis2_core.json",
+  "runner": "scripts/run_game_pipeline.py",
+  "godot_helper": "scripts/game_godot_project.py",
+  "mcp_helper": "scripts/game_godot_mcp.py",
+  "docs": "../../docs/GODOTGAME_PIPELINE.md",
+  "requires": {
+    "nodes": ["core ComfyUI 0.49 nodes (TRELLIS.2, UltraTex, MeshQuad/Unwrap/BakeForger host, Qwen, FLUX.2 klein)",
+              "ComfyUI-Mesh-Quad-Reconstruct-AMD", "ComfyUI-WTiVo-WatertightVoxel-AMD",
+              "LODTailor-The-Mesh-Trimmer-ComfyuiNode", "LODTailor-Bake-Forger (fork 5016bd7 accepts FILE_3D and FILE_3D_GLB)",
+              "optional UltraTex-ComfyUI-nodes fork (python setup.py --only ultratex_modular) for the modular texture workflow"],
+    "models": "CharacterPipeline models (Qwen 2.1, Qwen-Edit-2511, FLUX.2 klein int8 UltraTex stack, BiRefNet, TRELLIS.2 from `setup.py --only trellis2`, optional UltraTex Modular PEFT/decoder from `--only ultratex_modular`). No Pixal3D/MoGe/GGUF models are required (the TRELLIS.2 geometry branch is used).",
+    "tools": "python setup.py --only game  ->  tools/godot/4.8-standard (downloaded), tools/godot/4.8-mono (downloaded or --godot-mono-dir), tools/godot-mcp-pro (your Godot MCP Pro package via --godot-mcp-pro); Blender 5.2 LTS via config.local.json",
+    "host_env": "Node.js 18+ and .NET SDK 10 for Godot C# (mono) projects; Godot 4.8 mono for C#, Godot 4.8 standard or mono for GDScript"
+  },
+  "workflows": [
+    {"id": "01_concept_qwen_image21", "stage": "01_concepts", "title": "Concept — Qwen Image 2.1 int8 text-to-image, 1024², 25 steps, cfg 1.0 (one clean image per game asset)",
+     "api": "api/01_concept_qwen_image21.json", "ui": "ui/01_concept_qwen_image21.json", "layout": "layout/01_concept_qwen_image21.json",
+     "runner_step": "concepts", "inputs": ["prompt + negative (template style prefix + asset prompt + framing)", "seed", "prefix"], "outputs": ["comfyui/output/game/concepts/concept_*.png"]},
+    {"id": "02_hero_tpose_qwen_edit2511", "stage": "03_hero", "title": "Hero T-pose — Qwen-Image-Edit-2511 int8 + Lightning 4-step LoRA, preserves concept proportions while changing pose only",
+     "api": "api/02_hero_tpose_qwen_edit2511.json", "ui": "ui/02_hero_tpose_qwen_edit2511.json", "layout": "layout/02_hero_tpose_qwen_edit2511.json",
+     "runner_step": "hero_tpose", "inputs": ["cp_hero_concept.png"], "outputs": ["comfyui/output/game/hero/hero_tpose_*.png"]},
+    {"id": "03_lowpoly_asset_trellis2_core", "stage": "03_assets", "title": "Game low-poly asset (core UltraTex) — TRELLIS.2 fast profile 12/12/8 → MeshQuad 1024 → WTiVo 1024 → LODTailor 50k cap → low-poly UV → normal-only BakeForger → core UltraTex 2048 → final GLB",
+     "api": "api/03_lowpoly_asset_trellis2_core.json", "ui": "ui/03_lowpoly_asset_trellis2_core.json", "layout": "layout/03_lowpoly_asset_trellis2_core.json",
+     "runner_step": "assets", "texture_backend": "core", "inputs": ["cp_asset_input.png (1024² concept)"], "outputs": ["game/assets/*_final_*.glb", "game/texture/*_basecolor|normal|roughness|metallic_*.png"],
+     "notes": "Forked/adapted from PixelArtistry's Kimi_LowPoly_GameAsset workflow and tuned for this repo: no GGUF loaders, no MoGe/Pixal3D branch, no MemoryCleaner/WTiVoFastMergeByDistance nodes (unavailable on our stack), normal slot 2 of BakeForger, single low-poly trimmer target_tris patched by the runner from asset budgets."},
+    {"id": "03b_lowpoly_asset_trellis2_modular", "stage": "03_assets", "title": "Game low-poly asset (UltraTex Modular) — same geometry/low-poly/normal bake → UltraTex Modular 12 albedo + 6 MR views @1024 → 2048 surface bake → final GLB + maps",
+     "api": "api/03b_lowpoly_asset_trellis2_modular.json", "ui": "ui/03b_lowpoly_asset_trellis2_modular.json", "layout": "layout/03b_lowpoly_asset_trellis2_modular.json",
+     "optional": true, "requires": ["python setup.py --only ultratex_modular"], "runner_step": "assets", "texture_backend": "modular",
+     "inputs": ["cp_asset_input.png (1024² concept)"], "outputs": ["game/assets/*_final_*.glb", "game/assets/*_ultratex_only_*.glb", "game/texture/*_basecolor|roughness|metallic|views_albedo_*.png"],
+     "notes": "Forked/adapted from Kimi_LowPoly_GameAsset_TRELLIS2: GGUF stack replaced by the repo's proven int8 FLUX.2 klein + UltraTex FP32 VAE + foreground decoder + empty-prompt embedding; UTXGenerateTextureViewsV23 12/6 views @1024, UTXFastSurfaceTextureBaker surface bake 2048 (this fork exposes upscale_mode Fast/Quality; Fast is used), UTXApplyMaterials + UTXCreate3DFile + UTXCacheCleaner."}
+  ],
+  "assets": {
+    "templates": ["templates/game_template.json", "templates/presets/cozy_forest_action.json", "templates/presets/arena_wave.json", "templates/presets/moonlit_exploration.json"],
+    "prompts": "prompts/README.md + _rules.md + 01_game_design.md … 10_weapon_attach_fix.md (LLM-agnostic; any AI or human)",
+    "scripts": ["scripts/game_template.py", "scripts/run_game_pipeline.py", "scripts/game_blender_cleanup.py", "scripts/game_blender_terrain.py", "scripts/game_blender_lineup.py", "scripts/game_godot_project.py", "scripts/game_godot_mcp.py"]
+  }
+}

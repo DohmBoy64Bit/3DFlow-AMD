@@ -1,0 +1,8 @@
+submitted eval_game_core3 -> prompt_id 6c2efc41-3bef-4227-b7d3-fea83dde187e (queue 1)
+poll error timed out
+status=success completed=True elapsed=1375.9s
+  output node 153 [images]: {"filename": "normal_00002.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "basecolor_00003.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "metallic_00003.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "roughness_00003.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "asset_final_00002_.glb", "subfolder": "game\\assets", "type": "output"}

@@ -1,0 +1,52 @@
+{
+  "hero_mesh": {
+    "hero_tpose": {
+      "workflow": "03_lowpoly_asset_trellis2_core.json",
+      "backend": "core",
+      "seconds": 460.6,
+      "final_glb": "hero\\raw\\hero_tpose.glb",
+      "final_mb": 7.57,
+      "target_tris": 20000,
+      "maps": {
+        "basecolor": "hero\\raw\\hero_tpose_basecolor.png",
+        "roughness": "hero\\raw\\hero_tpose_roughness.png",
+        "metallic": "hero\\raw\\hero_tpose_metallic.png",
+        "normal": "hero\\raw\\hero_tpose_normal.png"
+      },
+      "previews": [
+        "hero\\raw\\previews\\hero_tpose_back.png",
+        "hero\\raw\\previews\\hero_tpose_front.png",
+        "hero\\raw\\previews\\hero_tpose_three_quarter.png"
+      ]
+    },
+    "hero_weapon_concept": {
+      "file": "concepts\\hero_weapon.png",
+      "seed": 2026110291,
+      "seconds": 99.2
+    },
+    "hero_weapon": {
+      "workflow": "03_lowpoly_asset_trellis2_core.json",
+      "backend": "core",
+      "seconds": 296.1,
+      "final_glb": "hero\\raw\\hero_weapon.glb",
+      "final_mb": 6.96,
+      "target_tris": 1500,
+      "maps": {
+        "basecolor": "hero\\raw\\hero_weapon_basecolor.png",
+        "roughness": "hero\\raw\\hero_weapon_roughness.png",
+        "metallic": "hero\\raw\\hero_weapon_metallic.png",
+        "normal": "hero\\raw\\hero_weapon_normal.png"
+      },
+      "previews": [
+        "hero\\raw\\previews\\hero_weapon_back.png",
+        "hero\\raw\\previews\\hero_weapon_front.png",
+        "hero\\raw\\previews\\hero_weapon_three_quarter.png"
+      ]
+    }
+  },
+  "_seconds": 877.1,
+  "_steps": [
+    "hero_mesh"
+  ],
+  "_failed": null
+}

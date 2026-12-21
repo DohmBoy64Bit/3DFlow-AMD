@@ -1,0 +1,39 @@
+{
+  "concepts": {
+    "05_glowbark": [
+      {
+        "file": "concepts\\05_glowbark.png",
+        "seed": 2026110601,
+        "seconds": 119.4,
+        "source": "05_glowbark_t0_00001_.png"
+      }
+    ]
+  },
+  "assets": {
+    "05_glowbark": {
+      "workflow": "03_lowpoly_asset_trellis2_core.json",
+      "backend": "core",
+      "seconds": 593.0,
+      "final_glb": "props\\raw\\05_glowbark.glb",
+      "final_mb": 7.65,
+      "target_tris": 6000,
+      "maps": {
+        "basecolor": "props\\raw\\05_glowbark_basecolor.png",
+        "roughness": "props\\raw\\05_glowbark_roughness.png",
+        "metallic": "props\\raw\\05_glowbark_metallic.png",
+        "normal": "props\\raw\\05_glowbark_normal.png"
+      },
+      "previews": [
+        "props\\raw\\previews\\05_glowbark_back.png",
+        "props\\raw\\previews\\05_glowbark_front.png",
+        "props\\raw\\previews\\05_glowbark_three_quarter.png"
+      ]
+    }
+  },
+  "_seconds": 723.2,
+  "_steps": [
+    "concepts",
+    "assets"
+  ],
+  "_failed": null
+}

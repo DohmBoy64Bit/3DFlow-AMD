@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "_how_to_use": "Preset: cozy hand-painted small 3D forest action game. Copy to your project root as game_template.json and edit, or let an AI adapt it from your description. Used as the proof game of the module (fresh original names/theme; not the reference game).",
+  "template_name": "cozy_forest_action",
+  "project_name": "Lumenwood Grove",
+  "one_line_description": "A tiny cozy 3D third-person action game: Tavi the lantern-keeper explores a small forest grove, bonks moss creatures, gathers Lumenbuds and defeats the corrupted Thornwarden to relight the grove.",
+  "design": {
+    "genre": "tiny 3D third-person action game",
+    "duration_target": "about one day of AI/human work",
+    "camera": {
+      "type": "third_person_follow",
+      "distance_m": 4.2,
+      "height_m": 2.4,
+      "fov_deg": 50,
+      "look_ahead_m": 1.0,
+      "pitch_deg": -24.0
+    },
+    "setting": "One small forest glade at golden hour: a mossy cottage edge with a short fence lane, a winding dirt path between lantern-leaf trees and mossy rocks, and a round clearing with a ring of stones for the boss.",
+    "core_loop": "Walk from the cottage lane along the forest path, fight small moss creatures with a three-hit blade combo, collect glowing Lumenbuds, enter the stone clearing, defeat the Thornwarden boss in two phases and reach the results screen.",
+    "controls": {
+      "move": "WASD (camera-relative)",
+      "aim": "mouse",
+      "jump": "Space",
+      "attack": "LMB",
+      "block": "RMB"
+    },
+    "combat": {
+      "hero_hp": 100,
+      "combo_hits": 3,
+      "combo_buffer_s": 0.25,
+      "attack1_s": 0.35,
+      "attack2_s": 0.35,
+      "attack3_s": 0.55,
+      "block_damage_multiplier": 0.25,
+      "hit_protection_s": 0.6,
+      "enemy_contact_damage": 12,
+      "enemy_attack_damage": 18,
+      "boss_contact_damage": 22,
+      "boss_phase2_hp_fraction": 0.5,
+      "boss_phase2_speed_multiplier": 1.35
+    },
+    "loot": "Lumenbuds: glowing seed pods dropped by creatures and placed along the path; they fly to Tavi inside a 3.0 m magnet radius and increment the Lumenbuds HUD counter.",
+    "win_condition": "Defeat the Thornwarden boss; a small results panel shows time, creatures defeated and Lumenbuds collected, with the banner 'Grove restored'.",
+    "loss_condition": "Hero HP reaches 0; show a defeat panel and restart immediately with all encounters and pickups reset.",
+    "hud": ["health bar", "Lumenbuds counter", "creature counter", "objective line"],
+    "scope_exclusions": ["inventory", "dialogue", "multiplayer", "skeletal animation for monsters and props"],
+    "risks": [
+      {"risk": "Generated meshes are not watertight or too heavy for a game budget.", "fallback": "Use the workflow's 50k cap and low-poly trimmer; if a mesh still fails, retry once with another seed or use a simple Godot primitive stand-in."},
+      {"risk": "A concept image has cast shadows or thin parts that break image-to-3D.", "fallback": "Regenerate 2-3 takes with the same prompt; reject shadowed or thin takes."},
+      {"risk": "No heroic rigged animation is available inside the pipeline.", "fallback": "Use the hero T-pose mesh or a stand-in capsule with code-driven bob, squash, lean and swing motion; swap a rigged model in as one child node later."}
+    ]
+  },
+  "style": {
+    "style_prefix": "Cozy hand-painted stylized forest fantasy game asset, chunky simplified silhouette, softly rounded low-poly forms with broad bevels, clean hand-painted color blocking and subtle visible brush variation, warm sunlit greens and moss tones, warm cream and honey-wood materials, restrained teal shadows and small amber-gold glow accents, matte surfaces, appealing miniature-diorama proportions, readable from a distant isometric game camera, charming rather than realistic, ",
+    "framing_text": " One single isolated object, fully visible with generous margin, three-quarter front view, orthographic-like modeling reference, plain uniform light warm-gray background, soft even ambient lighting, no cast shadow, no ground shadow, no floor plane, no text, no logo, no watermark, no extra objects, no cropped parts, no surrounding scenery.",
+    "negative_prompt": "Photorealistic materials, thin delicate parts, extra objects, cropped object, text, logos, watermark, dramatic lighting, cast shadows, ground shadow, surrounding scenery.",
+    "palette": ["moss green", "warm cream", "honey wood brown", "teal shadow", "amber-gold glow"],
+    "reference_image": "style-reference.png"
+  },
+  "generation": {
+    "concept_size": 1024,
+    "concept_steps": 25,
+    "concept_cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "takes_per_asset": 2,
+    "seed_base": 2026110201,
+    "tpose_steps": 4,
+    "tpose_cfg": 1.0,
+    "tpose_takes": 3
+  },
+  "hero": {
+    "name": "Tavi",
+    "role": "A young lantern-keeper who explores the grove with a short wooden practice blade, three-hit combo, block and a small jump; represents the player.",
+    "design_prompt": "a cute friendly young forest lantern-keeper hero, chunky stylized proportions with an oversized head, a large rounded leaf-green hood with one small amber leaf sprout, simple face with dark oval eyes, cream long-sleeved tunic, honey-brown belt and shorts, large round hands, chunky honey-brown boots and a small amber lantern emblem on the chest",
+    "tpose_edit_prompt": "Edit only the pose and viewing angle of the exact character in the supplied image; do not redesign the character. Preserve EXACTLY the approved concept's chunky cute proportions and design: oversized head, the same rounded leaf-green hood with the amber leaf sprout, short torso, stubby arms and legs, large round hands and chunky honey-brown boots. Keep the head and limb proportions exactly as in the input image; do not shrink the head, lengthen the arms or legs, lengthen the torso, slim the body, or make the anatomy more realistic. Turn the character to face the camera straight on in a symmetrical full-body front view. Put both short arms straight out to opposite sides, perfectly horizontal at shoulder height, with straight elbows and open hands; keep empty background between the arms and torso. Keep the legs straight with a small clear gap between the legs and feet, feet flat and pointing forward. Preserve the exact hood shape, leaf sprout, face, cream tunic, honey-brown belt, shorts and boots, original colours and soft hand-painted look. No weapon, shield or held object; no cape, scarf, loose cloth or anything bridging body parts. Plain uniform light warm-gray background, soft even lighting, no ground shadow, no floor plane, no text, no extra objects, full body fully inside the frame with generous margin.",
+    "tpose_negative_prompt": "ordinary realistic human proportions, slim body, narrow torso, long arms, long legs, small head, cropped body, weapon, shield, held object, cape, scarf, loose hair, extra objects, text, logo, watermark, ground shadow, cast shadow, scenery",
+    "concept_seeds": [2026110201, 2026110202, 2026110203, 2026110204],
+    "tpose_seeds": [2026110401, 2026110402, 2026110403],
+    "target_tris": 20000,
+    "rigging": "external (not generated by this pipeline); the proof uses the T-pose mesh or a stand-in with code-driven motion",
+    "weapon": {
+      "required": true,
+      "name": "Lumenbrand",
+      "description": "A short chunky wooden practice sword with a honey-wood blade, rounded amber tip, leaf-shaped crossguard and a wrapped moss-green grip.",
+      "image_prompt": "a short chunky wooden practice sword, honey-wood blade with a softly rounded amber glowing tip, leaf-shaped crossguard and a moss-green wrapped grip, lying horizontally in a clear three-quarter view as a separate object",
+      "size_m": [0.12, 0.62, 0.24],
+      "target_tris": 1500,
+      "collision": "none"
+    }
+  },
+  "assets": [
+    {
+      "id": "01_dewblob",
+      "name": "Dewblob",
+      "kind": "monster",
+      "role": "Common slow melee slime that hops toward Tavi and bumps into the player.",
+      "image_prompt": "a plump golden-green glow slime with a rounded pear-shaped body, two tiny dark eyes and one small amber leaf sprout on its crown, soft semi-matte jelly surface, very simple friendly silhouette, no limbs and no small accessories",
+      "size_m": [0.9, 0.8, 0.9],
+      "target_tris": 2000,
+      "collision": "none",
+      "animation": "code-driven squash and stretch hop, hit flash, death dissolve; no skeletal rig",
+      "texture_backend": "core",
+      "notes": "Spawns on the forest path; 40 HP; contact damage from the design combat block."
+    },
+    {
+      "id": "02_puffcap",
+      "name": "Puffcap",
+      "kind": "monster",
+      "role": "Small mushroom hopper that leaps toward Tavi and puffs a short telegraphed ring.",
+      "image_prompt": "a small round mushroom creature with a plump cream stem, a wide moss-green cap with soft amber spots and two tiny dark eyes, rounded stubby feet, simple friendly silhouette",
+      "size_m": [0.8, 0.9, 0.8],
+      "target_tris": 2500,
+      "collision": "none",
+      "animation": "code-driven bounce, telegraphed squash, hit flash, death dissolve; no skeletal rig",
+      "texture_backend": "modular",
+      "notes": "Spawns beside the path and near the clearing; 55 HP."
+    },
+    {
+      "id": "03_lumenbud",
+      "name": "Lumenbud",
+      "kind": "pickup",
+      "role": "Glowing seed pod pickup collected by Tavi; increments the Lumenbuds HUD counter.",
+      "image_prompt": "a small glowing amber-gold seed pod shaped like a plump teardrop bud with a curled green leaf base and soft inner light, single simple object",
+      "size_m": [0.42, 0.55, 0.42],
+      "target_tris": 1500,
+      "collision": "none",
+      "animation": "code-driven gentle spin and bob with a soft glow",
+      "texture_backend": "core",
+      "notes": "Placed along the path and dropped by creatures; flies toward Tavi within 3 m."
+    },
+    {
+      "id": "04_mossrock",
+      "name": "Mossrock",
+      "kind": "prop",
+      "role": "Static mossy boulder obstacle lining the path and clearing.",
+      "image_prompt": "a rounded chunky grey-brown boulder with a thick cap of soft moss on top and a few small pale lichen patches, simple blocky stylized rock",
+      "size_m": [1.6, 1.2, 1.4],
+      "target_tris": 2000,
+      "collision": "convex_hull",
+      "animation": "static",
+      "texture_backend": "core",
+      "notes": "Static collision; scatter with slight rotation and scale variation."
+    },
+    {
+      "id": "05_glowbark",
+      "name": "Glowbark",
+      "kind": "prop",
+      "role": "Static lantern-leaf tree that lines the forest path and frames the clearing.",
+      "image_prompt": "a chunky stylized forest tree with a thick warm-brown trunk, broad rounded clusters of layered golden-green foliage and a few small hanging amber lantern leaves, simple rounded silhouette",
+      "size_m": [3.0, 5.0, 3.0],
+      "target_tris": 6000,
+      "collision": "cylinder_trunk",
+      "animation": "static",
+      "texture_backend": "core",
+      "notes": "Static collision around the trunk only; keep the path and fight area clear."
+    },
+    {
+      "id": "06_mossy_hut",
+      "name": "Mossy Hut",
+      "kind": "prop",
+      "role": "Small cottage at the village edge where Tavi starts.",
+      "image_prompt": "a small cozy storybook forest cottage with cream plaster walls, warm honey-wood beams and door, a thick rounded moss-green thatched roof with a little curved chimney and a round amber-lit window",
+      "size_m": [4.5, 3.6, 4.5],
+      "target_tris": 10000,
+      "collision": "box",
+      "animation": "static",
+      "texture_backend": "modular",
+      "notes": "Static box collision; sits at the start of the lane."
+    },
+    {
+      "id": "07_thornwarden",
+      "name": "Thornwarden",
+      "kind": "boss",
+      "role": "Two-phase guardian boss of the stone clearing; wakes when Tavi enters, uses ground telegraph rings and speeds up below 50% HP.",
+      "image_prompt": "a hulking chunky forest guardian golem made of warm-brown twisted bark and mossy plates, broad stone-like shoulders, short thick arms, a glowing amber-gold core in its chest and two small glowing eyes under a mossy brow, one big rounded body, simple readable silhouette",
+      "size_m": [2.8, 3.2, 2.8],
+      "target_tris": 10000,
+      "collision": "none",
+      "animation": "code-driven heavy bob, telegraph squash, hit flash and phase glows; no skeletal rig",
+      "texture_backend": "core",
+      "notes": "Boss in the clearing; 220 HP; phase 2 below 50% HP."
+    },
+    {
+      "id": "08_garden_fence",
+      "name": "Garden Fence",
+      "kind": "prop",
+      "role": "Static short wooden fence panel marking the cottage lane.",
+      "image_prompt": "a short chunky honey-brown wooden fence panel with two thick vertical posts and two rounded horizontal rails, simple cozy storybook style, not too thin",
+      "size_m": [1.8, 1.1, 0.25],
+      "target_tris": 1500,
+      "collision": "box",
+      "animation": "static",
+      "texture_backend": "modular",
+      "notes": "Static box collision; repeat along the lane edges."
+    }
+  ],
+  "terrain": {
+    "type": "slab_with_path",
+    "size_m": [40.0, 0.6, 40.0],
+    "path": {"start_m": [0, 0, -16], "end_m": [0, 0, 12], "width_m": 3.0, "color": "#8f8778"},
+    "ground_color": "#6f9a4a",
+    "edge_color": "#4c6f35",
+    "bevel_m": 0.15,
+    "collision": true,
+    "notes": "Gently bevelled slab: grass top, broad dirt path down the middle, darker forest edge; one static collision for the walkable top. Cottage lane at z=-16..-10, path to z=+4, round boss clearing around (0,0,10)."
+  },
+  "godot": {
+    "version": "4.8",
+    "edition": "mono",
+    "language": "csharp",
+    "project_dir": "game",
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "main_scene": "res://scenes/level.tscn",
+    "input_actions": {
+      "move_forward": ["W"],
+      "move_back": ["S"],
+      "move_left": ["A"],
+      "move_right": ["D"],
+      "jump": ["Space"],
+      "attack": ["MouseLeft"],
+      "block": ["MouseRight"],
+      "restart": ["R"]
+    }
+  },
+  "pipeline": {
+    "concept_workflow": "01_concept_qwen_image21.json",
+    "hero_tpose_workflow": "02_hero_tpose_qwen_edit2511.json",
+    "lowpoly_workflow_core": "03_lowpoly_asset_trellis2_core.json",
+    "lowpoly_workflow_modular": "03b_lowpoly_asset_trellis2_modular.json",
+    "texture_backend": "core",
+    "output_dir": "game_pipeline",
+    "blender_cleanup_script": "scripts/game_blender_cleanup.py",
+    "terrain_script": "scripts/game_blender_terrain.py"
+  },
+  "ai": {
+    "agent_name": "{{AI_AGENT}}",
+    "project_root": "{{PROJECT}}",
+    "prompts_dir": "prompts",
+    "rules_file": "prompts/_rules.md",
+    "notes": "LLM-agnostic template: any AI agent or human can fill and follow prompts/01..10. Godot edition/language can be switched in godot.edition/godot.language (mono+csharp or standard+gdscript; mono also runs gdscript)."
+  }
+}
+

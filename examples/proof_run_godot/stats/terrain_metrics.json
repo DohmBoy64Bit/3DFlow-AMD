@@ -1,0 +1,32 @@
+{
+ "terrain_type": "slab_with_path",
+ "size_m": [
+  40.0,
+  0.6,
+  40.0
+ ],
+ "bevel_m": 0.15,
+ "ground_color": "#6f9a4a",
+ "edge_color": "#4c6f35",
+ "path": {
+  "start_m": [
+   0,
+   0,
+   -16
+  ],
+  "end_m": [
+   0,
+   0,
+   12
+  ],
+  "width_m": 3.0,
+  "color": "#8f8778"
+ },
+ "vertices": 9506,
+ "triangles": 19008,
+ "material": "terrain_mat",
+ "color_attribute": "Col",
+ "collision_object": "Terrain-colonly",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\level\\terrain.glb",
+ "seconds": 0.7
+}

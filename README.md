@@ -37,6 +37,13 @@ coarse or full cascade, built-in painter or UltraTex): `python setup.py --only t
 `venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --trellis-mode full|coarse --texture ultratex|builtin`.
 Full guide: [`docs/CHARACTERPIPELINE_TRELLIS2.md`](docs/CHARACTERPIPELINE_TRELLIS2.md).
 
+Optional third module — **GodotGamePipeline** (LLM-agnostic, game-agnostic small 3D game pipeline adapted from
+PixelArtistry's Kimi Game Pipeline): fill or pick a `game_template.json`, follow ten prompts with any AI agent (or use the
+asset runner), and build/playtest the game in Godot 4.8 (C# mono or GDScript standard) with Godot MCP Pro tools as the
+default interface. `python setup.py --only game` stages Godot 4.8 standard + mono and your Godot MCP Pro package under
+`tools/`; `python setup.py --only mr_mak` optionally clones Mr. Mak Workspace and installs the `godot-game-pipeline`
+skill. Full guide: [`docs/GODOTGAME_PIPELINE.md`](docs/GODOTGAME_PIPELINE.md).
+
 Manual, step-by-step instructions (both the one-command way and clicking/running each workflow in ComfyUI and each
 Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 
@@ -45,14 +52,16 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | Path | Contents |
 |---|---|
 | `setup.py` | Installs venv + ROCm PyTorch 2.15.0+rocm10.2.0, ComfyUI v0.49.0, requirements, 8 custom nodes, all models, LATO.2 (ZGltYQ/ComfyUI-LATO2), detects Blender, writes `config.local.json`. |
-| `scripts/` | `run_pipeline.py` (one-command runner), `run_pipeline_trellis2.py` (TRELLIS.2 module runner), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `build_trellis2_workflows.py`, `build_trellis2_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
+| `scripts/` | `run_pipeline.py` (one-command runner), `run_pipeline_trellis2.py` (TRELLIS.2 module runner), `run_game_pipeline.py` + `game_*.py` (GodotGamePipeline asset runner, template/Godot/Blender/MCP helpers), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `build_trellis2_workflows.py`, `build_trellis2_layouts.py`, `build_game_workflows.py`, `build_game_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
 | `workflows/CharacterPipeline/` | `api/` (API-format ComfyUI graphs), `ui/` (laid-out UI workflows ready to open in ComfyUI), `layout/` (layout specs), `manifest.json` |
 | `workflows/CharacterPipeline-Trellis2/` | Self-contained TRELLIS.2 module: shared stages mirrored + `03a`–`03d` native TRELLIS.2 graphs (coarse/full × ultratex/builtin painter), laid-out UI, layout specs, `manifest.json` |
+| `workflows/GodotGamePipeline/` | LLM-agnostic game module: four ComfyUI game graphs (concept, hero T-pose, low-poly asset × core UltraTex / UltraTex Modular), fillable `templates/game_template.json` + presets, ten prompts, Mr. Mak skill; laid-out UI, layout specs, `manifest.json` |
 | `workflows/ModuleTemplate/` | Skeleton + example for adding another pipeline (props, image-only, ...) — see `docs/MODULES.md` |
 | `01_concept` … `10_animation`, `final/`, `logs/`, `previews/` | Stage outputs, final deliverables, logs, proof renders (created at runtime; git-ignored) |
-| `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `CHARACTERPIPELINE_TRELLIS2.md`, `PROOF.md` (proof-run evidence ledger) |
+| `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `CHARACTERPIPELINE_TRELLIS2.md`, `GODOTGAME_PIPELINE.md`, `PROOF.md` (proof-run evidence ledger) |
 | `examples/proof_run/` | Small artefacts of the proof run: previews, stats JSONs, clips JSON, logs |
 | `examples/proof_run_trellis2/` | Small artefacts of the CharacterPipeline-Trellis2 proof runs (all four option combinations) |
+| `examples/proof_run_godot/` | Small artefacts of the GodotGamePipeline proof (workflow UI previews, concept/hero images, asset previews, Lumenwood Grove game sources/screenshots, MCP logs, playtest results) |
 | `trellis2/` | CharacterPipeline-Trellis2 runtime outputs (created by `run_pipeline_trellis2.py`; git-ignored) |
 | `CLAUDE.md` | Agent-facing instructions for this pipeline on AMD (hardware, stack, rules, quirks) |
 
@@ -83,6 +92,18 @@ UltraTex skipped) or `ultratex` (default; stage 03 mesh feeds the established `0
 `03a_trellis2_coarse_mesh`, `03b_trellis2_full_mesh`, `03c_trellis2_coarse_builtin_paint`, `03d_trellis2_full_builtin_paint`.
 Outputs go to `trellis2/` (override with `--output-dir`), logs to `logs/trellis2/`. Details, commands and proof:
 [`docs/CHARACTERPIPELINE_TRELLIS2.md`](docs/CHARACTERPIPELINE_TRELLIS2.md).
+
+### GodotGamePipeline module (LLM-agnostic local game creation)
+
+`workflows/GodotGamePipeline/` adapts PixelArtistry's Kimi Game Pipeline to this PC without any LLM lock-in or game
+lock-in: game definitions live in a fillable `game_template.json` (blank schema + presets), ten prompts drive any AI agent
+or human, and four adapted ComfyUI workflows produce concepts (`01_concept_qwen_image21`), a hero T-pose
+(`02_hero_tpose_qwen_edit2511`) and game low-poly assets via TRELLIS.2 fast profile + normal bake + either core UltraTex
+(`03_lowpoly_asset_trellis2_core`) or the optional UltraTex Modular fork (`03b_lowpoly_asset_trellis2_modular`). Blender
+cleanup/terrain/lineup scripts are deterministic (optional Blender MCP path documented); Godot 4.8 projects can be C# on
+the mono build or GDScript on the standard or mono build; Godot MCP Pro tools are the default interface (CLI optional).
+Setup: `python setup.py --only game` (Godot 4.8 + MCP Pro under `tools/`) and optionally `--only mr_mak`. Details:
+[`docs/GODOTGAME_PIPELINE.md`](docs/GODOTGAME_PIPELINE.md).
 
 Every workflow exists twice: `api/<name>.json` (API format, as submitted) and `ui/<name>.json` (UI format for ComfyUI's
 graph editor, laid out in coloured stage groups, copied to `comfyui/user/default/workflows/CharacterPipeline/`).

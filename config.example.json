@@ -22,6 +22,17 @@
     "character": "cinder_warden_trellis2",
     "steps": ["concept", "turnaround", "trellis2", "cleanup", "retopo", "uv", "texture", "bake", "rig", "animation", "finalize"]
   },
+  "game_pipeline": {
+    "_comment": "GodotGamePipeline module (scripts/run_game_pipeline.py, scripts/game_godot_project.py, workflows/GodotGamePipeline/). Tools live in ./tools (python setup.py --only game): Godot 4.8 standard + mono and Godot MCP Pro. A game is described by a fillable game_template.json (blank schema + presets in workflows/GodotGamePipeline/templates); prompts/01..10 are LLM-agnostic. See docs/GODOTGAME_PIPELINE.md.",
+    "tools_dir": "tools",
+    "godot_version": "4.8",
+    "godot_standard": "tools/godot/4.8-standard/Godot_v4.8-stable_win64_console.exe",
+    "godot_mono": "tools/godot/4.8-mono/Godot_v4.8-stable_mono_win64_console.exe",
+    "godot_mcp_pro_dir": "tools/godot-mcp-pro",
+    "default_edition": "mono",
+    "default_language": "csharp",
+    "texture_backend": "core"
+  },
   "generation": {
     "_comment": "Optional negative prompts (off by default: '' + cfg 1.0 is the proven setting). A negative only takes effect when cfg > 1.0 (e.g. 2.0-4.0). negative_prompt/cfg apply to 01_concept and 02a_front_apose (Qwen Image 2.1); views_negative_prompt/views_cfg apply to 02b_turnaround_views and are EXPERIMENTAL (Lightning 4-step LoRA is distilled for cfg 1.0). UltraTex 07_texture has no negative-prompt path.",
     "negative_prompt": "",

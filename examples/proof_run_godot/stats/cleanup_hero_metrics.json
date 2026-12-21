@@ -1,0 +1,32 @@
+{
+ "asset": "hero",
+ "name": "Tavi",
+ "kind": "hero",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\hero\\raw\\hero_tpose.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Tavi.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\hero.blend",
+ "input_tris": 19999,
+ "output_tris": 19998,
+ "target_tris": 20000,
+ "decimated": false,
+ "scale_factor": 1.19785,
+ "target_size_m_godot_xyz": [
+  1.0,
+  1.2,
+  1.0
+ ],
+ "output_size_m_godot_xyz": [
+  0.974,
+  1.2,
+  0.6554
+ ],
+ "components_before": 393,
+ "floating_fragments_removed": 1,
+ "material": "hero_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.79
+}

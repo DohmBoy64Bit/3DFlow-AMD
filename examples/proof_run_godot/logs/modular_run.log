@@ -1,0 +1,17 @@
+GodotGamePipeline runner: assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== assets
+submitted asset:01_dewblob -> prompt_id 8ab97914-3c19-4b20-9208-7ca10689b4e9 (queue 4)
+status=success completed=True elapsed=742.5s
+  output node 220 [images]: {"filename": "normal_00003.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 219 [images]: {"filename": "01_dewblob_views_albedo_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 1632}}
+  output node 217 [images]: {"filename": "01_dewblob_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 216 [images]: {"filename": "01_dewblob_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 218 [images]: {"filename": "01_dewblob_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 215 [3d]: {"filename": "01_dewblob_ultratex_only_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+  output node 214 [3d]: {"filename": "01_dewblob_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\01_dewblob.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\01_dewblob --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Proj
+    IMGSTATS {"01_dewblob_front.png": {"mean": 106.1, "p99": 188.0, "frac_gt_250": 0.0, "max": 242}, "01_dewblob_three_quarter.png": {"mean": 109.0, "p99": 199.0, "frac_gt_250": 0.0, "max": 222}, "01_dewblob_back.png": {"mean": 104.8, "p99": 20
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\01_dewblob.glb", "armatures": [], "actions": [], "bbox_min": [-0.3938058018684387, -0.3922484219074249, -0.5013416409492493], "bbox_max": [0.39403045177459717, 0.391958
+    OBJSTATS [{"name": "Mesh_0", "verts": 1588, "polys": 2000, "tris": 2000, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 01_dewblob: props\raw\01_dewblob.glb (4.67 MB, 742.6s, modular)
+DONE in 752.9s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

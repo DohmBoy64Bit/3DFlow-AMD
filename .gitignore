@@ -44,3 +44,11 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# ---- GodotGamePipeline runtime tools (setup.py --only game) ----
+/tools/
+/.mcp.json
+
+# GodotGamePipeline project outputs when the runner is pointed at the repo root
+/game_pipeline/
+

@@ -1,0 +1,29 @@
+GodotGamePipeline runner: hero_mesh (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== hero_mesh
+submitted asset:hero -> prompt_id 656d0de6-601d-41ec-ade3-c9f7f847abb2 (queue 14)
+poll error timed out
+status=success completed=True elapsed=460.6s
+  output node 153 [images]: {"filename": "hero_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "hero_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "hero_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "hero_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "hero_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\hero\raw\hero_tpose.glb F:\Projects\3DFlow-AMD-eval\godot_proof\hero\raw\previews\hero_tpose --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Projec
+    IMGSTATS {"hero_tpose_front.png": {"mean": 109.6, "p99": 195.0, "frac_gt_250": 0.0, "max": 219}, "hero_tpose_three_quarter.png": {"mean": 109.9, "p99": 194.0, "frac_gt_250": 0.0, "max": 209}, "hero_tpose_back.png": {"mean": 104.2, "p99": 17
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\hero\\raw\\hero_tpose.glb", "armatures": [], "actions": [], "bbox_min": [-0.4064704477787018, -0.27462390065193176, -0.5009390115737915], "bbox_max": [0.4066535234451294, 0.2725019
+    OBJSTATS [{"name": "Mesh_0", "verts": 16015, "polys": 19999, "tris": 19999, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+submitted hero_weapon_concept -> prompt_id 660f41aa-2329-49ff-b574-e5d049b0e0c8 (queue 15)
+status=success completed=True elapsed=99.1s
+  output node 9 [images]: {"filename": "hero_weapon_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+submitted asset:hero_weapon -> prompt_id 8e247aeb-bdb7-4bca-b267-0f64152a0cc9 (queue 16)
+status=success completed=True elapsed=296.0s
+  output node 153 [images]: {"filename": "hero_weapon_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "hero_weapon_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "hero_weapon_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "hero_weapon_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "hero_weapon_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\hero\raw\hero_weapon.glb F:\Projects\3DFlow-AMD-eval\godot_proof\hero\raw\previews\hero_weapon --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Proj
+    IMGSTATS {"hero_weapon_front.png": {"mean": 105.1, "p99": 111.0, "frac_gt_250": 0.0, "max": 217}, "hero_weapon_three_quarter.png": {"mean": 104.7, "p99": 144.0, "frac_gt_250": 0.0, "max": 212}, "hero_weapon_back.png": {"mean": 104.7, "p99":
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\hero\\raw\\hero_weapon.glb", "armatures": [], "actions": [], "bbox_min": [-0.25056251883506775, -0.5003726482391357, -0.09821923822164536], "bbox_max": [0.25098928809165955, 0.5018
+    OBJSTATS [{"name": "Mesh_0", "verts": 1380, "polys": 1499, "tris": 1499, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+DONE in 877.1s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

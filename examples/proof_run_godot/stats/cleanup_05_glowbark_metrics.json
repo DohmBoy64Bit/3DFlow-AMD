@@ -1,0 +1,32 @@
+{
+ "asset": "05_glowbark",
+ "name": "Glowbark",
+ "kind": "prop",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\05_glowbark.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Glowbark.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\05_glowbark.blend",
+ "input_tris": 5994,
+ "output_tris": 5985,
+ "target_tris": 6000,
+ "decimated": false,
+ "scale_factor": 4.99639,
+ "target_size_m_godot_xyz": [
+  3.0,
+  5.0,
+  3.0
+ ],
+ "output_size_m_godot_xyz": [
+  3.1123,
+  5.0,
+  2.9862
+ ],
+ "components_before": 267,
+ "floating_fragments_removed": 6,
+ "material": "05_glowbark_mat",
+ "had_textures": true,
+ "collision": "cylinder_trunk",
+ "collision_object": "Glowbark-colonly",
+ "collision_tris": 44,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.7
+}

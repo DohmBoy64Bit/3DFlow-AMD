@@ -1,0 +1,32 @@
+{
+ "asset": "08_garden_fence",
+ "name": "GardenFence",
+ "kind": "prop",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\08_garden_fence.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\GardenFence.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\08_garden_fence.blend",
+ "input_tris": 1496,
+ "output_tris": 1489,
+ "target_tris": 1500,
+ "decimated": false,
+ "scale_factor": 2.08793,
+ "target_size_m_godot_xyz": [
+  1.8,
+  1.1,
+  0.25
+ ],
+ "output_size_m_godot_xyz": [
+  2.0842,
+  1.1,
+  2.0715
+ ],
+ "components_before": 83,
+ "floating_fragments_removed": 4,
+ "material": "08_garden_fence_mat",
+ "had_textures": true,
+ "collision": "box",
+ "collision_object": "GardenFence-colonly",
+ "collision_tris": 12,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.66
+}

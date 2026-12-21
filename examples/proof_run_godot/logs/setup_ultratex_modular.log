@@ -1,0 +1,52 @@
+[setup 02:48:11] 3DFlow-AMD setup  (steps: ultratex_modular)
+[setup 02:48:11] GPUs: Virtual Desktop Monitor; AMD  Radeon RX 7800 XT; AMD Radeon(TM) Graphics -> ROCm extra: gfx1101
+[setup 02:48:11] === step: ultratex_modular
+[setup 02:48:11] cloning UltraTex-ComfyUI-nodes <- https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes.git (AMD fork)
+[setup 02:48:11] $ git clone --depth 1 https://github.com/DohmBoy64Bit/UltraTex-ComfyUI-nodes.git F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes
+Cloning into 'F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes'...
+[setup 02:48:16] $ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -m pip install -c F:\Projects\3DFlow-AMD-eval\repo\comfyui\.flow-constraints.txt -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt
+Requirement already satisfied: numpy>=1.26 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 2)) (2.2.6)
+Requirement already satisfied: Pillow>=10.0 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 3)) (13.0.0)
+Requirement already satisfied: scipy>=1.11 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 4)) (1.18.1)
+Requirement already satisfied: einops>=0.7 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 5)) (0.8.2)
+Collecting moderngl>=5.10 (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 6))
+  Using cached moderngl-5.13.0-cp312-cp312-win_amd64.whl.metadata (8.3 kB)
+Collecting glcontext>=3.0 (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 7))
+  Using cached glcontext-3.3.0-cp312-cp312-win_amd64.whl.metadata (6.4 kB)
+Requirement already satisfied: psutil>=5.9 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 8)) (7.2.2)
+Collecting threadpoolctl>=3.6 (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 9))
+  Using cached threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Requirement already satisfied: trimesh>=4.0 in .\venv\Lib\site-packages (from -r F:\Projects\3DFlow-AMD-eval\repo\comfyui\custom_nodes\UltraTex-ComfyUI-nodes\requirements.txt (line 13)) (5.2.5)
+Using cached moderngl-5.13.0-cp312-cp312-win_amd64.whl (110 kB)
+Using cached glcontext-3.3.0-cp312-cp312-win_amd64.whl (12 kB)
+Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Installing collected packages: glcontext, threadpoolctl, moderngl
+
+Successfully installed glcontext-3.3.0 moderngl-5.13.0 threadpoolctl-3.8.0
+[setup 02:48:19] downloading loras/ultratex_flux2.safetensors  (rekuen/Ultratex-Flux2-Klein :: flux2/lora/dit_lora.safetensors)
+[setup 02:48:19] $ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -c import hashlib, shutil, sys
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+repo, fname, dest, sha, stage_root = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4], Path(sys
+OK ultratex_flux2.safetensors (478.2 MB) sha256 3b1915177a81...
+[setup 02:49:25] downloading loras/ultratex_flux2_mr.safetensors  (rekuen/Ultratex-Flux2-Klein :: flux2_mr/lora/dit_lora.safetensors)
+[setup 02:49:25] $ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -c import hashlib, shutil, sys
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+repo, fname, dest, sha, stage_root = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4], Path(sys
+OK ultratex_flux2_mr.safetensors (478.2 MB) sha256 13e94f5a30a7...
+[setup 02:50:14] downloading ultratex/ultratex_flux2_decoder.pt  (rekuen/Ultratex-Flux2-Klein :: flux2/decoder.pt)
+[setup 02:50:14] $ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -c import hashlib, shutil, sys
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+repo, fname, dest, sha, stage_root = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4], Path(sys
+OK ultratex_flux2_decoder.pt (99.3 MB)
+[setup 02:50:22] downloading upscale_models/realesr-general-x4v3.pth  (https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth)
+[setup 02:50:22] $ F:\Projects\3DFlow-AMD-eval\repo\venv\Scripts\python.exe -c import sys, urllib.request
+from pathlib import Path
+p = Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True)
+if not p.is_file(): urllib.request.urlretrieve(sys.argv[2], p)
+print('OK', p.name
+OK realesr-general-x4v3.pth 4.9 MB
+[setup 02:50:23] UltraTex Modular (optional) installed. Restart ComfyUI and run 07b_texture_ultratex_modular (env UTX_ATTENTION_BACKEND=auto|sparse|dense|sage selects the attention fallback)
+[setup 02:50:23] setup finished. Next: python scripts/check.py  ->  python scripts/run_pipeline.py

@@ -1,0 +1,472 @@
+{
+ "best": {
+  "dir": "-0.7,-0.3,-0.7",
+  "key": {
+   "Block": 0,
+   "Idle": 0,
+   "Run": 0,
+   "Walk": 0
+  },
+  "sum_key": 0,
+  "all": {
+   "Block": 0,
+   "Combo": 10,
+   "Death": 17,
+   "HeavyAttack": 0,
+   "HitReact": 15,
+   "Idle": 0,
+   "Jump": 0,
+   "LightAttack": 8,
+   "Roar": 17,
+   "Run": 0,
+   "Walk": 0
+  },
+  "rest": 0,
+  "gap": 0.1725,
+  "checks": {
+   "grip_within_2cm": true,
+   "not_mirrored": true,
+   "rest_no_body_contact": true,
+   "clips_checked": true,
+   "block_clip_present": true,
+   "clips_idle_locomotion_block_contact_free": true,
+   "clip_tip_above_hand_in_block": false,
+   "clip_tip_forward_in_attacks": true
+  },
+  "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p7_m0p3_m0p7.json"
+ },
+ "results": [
+  {
+   "dir": "-1,0,0",
+   "key": {
+    "Block": 24,
+    "Idle": 24,
+    "Run": 10,
+    "Walk": 12
+   },
+   "sum_key": 70,
+   "all": {
+    "Block": 24,
+    "Combo": 12,
+    "Death": 15,
+    "HeavyAttack": 10,
+    "HitReact": 24,
+    "Idle": 24,
+    "Jump": 9,
+    "LightAttack": 0,
+    "Roar": 24,
+    "Run": 10,
+    "Walk": 12
+   },
+   "rest": 11,
+   "gap": 0.0006,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": false,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_0_0.json"
+  },
+  {
+   "dir": "-1,-0.5,0.5",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 9,
+    "Walk": 0
+   },
+   "sum_key": 9,
+   "all": {
+    "Block": 0,
+    "Combo": 2,
+    "Death": 11,
+    "HeavyAttack": 11,
+    "HitReact": 0,
+    "Idle": 0,
+    "Jump": 13,
+    "LightAttack": 0,
+    "Roar": 0,
+    "Run": 9,
+    "Walk": 0
+   },
+   "rest": 0,
+   "gap": 0.018,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_m0p5_0p5.json"
+  },
+  {
+   "dir": "-1,0,0.5",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 8,
+    "Walk": 0
+   },
+   "sum_key": 8,
+   "all": {
+    "Block": 0,
+    "Combo": 0,
+    "Death": 16,
+    "HeavyAttack": 8,
+    "HitReact": 0,
+    "Idle": 0,
+    "Jump": 6,
+    "LightAttack": 0,
+    "Roar": 0,
+    "Run": 8,
+    "Walk": 0
+   },
+   "rest": 0,
+   "gap": 0.0507,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_0_0p5.json"
+  },
+  {
+   "dir": "-0.7,-0.7,0.5",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 11,
+    "Walk": 11
+   },
+   "sum_key": 22,
+   "all": {
+    "Block": 0,
+    "Combo": 14,
+    "Death": 6,
+    "HeavyAttack": 13,
+    "HitReact": 2,
+    "Idle": 0,
+    "Jump": 9,
+    "LightAttack": 2,
+    "Roar": 0,
+    "Run": 11,
+    "Walk": 11
+   },
+   "rest": 0,
+   "gap": 0.0126,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p7_m0p7_0p5.json"
+  },
+  {
+   "dir": "-0.7,-0.7,0",
+   "key": {
+    "Block": 13,
+    "Idle": 13,
+    "Run": 15,
+    "Walk": 11
+   },
+   "sum_key": 52,
+   "all": {
+    "Block": 13,
+    "Combo": 23,
+    "Death": 16,
+    "HeavyAttack": 11,
+    "HitReact": 13,
+    "Idle": 13,
+    "Jump": 12,
+    "LightAttack": 11,
+    "Roar": 7,
+    "Run": 15,
+    "Walk": 11
+   },
+   "rest": 7,
+   "gap": 0.001,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": false,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p7_m0p7_0.json"
+  },
+  {
+   "dir": "-0.5,-1,0.5",
+   "key": {
+    "Block": 10,
+    "Idle": 10,
+    "Run": 15,
+    "Walk": 11
+   },
+   "sum_key": 46,
+   "all": {
+    "Block": 10,
+    "Combo": 8,
+    "Death": 15,
+    "HeavyAttack": 10,
+    "HitReact": 8,
+    "Idle": 10,
+    "Jump": 10,
+    "LightAttack": 9,
+    "Roar": 7,
+    "Run": 15,
+    "Walk": 11
+   },
+   "rest": 10,
+   "gap": 0.0009,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": false,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p5_m1_0p5.json"
+  },
+  {
+   "dir": "-0.5,-1,0",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 12,
+    "Walk": 10
+   },
+   "sum_key": 22,
+   "all": {
+    "Block": 0,
+    "Combo": 10,
+    "Death": 24,
+    "HeavyAttack": 16,
+    "HitReact": 9,
+    "Idle": 0,
+    "Jump": 1,
+    "LightAttack": 5,
+    "Roar": 7,
+    "Run": 12,
+    "Walk": 10
+   },
+   "rest": 0,
+   "gap": 0.0224,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p5_m1_0.json"
+  },
+  {
+   "dir": "-1,0.5,0.5",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 15,
+    "Walk": 1
+   },
+   "sum_key": 16,
+   "all": {
+    "Block": 0,
+    "Combo": 11,
+    "Death": 12,
+    "HeavyAttack": 17,
+    "HitReact": 11,
+    "Idle": 0,
+    "Jump": 11,
+    "LightAttack": 11,
+    "Roar": 3,
+    "Run": 15,
+    "Walk": 1
+   },
+   "rest": 0,
+   "gap": 0.0298,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_0p5_0p5.json"
+  },
+  {
+   "dir": "-1,0.8,0.2",
+   "key": {
+    "Block": 14,
+    "Idle": 14,
+    "Run": 1,
+    "Walk": 15
+   },
+   "sum_key": 44,
+   "all": {
+    "Block": 14,
+    "Combo": 12,
+    "Death": 17,
+    "HeavyAttack": 19,
+    "HitReact": 22,
+    "Idle": 14,
+    "Jump": 13,
+    "LightAttack": 12,
+    "Roar": 11,
+    "Run": 1,
+    "Walk": 15
+   },
+   "rest": 7,
+   "gap": 0.0002,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": false,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_0p8_0p2.json"
+  },
+  {
+   "dir": "-0.8,0.8,0.5",
+   "key": {
+    "Block": 13,
+    "Idle": 13,
+    "Run": 10,
+    "Walk": 12
+   },
+   "sum_key": 48,
+   "all": {
+    "Block": 13,
+    "Combo": 15,
+    "Death": 10,
+    "HeavyAttack": 11,
+    "HitReact": 17,
+    "Idle": 13,
+    "Jump": 13,
+    "LightAttack": 11,
+    "Roar": 10,
+    "Run": 10,
+    "Walk": 12
+   },
+   "rest": 5,
+   "gap": 0.0025,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": false,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": true,
+    "clip_tip_forward_in_attacks": false
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p8_0p8_0p5.json"
+  },
+  {
+   "dir": "-1,-0.2,-0.5",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 4,
+    "Walk": 0
+   },
+   "sum_key": 4,
+   "all": {
+    "Block": 0,
+    "Combo": 13,
+    "Death": 13,
+    "HeavyAttack": 16,
+    "HitReact": 11,
+    "Idle": 0,
+    "Jump": 0,
+    "LightAttack": 13,
+    "Roar": 6,
+    "Run": 4,
+    "Walk": 0
+   },
+   "rest": 0,
+   "gap": 0.0708,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": false,
+    "clip_tip_above_hand_in_block": false,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m1_m0p2_m0p5.json"
+  },
+  {
+   "dir": "-0.7,-0.3,-0.7",
+   "key": {
+    "Block": 0,
+    "Idle": 0,
+    "Run": 0,
+    "Walk": 0
+   },
+   "sum_key": 0,
+   "all": {
+    "Block": 0,
+    "Combo": 10,
+    "Death": 17,
+    "HeavyAttack": 0,
+    "HitReact": 15,
+    "Idle": 0,
+    "Jump": 0,
+    "LightAttack": 8,
+    "Roar": 17,
+    "Run": 0,
+    "Walk": 0
+   },
+   "rest": 0,
+   "gap": 0.1725,
+   "checks": {
+    "grip_within_2cm": true,
+    "not_mirrored": true,
+    "rest_no_body_contact": true,
+    "clips_checked": true,
+    "block_clip_present": true,
+    "clips_idle_locomotion_block_contact_free": true,
+    "clip_tip_above_hand_in_block": false,
+    "clip_tip_forward_in_attacks": true
+   },
+   "report": "F:\\Projects\\3DFlow-AMD-eval\\godot_research\\proof\\candidates\\search_m0p7_m0p3_m0p7.json"
+  }
+ ]
+}

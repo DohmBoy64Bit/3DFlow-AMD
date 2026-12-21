@@ -1,0 +1,9 @@
+GodotGamePipeline runner: assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== assets
+submitted asset:01_dewblob -> prompt_id 60df684c-76e4-4ecf-95bd-fb02c5d1f5f2 (queue 2)
+status=error completed=False elapsed=858.6s
+  msg: ["execution_start", {"prompt_id": "60df684c-76e4-4ecf-95bd-fb02c5d1f5f2", "timestamp": 1797844054957}]
+  msg: ["execution_cached", {"nodes": [], "prompt_id": "60df684c-76e4-4ecf-95bd-fb02c5d1f5f2", "timestamp": 1797844054960}]
+  msg: ["execution_error", {"prompt_id": "60df684c-76e4-4ecf-95bd-fb02c5d1f5f2", "node_id": "200", "node_type": "UTXFileToMesh", "executed": ["206", "109", "102", "101", "202", "114", "111", "107", "205", "122", "128", "126", "110", "116", "113", "124", "103", "104", "106", "129", "120", "112", "105", "118", "121", "119", "207", "125", "117", "204", "123", "127", "108", "100", "115"], "exception_message": "'_BakedFile3D' object has no attribute 'is_disk_backed'\n", "exception_type": "AttributeError", "
+STEP FAILED [assets]: workflow failed: asset:01_dewblob
+STOPPED at assets

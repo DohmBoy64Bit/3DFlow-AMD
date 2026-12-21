@@ -1,0 +1,32 @@
+{
+ "asset": "06_mossy_hut",
+ "name": "MossyHut",
+ "kind": "prop",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\06_mossy_hut.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\MossyHut.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\06_mossy_hut.blend",
+ "input_tris": 9920,
+ "output_tris": 9825,
+ "target_tris": 10000,
+ "decimated": false,
+ "scale_factor": 4.7092,
+ "target_size_m_godot_xyz": [
+  4.5,
+  3.6,
+  4.5
+ ],
+ "output_size_m_godot_xyz": [
+  4.2974,
+  3.6,
+  4.6679
+ ],
+ "components_before": 521,
+ "floating_fragments_removed": 52,
+ "material": "06_mossy_hut_mat",
+ "had_textures": true,
+ "collision": "box",
+ "collision_object": "MossyHut-colonly",
+ "collision_tris": 12,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.74
+}

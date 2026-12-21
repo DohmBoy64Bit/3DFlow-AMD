@@ -1,0 +1,32 @@
+{
+ "asset": "07_thornwarden",
+ "name": "Thornwarden",
+ "kind": "boss",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\07_thornwarden.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Thornwarden.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\07_thornwarden.blend",
+ "input_tris": 9990,
+ "output_tris": 9986,
+ "target_tris": 10000,
+ "decimated": false,
+ "scale_factor": 3.41105,
+ "target_size_m_godot_xyz": [
+  2.8,
+  3.2,
+  2.8
+ ],
+ "output_size_m_godot_xyz": [
+  3.4214,
+  3.2,
+  1.581
+ ],
+ "components_before": 384,
+ "floating_fragments_removed": 4,
+ "material": "07_thornwarden_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.75
+}

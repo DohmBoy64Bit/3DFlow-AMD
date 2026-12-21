@@ -7,6 +7,8 @@
     python setup.py --gfx gfx1101            # force the ROCm GPU architecture extra (auto-detected from the GPU name)
     python setup.py --no-sage                # skip the optional SageAttention-ROCm / triton-windows packages
     python setup.py --only trellis2          # optional CharacterPipeline-Trellis2 models (Comfy-Org/TRELLIS.2, ~8.5 GB; core 0.49 nodes)
+    python setup.py --only game              # optional GodotGamePipeline tools into ./tools (Godot 4.8 standard + mono; Godot MCP Pro via --godot-mcp-pro)
+    python setup.py --only mr_mak            # optional Mr. Mak Workspace CLI-agent harness into ./tools + our godot-game-pipeline skill
 
 Everything is installed INSIDE this folder:
     venv/            Python 3.12 virtual environment with ROCm PyTorch (torch 2.15.0+rocm10.2.0, torchvision 0.29.2+rocm10.2.0)
@@ -79,6 +81,14 @@ TRELLIS2_FILES = [
     ("Comfy-Org/TRELLIS.2", "vae/trellis_2_shape_vae_bf16.safetensors", "vae/trellis_2_shape_vae_bf16.safetensors"),
     ("Comfy-Org/TRELLIS.2", "vae/trellis_2_texture_vae_bf16.safetensors", "vae/trellis_2_texture_vae_bf16.safetensors"),
 ]
+
+# Optional GodotGamePipeline module (`python setup.py --only game`): everything lives in one organised tools folder inside
+# this repository: tools/godot/4.8-standard, tools/godot/4.8-mono and tools/godot-mcp-pro (Godot MCP Pro is a paid package
+# you provide with --godot-mcp-pro PATH or copy into tools/godot-mcp-pro; it is not redistributed here).
+GODOT_VERSION = "4.8"
+GODOT_RELEASE = f"{GODOT_VERSION}-stable"
+GODOT_STD_URL = f"https://github.com/godotengine/godot/releases/download/{GODOT_RELEASE}/Godot_v{GODOT_RELEASE}_win64.exe.zip"
+GODOT_MONO_URL = f"https://github.com/godotengine/godot/releases/download/{GODOT_RELEASE}/Godot_v{GODOT_RELEASE}_mono_win64.zip"
 
 # (repo_id, file path in repo, destination relative to the models dir)
 SINGLE_FILES = [
@@ -505,6 +515,119 @@ def step_trellis2(a):
         "python scripts/run_pipeline_trellis2.py --help")
 
 
+def _unzip(zip_path: Path, dest: Path):
+    import zipfile
+    dest.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as z:
+        z.extractall(dest)
+
+
+def step_game(a):
+    """Optional GodotGamePipeline tools: Godot 4.8 (standard + mono) and Godot MCP Pro, all under <repo>/tools/."""
+    tools = ROOT / "tools"
+    gdir = tools / "godot"
+    downloads = ROOT / "downloads" / "game"
+    downloads.mkdir(parents=True, exist_ok=True)
+    # standard (GDScript) build
+    std_dir = gdir / f"{GODOT_VERSION}-standard"
+    std_exe = std_dir / f"Godot_v{GODOT_RELEASE}_win64_console.exe"
+    if std_exe.is_file():
+        log(f"Godot {GODOT_VERSION} standard present: {std_exe.relative_to(ROOT)}")
+    else:
+        z = downloads / f"Godot_v{GODOT_RELEASE}_win64.exe.zip"
+        if not (z.is_file() and z.stat().st_size > 1_000_000):
+            log(f"downloading Godot {GODOT_VERSION} standard  ({GODOT_STD_URL})")
+            run([str(vpy()), "-c", "import sys,urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])", GODOT_STD_URL, str(z)])
+        _unzip(z, std_dir)
+        log(f"extracted Godot {GODOT_VERSION} standard -> {std_dir.relative_to(ROOT)}")
+    # mono (C#) build: copy a local folder if given, else download the official mono zip
+    mono_dir = gdir / f"{GODOT_VERSION}-mono"
+    mono_exe = mono_dir / f"Godot_v{GODOT_RELEASE}_mono_win64_console.exe"
+    if mono_exe.is_file():
+        log(f"Godot {GODOT_VERSION} mono present: {mono_exe.relative_to(ROOT)}")
+    elif getattr(a, "godot_mono_dir", None):
+        src = Path(a.godot_mono_dir).resolve()
+        if not (src / mono_exe.name).is_file():
+            raise SystemExit(f"--godot-mono-dir has no {mono_exe.name}: {src}")
+        if mono_dir.exists():
+            shutil.rmtree(mono_dir)
+        shutil.copytree(src, mono_dir)
+        log(f"copied Godot {GODOT_VERSION} mono from {src} -> {mono_dir.relative_to(ROOT)}")
+    else:
+        z = downloads / f"Godot_v{GODOT_RELEASE}_mono_win64.zip"
+        if not (z.is_file() and z.stat().st_size > 1_000_000):
+            log(f"downloading Godot {GODOT_VERSION} mono  ({GODOT_MONO_URL})")
+            run([str(vpy()), "-c", "import sys,urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])", GODOT_MONO_URL, str(z)])
+        tmp = downloads / "_godot_mono_extract"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        _unzip(z, tmp)
+        inner = [p for p in tmp.iterdir() if p.is_dir()]
+        src = inner[0] if len(inner) == 1 else tmp
+        if mono_dir.exists():
+            shutil.rmtree(mono_dir)
+        shutil.move(str(src), str(mono_dir))
+        log(f"extracted Godot {GODOT_VERSION} mono -> {mono_dir.relative_to(ROOT)}")
+    # Godot MCP Pro (paid package supplied by the user)
+    mcp_dir = tools / "godot-mcp-pro"
+    mcp_ok = (mcp_dir / "server" / "build" / "setup.js").is_file()
+    if mcp_ok:
+        log(f"Godot MCP Pro present: {mcp_dir.relative_to(ROOT)}")
+    elif getattr(a, "godot_mcp_pro", None):
+        src = Path(a.godot_mcp_pro).resolve()
+        if not (src / "server" / "build" / "setup.js").is_file():
+            raise SystemExit(f"--godot-mcp-pro does not look like the Godot MCP Pro package: {src}")
+        if mcp_dir.exists():
+            shutil.rmtree(mcp_dir)
+        shutil.copytree(src, mcp_dir)
+        mcp_ok = True
+        log(f"copied Godot MCP Pro from {src} -> {mcp_dir.relative_to(ROOT)}")
+    else:
+        log("Godot MCP Pro not found: copy/purchase the package and pass --godot-mcp-pro PATH (or extract it to tools/godot-mcp-pro)")
+    # convenience copy of the schema template + prompts is already in workflows/GodotGamePipeline/
+    log("GodotGamePipeline tools ready. Next: copy a preset from workflows/GodotGamePipeline/templates/presets/ to your project "
+        "as game_template.json, then: python scripts/game_godot_project.py --project <dir> scaffold, then install-mcp "
+        "(or set it up through your AI client's MCP config) and reload/restart the client so the godot-mcp-pro tools appear.")
+
+
+MR_MAK_URL = "https://github.com/witnesstodark/mr-mak-workspace.git"
+
+
+def step_mr_mak(a):
+    """Optional Mr. Mak Workspace harness (https://github.com/witnesstodark/mr-mak-workspace) with our Godot skill installed."""
+    dst = (ROOT / "tools" / "mr-mak-workspace").resolve()
+    src_local = getattr(a, "mr_mak_dir", None)
+    if dst.is_dir() and (dst / "AGENTS.md").is_file():
+        log(f"Mr. Mak Workspace present: {dst.relative_to(ROOT)}")
+    elif src_local:
+        src = Path(src_local).resolve()
+        if not (src / "AGENTS.md").is_file():
+            raise SystemExit(f"--mr-mak-dir does not look like the Mr. Mak Workspace repository: {src}")
+        if dst.exists():
+            shutil.rmtree(dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", "node_modules", "target", "dist"))
+        log(f"copied Mr. Mak Workspace from {src} -> {dst.relative_to(ROOT)}")
+    else:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        log(f"cloning Mr. Mak Workspace <- {MR_MAK_URL}")
+        run(["git", "clone", "--depth", "1", MR_MAK_URL, str(dst)])
+    skill_src = ROOT / "workflows" / "GodotGamePipeline" / "mr_mak_skill"
+    proc_src = skill_src / "godot-game-pipeline-process.md"
+    skill_txt = (skill_src / "godot-game-pipeline" / "SKILL.md").read_text(encoding="utf-8")
+    for folder in (".agents/skills", ".claude/skills"):
+        d = dst / folder / "godot-game-pipeline"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "SKILL.md").write_text(skill_txt, encoding="utf-8")
+    if proc_src.is_file():
+        (dst / "processes").mkdir(exist_ok=True)
+        shutil.copy2(proc_src, dst / "processes" / "godot-game-pipeline.md")
+    log("GodotGamePipeline skill installed into Mr. Mak Workspace (.agents/skills + .claude/skills + processes/). "
+        "Launch Mr. Mak from its folder (installer or Setup.ps1 -Mode Desktop / Start Mr. Mak.cmd); open your game "
+        "project, pick your CLI agent, keep Godot MCP Pro configured via scripts/game_godot_project.py install-mcp (or the "
+        "global user config), reload/restart the client if needed, and ask it to use the godot-game-pipeline skill.")
+
+
 def step_config(a):
     local = ROOT / "config.local.json"
     data = json.loads(local.read_text(encoding="utf-8")) if local.is_file() else {}
@@ -524,7 +647,8 @@ def step_config(a):
 
 
 STEPS = {"venv": step_venv, "comfyui": step_comfyui, "nodes": step_nodes, "models": step_models, "lato2": step_lato2,
-         "ultratex_modular": step_ultratex_modular, "trellis2": step_trellis2, "config": step_config}
+         "ultratex_modular": step_ultratex_modular, "trellis2": step_trellis2, "game": step_game, "mr_mak": step_mr_mak,
+         "config": step_config}
 DEFAULT_ORDER = ["venv", "comfyui", "nodes", "models", "lato2", "config"]
 
 
@@ -533,7 +657,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", default=None,
                     help="comma separated steps: " + ",".join(DEFAULT_ORDER) + ",ultratex_modular (optional high-fidelity texture pack),"
-                         "trellis2 (optional CharacterPipeline-Trellis2 models, ~8.5 GB)")
+                         "trellis2 (optional CharacterPipeline-Trellis2 models, ~8.5 GB),"
+                         "game (optional GodotGamePipeline tools: Godot 4.8 standard+mono + Godot MCP Pro),"
+                         "mr_mak (optional Mr. Mak Workspace harness + our godot-game-pipeline skill)")
+    ap.add_argument("--godot-mono-dir", default=None, help="local Godot 4.8 mono folder to copy into tools/godot/4.8-mono (otherwise downloaded)")
+    ap.add_argument("--godot-mcp-pro", default=None, help="folder of your Godot MCP Pro package to copy into tools/godot-mcp-pro")
+    ap.add_argument("--mr-mak-dir", default=None, help="local Mr. Mak Workspace folder to copy into tools/mr-mak-workspace (otherwise git clone)")
     ap.add_argument("--reuse-models", action="append", default=[], metavar="DIR",
                     help="directory with already-downloaded models to hardlink from (repeatable)")
     ap.add_argument("--gfx", default=None, help="ROCm GPU architecture for the torch extra (e.g. gfx1101)")

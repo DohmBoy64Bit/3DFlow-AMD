@@ -1,0 +1,32 @@
+{
+ "asset": "hero_weapon",
+ "name": "Lumenbrand",
+ "kind": "weapon",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\hero\\raw\\hero_weapon.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Lumenbrand.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\hero_weapon.blend",
+ "input_tris": 1499,
+ "output_tris": 1498,
+ "target_tris": 1500,
+ "decimated": false,
+ "scale_factor": 0.61861,
+ "target_size_m_godot_xyz": [
+  0.12,
+  0.62,
+  0.24
+ ],
+ "output_size_m_godot_xyz": [
+  0.3103,
+  0.1198,
+  0.62
+ ],
+ "components_before": 65,
+ "floating_fragments_removed": 1,
+ "material": "hero_weapon_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.66
+}

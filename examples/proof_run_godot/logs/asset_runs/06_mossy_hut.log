@@ -1,0 +1,22 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:06_mossy_hut:t0 -> prompt_id 15dbf28a-c68f-45cb-891b-8a9a052f1d8d (queue 10)
+status=success completed=True elapsed=100.9s
+  output node 9 [images]: {"filename": "06_mossy_hut_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 06_mossy_hut take 1: 06_mossy_hut.png (100.9s)
+== assets
+submitted asset:06_mossy_hut -> prompt_id 0083e155-3e30-4b8a-8b1d-981e58cb072e (queue 11)
+status=success completed=True elapsed=982.4s
+  output node 220 [images]: {"filename": "06_mossy_hut_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 219 [images]: {"filename": "06_mossy_hut_views_albedo_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 1632}}
+  output node 218 [images]: {"filename": "06_mossy_hut_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 215 [3d]: {"filename": "06_mossy_hut_ultratex_only_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+  output node 216 [images]: {"filename": "06_mossy_hut_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 217 [images]: {"filename": "06_mossy_hut_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 214 [3d]: {"filename": "06_mossy_hut_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\06_mossy_hut.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\06_mossy_hut --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\
+    IMGSTATS {"06_mossy_hut_front.png": {"mean": 100.3, "p99": 162.0, "frac_gt_250": 0.0, "max": 204}, "06_mossy_hut_three_quarter.png": {"mean": 94.9, "p99": 158.0, "frac_gt_250": 0.0, "max": 202}, "06_mossy_hut_back.png": {"mean": 98.6, "p99"
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\06_mossy_hut.glb", "armatures": [], "actions": [], "bbox_min": [-0.46139052510261536, -0.4987437129020691, -0.38353559374809265], "bbox_max": [0.45116013288497925, 0.49
+    OBJSTATS [{"name": "Mesh_0", "verts": 9541, "polys": 9920, "tris": 9920, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 06_mossy_hut: props\raw\06_mossy_hut.glb (9.33 MB, 982.4s, modular)
+DONE in 1094.7s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

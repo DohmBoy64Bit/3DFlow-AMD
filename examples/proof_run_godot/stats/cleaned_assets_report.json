@@ -1,0 +1,180 @@
+{
+  "01_dewblob": {
+    "name": "Dewblob",
+    "input_tris": 2000,
+    "output_tris": 2000,
+    "target_tris": 2000,
+    "decimated": false,
+    "scale_factor": 0.79897,
+    "output_size_m_godot_xyz": [
+      0.6295,
+      0.8,
+      0.6266
+    ],
+    "material": "01_dewblob_mat",
+    "had_textures": true,
+    "collision": "none",
+    "collision_object": null,
+    "seconds": 0.64
+  },
+  "02_puffcap": {
+    "name": "Puffcap",
+    "input_tris": 2500,
+    "output_tris": 2500,
+    "target_tris": 2500,
+    "decimated": false,
+    "scale_factor": 0.89833,
+    "output_size_m_godot_xyz": [
+      0.6787,
+      0.9,
+      0.6811
+    ],
+    "material": "02_puffcap_mat",
+    "had_textures": true,
+    "collision": "none",
+    "collision_object": null,
+    "seconds": 0.66
+  },
+  "03_lumenbud": {
+    "name": "Lumenbud",
+    "input_tris": 1487,
+    "output_tris": 1482,
+    "target_tris": 1500,
+    "decimated": false,
+    "scale_factor": 0.58919,
+    "output_size_m_godot_xyz": [
+      0.593,
+      0.55,
+      0.5194
+    ],
+    "material": "03_lumenbud_mat",
+    "had_textures": true,
+    "collision": "none",
+    "collision_object": null,
+    "seconds": 0.65
+  },
+  "04_mossrock": {
+    "name": "Mossrock",
+    "input_tris": 1997,
+    "output_tris": 1991,
+    "target_tris": 2000,
+    "decimated": false,
+    "scale_factor": 1.62282,
+    "output_size_m_godot_xyz": [
+      1.4503,
+      1.2,
+      1.6255
+    ],
+    "material": "04_mossrock_mat",
+    "had_textures": true,
+    "collision": "convex_hull",
+    "collision_object": "Mossrock-colonly",
+    "seconds": 0.67
+  },
+  "05_glowbark": {
+    "name": "Glowbark",
+    "input_tris": 5994,
+    "output_tris": 5985,
+    "target_tris": 6000,
+    "decimated": false,
+    "scale_factor": 4.99639,
+    "output_size_m_godot_xyz": [
+      3.1123,
+      5.0,
+      2.9862
+    ],
+    "material": "05_glowbark_mat",
+    "had_textures": true,
+    "collision": "cylinder_trunk",
+    "collision_object": "Glowbark-colonly",
+    "seconds": 0.71
+  },
+  "06_mossy_hut": {
+    "name": "MossyHut",
+    "input_tris": 9920,
+    "output_tris": 9825,
+    "target_tris": 10000,
+    "decimated": false,
+    "scale_factor": 4.7092,
+    "output_size_m_godot_xyz": [
+      4.2974,
+      3.6,
+      4.6679
+    ],
+    "material": "06_mossy_hut_mat",
+    "had_textures": true,
+    "collision": "box",
+    "collision_object": "MossyHut-colonly",
+    "seconds": 0.75
+  },
+  "07_thornwarden": {
+    "name": "Thornwarden",
+    "input_tris": 9990,
+    "output_tris": 9986,
+    "target_tris": 10000,
+    "decimated": false,
+    "scale_factor": 3.41105,
+    "output_size_m_godot_xyz": [
+      3.4214,
+      3.2,
+      1.581
+    ],
+    "material": "07_thornwarden_mat",
+    "had_textures": true,
+    "collision": "none",
+    "collision_object": null,
+    "seconds": 0.76
+  },
+  "08_garden_fence": {
+    "name": "GardenFence",
+    "input_tris": 1496,
+    "output_tris": 1489,
+    "target_tris": 1500,
+    "decimated": false,
+    "scale_factor": 2.08793,
+    "output_size_m_godot_xyz": [
+      2.0842,
+      1.1,
+      2.0715
+    ],
+    "material": "08_garden_fence_mat",
+    "had_textures": true,
+    "collision": "box",
+    "collision_object": "GardenFence-colonly",
+    "seconds": 0.67
+  },
+  "hero": {
+    "name": "Tavi",
+    "kind": "hero",
+    "input_tris": 19999,
+    "output_tris": 19998,
+    "target_tris": 20000,
+    "decimated": false,
+    "scale_factor": 1.19785,
+    "output_size_m_godot_xyz": [
+      0.974,
+      1.2,
+      0.6554
+    ],
+    "material": "hero_mat",
+    "collision": "none",
+    "seconds": 0.78
+  },
+  "hero_weapon": {
+    "name": "Lumenbrand",
+    "kind": "weapon",
+    "input_tris": 1499,
+    "output_tris": 1498,
+    "target_tris": 1500,
+    "decimated": false,
+    "scale_factor": 0.61861,
+    "output_size_m_godot_xyz": [
+      0.3103,
+      0.1198,
+      0.62
+    ],
+    "material": "hero_weapon_mat",
+    "collision": "none",
+    "seconds": 0.66
+  }
+}

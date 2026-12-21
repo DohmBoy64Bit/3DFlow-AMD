@@ -1,0 +1,49 @@
+{
+ "hand_source": "unrigged hand proxy (right side of T-pose mesh)",
+ "hand_bone": null,
+ "hand_center_m": [
+  0.4091,
+  0.0,
+  0.744
+ ],
+ "handle_radius_m": 0.0412,
+ "weapon_dims_m": [
+  0.3103,
+  0.62,
+  0.1198
+ ],
+ "weapon_grip_center_local": [
+  0.0,
+  0.1736,
+  0.0599
+ ],
+ "weapon_tip_dir_local": [
+  0.0,
+  -1.0,
+  0.0
+ ],
+ "grip_distance_m": 0.0,
+ "hero_vertices_inside_handle": 0,
+ "rest_body_contacts": 0,
+ "rest_min_body_gap_m": 0.0528,
+ "not_mirrored": true,
+ "scale_preserved": true,
+ "blade_direction_world": [
+  -0.251,
+  -0.351,
+  0.902
+ ],
+ "guard_pose": "not_evaluated",
+ "clips": {},
+ "checks": {
+  "grip_within_2cm": true,
+  "not_mirrored": true,
+  "rest_no_body_contact": true,
+  "clips_checked": false,
+  "block_clip_present": false,
+  "clips_idle_locomotion_block_contact_free": true,
+  "clip_tip_above_hand_in_block": true,
+  "clip_tip_forward_in_block": true,
+  "clip_tip_forward_in_attacks": true
+ }
+}

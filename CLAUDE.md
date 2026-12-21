@@ -195,3 +195,43 @@ repository root; nothing is tied to one machine's directory layout.
   and flags partial trellis2 model packs.
 - Reference repos noted during research (not copied, not runtime deps): `TwelveNights/ComfyUI-3D-rocm`,
   `Xipong/ComfyUI-Trellis2-AMD-3DMultiView`, `TwelveNights/ComfyUI-nunchaku-rocm`.
+
+## GodotGamePipeline module (optional, LLM-agnostic, game-agnostic)
+
+- Location: `workflows/GodotGamePipeline/` (`api/`, `ui/`, `layout/`, `templates/game_template.json` + `templates/presets/`,
+  `prompts/01..10` + `_rules.md`, `mr_mak_skill/`), scripts `build_game_workflows.py`, `build_game_layouts.py`,
+  `game_template.py`, `run_game_pipeline.py`, `game_blender_cleanup.py`, `game_blender_terrain.py`,
+  `game_blender_lineup.py`, `game_godot_project.py`, `game_godot_mcp.py`; docs `docs/GODOTGAME_PIPELINE.md`; proof
+  `examples/proof_run_godot/`.
+- Adapted from PixelArtistry-Kimi-Game-Pipeline (MIT template base) for our stack; no Kimi/LLM lock-in: game definitions
+  in fillable `game_template.json` (blank schema + presets cozy_forest_action, arena_wave, moonlit_exploration) + ten
+  generic prompts. Godot 4.8 (`godot.edition` mono|standard, `godot.language` csharp|gdscript); Godot MCP Pro tools are
+  the default Godot interface (`godot-cli` optional). Tools staged under `<repo>/tools/` by
+  `python setup.py --only game` (Godot 4.8 standard + mono zip downloads, MCP Pro via `--godot-mcp-pro` / `--godot-mono-dir`);
+  optional `python setup.py --only mr_mak` clones Mr. Mak Workspace into `tools/mr-mak-workspace` and installs our
+  `godot-game-pipeline` skill into `.agents/skills` + `.claude/skills` + `processes/`.
+- ComfyUI graphs: `01_concept_qwen_image21` (1024², 25 st, cfg 1, Qwen 2.1 int8 + QwenImage21Cache),
+  `02_hero_tpose_qwen_edit2511` (Qwen-Edit-2511 int8 + Lightning 4-step, 4 st), `03_lowpoly_asset_trellis2_core`
+  (TRELLIS.2 fast 12/12/8 upsample 1024 → MeshQuad 1024 → WTiVo 1024/1024 12M proxy → LODTailor high cap 50k passes 100 →
+  low trimmer target_tris (reference 6000) → UnwrapMesh pec 1536 → MeshSmoothNormals 180 → normal-only BakeForger 2048
+  (AUTO, cage 0.019/0.029/0.02/0.092, normal output slot **2**) → core UltraTex 6-view 2048 → ApplyTextureToMesh →
+  SaveGLB), `03b_lowpoly_asset_trellis2_modular` (same geometry → UTXFileToMesh(baked_glb) → keep_existing UV →
+  UTXPrepareTextureV25 → UTXGenerateTextureViewsV23 12 albedo/6 MR @1024 → UTXFastSurfaceTextureBaker 2048 Fast →
+  UTXApplyMaterials → UTXCreate3DFile → UTXCacheCleaner → SaveGLB; GGUF/Pixal3D/MoGe/MemoryCleaner/WTiVoFastMergeByDistance
+  removed, flux2 klein int8 + UltraTex FP32 VAE + decoder + empty prompt embedding). `LODTailor-Bake-Forger` fork commit
+  `5016bd7` accepts both `FILE_3D` and `FILE_3D_GLB`.
+- Runner `run_game_pipeline.py --project <dir>` steps validate/design/concepts/hero_design/hero_tpose/hero_mesh/assets/
+  cleanup/terrain/lineup; logs `<project>/<pipeline.output_dir>/runner_log.json`. Godot helper:
+  `game_godot_project.py --project <dir> scaffold|install-mcp|doctor|status` (scaffold writes project.godot + input map +
+  C# csproj/sln/NuGet.Config; install-mcp runs MCP Pro setup.js with `--client auto` harness detection + copies
+  `.claude/skills.md`; prints reload/restart note). MCP helper `game_godot_mcp.py --project <game_dir>
+  list-tools|describe|call` speaks MCP stdio to `tools/godot-mcp-pro/server/build/index.js` with `GODOT_MCP_PROJECT`.
+  In this eval Godot MCP Pro was added user-scoped: `claude mcp add --scope user godot-mcp-pro -- <tools/godot-mcp-pro/
+  runtime/win-x64/node.exe> <tools/godot-mcp-pro/server/build/index.js>`; reload/restart client after config changes.
+- Proof game: Lumenwood Grove (preset cozy_forest_action) — all 8 assets generated via ComfyUI + cleaned to GLB, hero
+  Tavi + Lumenbrand weapon generated, SkinTokens-rigged, 10 clips + Block (Idle copy), stage-10 weapon fit 9/9 rigged
+  checks + unrigged T-pose fit 0 contacts. C# mono Godot 4.8 and full-parity GDScript standard port both pass the
+  13/13 in-game autoplaytest; MCP tools via stdio helper (`get_project_info`, `build_csharp`, `play_scene`,
+  `simulate_action`, screenshot, runtime properties). Re-run `--headless --path <game> --import` after regenerating GLBs.
+  Check `docs/PROOF.md` for numbers and remaining limits (static T-pose hero in the proof scene, synthetic guard pose,
+  extreme clip contacts, lineup script not exercised, Mr. Mak Desktop built but GUI not launched).

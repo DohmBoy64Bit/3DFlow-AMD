@@ -1,0 +1,24 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:08_garden_fence:t0 -> prompt_id a825cc7c-86a8-43cd-96ea-1f2a957053ab (queue 12)
+status=success completed=True elapsed=100.9s
+  output node 9 [images]: {"filename": "08_garden_fence_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 08_garden_fence take 1: 08_garden_fence.png (100.9s)
+== assets
+submitted asset:08_garden_fence -> prompt_id 44cd288f-4411-4a25-9001-32d9c053b3c6 (queue 13)
+poll error timed out
+poll error timed out
+status=success completed=True elapsed=630.3s
+  output node 220 [images]: {"filename": "08_garden_fence_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 219 [images]: {"filename": "08_garden_fence_views_albedo_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 1632}}
+  output node 218 [images]: {"filename": "08_garden_fence_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 215 [3d]: {"filename": "08_garden_fence_ultratex_only_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+  output node 216 [images]: {"filename": "08_garden_fence_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 217 [images]: {"filename": "08_garden_fence_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 214 [3d]: {"filename": "08_garden_fence_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\08_garden_fence.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\08_garden_fence --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --js
+    IMGSTATS {"08_garden_fence_front.png": {"mean": 105.6, "p99": 165.0, "frac_gt_250": 0.0, "max": 202}, "08_garden_fence_three_quarter.png": {"mean": 105.7, "p99": 169.0, "frac_gt_250": 0.0, "max": 198}, "08_garden_fence_back.png": {"mean": 1
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\08_garden_fence.glb", "armatures": [], "actions": [], "bbox_min": [-0.49779531359672546, -0.4960644841194153, -0.26320555806159973], "bbox_max": [0.5004303455352783, 0.
+    OBJSTATS [{"name": "Mesh_0", "verts": 1423, "polys": 1496, "tris": 1496, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 08_garden_fence: props\raw\08_garden_fence.glb (7.02 MB, 630.3s, modular)
+DONE in 741.6s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

@@ -1,0 +1,41 @@
+{
+  "concepts": {
+    "02_puffcap": [
+      {
+        "file": "concepts\\02_puffcap.png",
+        "seed": 2026110301,
+        "seconds": 100.9,
+        "source": "02_puffcap_t0_00001_.png"
+      }
+    ]
+  },
+  "assets": {
+    "02_puffcap": {
+      "workflow": "03b_lowpoly_asset_trellis2_modular.json",
+      "backend": "modular",
+      "seconds": 690.2,
+      "final_glb": "props\\raw\\02_puffcap.glb",
+      "final_mb": 6.5,
+      "target_tris": 2500,
+      "maps": {
+        "basecolor": "props\\raw\\02_puffcap_basecolor.png",
+        "roughness": "props\\raw\\02_puffcap_roughness.png",
+        "metallic": "props\\raw\\02_puffcap_metallic.png",
+        "normal": "props\\raw\\02_puffcap_normal.png",
+        "views_albedo": "props\\raw\\02_puffcap_views_albedo.png"
+      },
+      "previews": [
+        "props\\raw\\previews\\02_puffcap_back.png",
+        "props\\raw\\previews\\02_puffcap_front.png",
+        "props\\raw\\previews\\02_puffcap_three_quarter.png"
+      ],
+      "ultratex_only": "props\\raw\\02_puffcap_ultratex_only.glb"
+    }
+  },
+  "_seconds": 801.3,
+  "_steps": [
+    "concepts",
+    "assets"
+  ],
+  "_failed": null
+}

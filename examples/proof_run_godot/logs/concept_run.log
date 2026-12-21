@@ -1,0 +1,3 @@
+submitted eval_game_01 -> prompt_id bcd9e400-b44b-4d3d-884b-dafa10e77e8b (queue 0)
+status=success completed=True elapsed=123.6s
+  output node 9 [images]: {"filename": "concept_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}

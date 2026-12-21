@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "checks": {
+    "start_screenshot": true,
+    "encounter_screenshot": true,
+    "pickup_collected": true,
+    "combat_kill": true,
+    "hero_walk": true,
+    "walk_path_ok": true,
+    "boss_awake": true,
+    "boss_phase2": true,
+    "boss_defeated": true,
+    "win_results_screen": true,
+    "win_reached_grove_restored": true,
+    "restart_after_victory_resets": true,
+    "loss_restart_resets_encounters": true
+  },
+  "deaths": 1,
+  "restarts": 2,
+  "log": [
+    "PLAYTEST PASS start_screenshot",
+    "PLAYTEST PASS encounter_screenshot",
+    "PLAYTEST PASS pickup_collected",
+    "PLAYTEST PASS combat_kill",
+    "PLAYTEST PASS hero_walk",
+    "PLAYTEST PASS walk_path_ok",
+    "PLAYTEST PASS boss_awake",
+    "PLAYTEST PASS boss_phase2",
+    "PLAYTEST PASS boss_defeated",
+    "PLAYTEST PASS win_results_screen",
+    "PLAYTEST PASS win_reached_grove_restored",
+    "PLAYTEST PASS restart_after_victory_resets",
+    "PLAYTEST PASS loss_restart_resets_encounters"
+  ],
+  "test_only_invulnerability": true
+}

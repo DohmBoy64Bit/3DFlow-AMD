@@ -1,0 +1,12 @@
+{
+ "tool": "mcp__blender__execute_blender_code (live Blender 5.2.1 LTS via mcp-for-blender)",
+ "session": "existing user scene left untouched (temporary collection created and removed)",
+ "input": "F:/Projects/3DFlow-AMD-eval/godot_proof/props/raw/01_dewblob.glb",
+ "output": "F:/Projects/3DFlow-AMD-eval/godot_research/proof/blender_mcp/Dewblob_mcp.glb",
+ "tris": 2000,
+ "material": "01_dewblob_mat",
+ "extents_godot_xyz_m": [0.6295, 0.8, 0.6266],
+ "scale": 0.79897,
+ "bytes": 4659540,
+ "matches_script_path": true
+}

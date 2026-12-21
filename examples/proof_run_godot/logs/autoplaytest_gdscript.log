@@ -1,0 +1,36 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.8.1.260810 - Compatibility - Using Device: ATI Technologies Inc. - AMD  Radeon RX 7800 XT
+
+GAME_READY state=Playing enemies=5 autoplay=true language=GDScript edition=standard
+PLAYTEST PASS start_screenshot
+PLAYTEST PASS encounter_screenshot
+PICKUP_COLLECTED total=1
+PLAYTEST PASS pickup_collected
+PLAYTEST PASS combat_kill
+PLAYTEST PASS hero_walk
+PICKUP_COLLECTED total=2
+PICKUP_COLLECTED total=3
+PICKUP_COLLECTED total=4
+PICKUP_COLLECTED total=5
+PICKUP_COLLECTED total=6
+PICKUP_COLLECTED total=7
+PICKUP_COLLECTED total=8
+PICKUP_COLLECTED total=9
+PLAYTEST PASS walk_path_ok
+PICKUP_COLLECTED total=10
+PICKUP_COLLECTED total=11
+PICKUP_COLLECTED total=12
+PICKUP_COLLECTED total=13
+PLAYTEST PASS boss_awake
+BOSS_AWAKE
+PLAYTEST PASS boss_phase2
+BOSS_PHASE2
+PLAYTEST PASS boss_defeated
+GAME_VICTORY time=12.7 kills=5 pickups=13
+PLAYTEST PASS win_results_screen
+PLAYTEST PASS win_reached_grove_restored
+PLAYTEST PASS restart_after_victory_resets
+PICKUP_COLLECTED total=1
+GAME_DEFEAT time=9.0 deaths=1
+PLAYTEST PASS loss_restart_resets_encounters
+PLAYTEST_ALL_PASS

@@ -1,0 +1,20 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:03_lumenbud:t0 -> prompt_id fbd1bbf7-b0ee-4c34-8658-0c2ea0b2a454 (queue 0)
+status=success completed=True elapsed=123.6s
+  output node 9 [images]: {"filename": "03_lumenbud_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 03_lumenbud take 1: 03_lumenbud.png (123.7s)
+== assets
+submitted asset:03_lumenbud -> prompt_id ca4093cf-9e9f-4fdd-9c43-7858c057f4aa (queue 1)
+status=success completed=True elapsed=643.4s
+  output node 153 [images]: {"filename": "03_lumenbud_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 150 [images]: {"filename": "03_lumenbud_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 152 [images]: {"filename": "03_lumenbud_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 151 [images]: {"filename": "03_lumenbud_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 155 [3d]: {"filename": "03_lumenbud_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\03_lumenbud.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\03_lumenbud --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Pr
+    IMGSTATS {"03_lumenbud_front.png": {"mean": 99.9, "p99": 197.0, "frac_gt_250": 0.0, "max": 216}, "03_lumenbud_three_quarter.png": {"mean": 104.3, "p99": 200.0, "frac_gt_250": 0.0, "max": 210}, "03_lumenbud_back.png": {"mean": 98.7, "p99": 1
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\03_lumenbud.glb", "armatures": [], "actions": [], "bbox_min": [-0.5036591291427612, -0.44217896461486816, -0.4666984975337982], "bbox_max": [0.5028327703475952, 0.43939
+    OBJSTATS [{"name": "Mesh_0", "verts": 1419, "polys": 1487, "tris": 1487, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 03_lumenbud: props\raw\03_lumenbud.glb (6.52 MB, 643.4s, core)
+DONE in 776.6s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

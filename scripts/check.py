@@ -79,7 +79,8 @@ def check_static(errors):
             errors.append(f"json: {p.relative_to(ROOT)}: {e}")
     # generators match checked-in files
     import subprocess
-    for script in ("build_workflows.py", "build_layouts.py", "build_trellis2_workflows.py", "build_trellis2_layouts.py"):
+    for script in ("build_workflows.py", "build_layouts.py", "build_trellis2_workflows.py", "build_trellis2_layouts.py",
+                   "build_game_workflows.py", "build_game_layouts.py"):
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--check"], capture_output=True, text=True)
         if r.returncode != 0:
             errors.append(f"{script} --check: {(r.stdout + r.stderr).strip()[:400]}")
@@ -136,6 +137,26 @@ def check_static(errors):
     for p in sorted(api_dir.glob("*/ui/*.json")):
         if not (p.parent.parent / "api" / p.name).is_file():
             errors.append(f"{p.relative_to(ROOT)}: UI workflow without API workflow")
+    # GodotGamePipeline game templates (blank schema + presets) and prompts
+    try:
+        import game_template as gt
+        tdir = ROOT / "workflows" / "GodotGamePipeline" / "templates"
+        if tdir.is_dir():
+            blank = tdir / "game_template.json"
+            if blank.is_file():
+                errs = gt.validate_template(gt.load_template(blank), allow_placeholders=True)
+                errors.extend(f"game_template.json: {e}" for e in errs[:10])
+            for preset in sorted((tdir / "presets").glob("*.json")):
+                errs = gt.validate_template(gt.load_template(preset))
+                errors.extend(f"{preset.relative_to(ROOT)}: {e}" for e in errs[:10])
+        pdir = ROOT / "workflows" / "GodotGamePipeline" / "prompts"
+        for need in ("_rules.md", "README.md", "01_game_design.md", "02_concept_images.md", "03_hero_tpose.md",
+                     "04_optimize_3d_workflow.md", "05_generate_game_assets.md", "06_blender_cleanup.md",
+                     "07_godot_level.md", "08_polish.md", "09_gameplay_playtest.md", "10_weapon_attach_fix.md"):
+            if not (pdir / need).is_file():
+                errors.append(f"GodotGamePipeline prompt missing: {need}")
+    except Exception as e:
+        errors.append(f"GodotGamePipeline check: {e}")
 
 
 def check_models(errors):

@@ -1,0 +1,73 @@
+{
+ "project": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof_standard\\game",
+ "server": {
+  "name": "godot-mcp-pro",
+  "version": "1.27.0"
+ },
+ "client": "game_godot_mcp.py (MCP stdio tools/call)",
+ "tools_count": 208,
+ "get_project_info": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"autoloads\": {\n    \"MCPGameInspector\": \"*res://addons/godot_mcp/mcp_game_inspector_service.gd\",\n    \"MCPInputService\": \"*res://addons/godot_mcp/mcp_input_service.gd\",\n    \"MCPScreenshot\": \"*res://addons/godot_mcp/mcp_screenshot_service.gd\"\n  },\n  \"godot_version\": {\n    \"build\": \"official\",\n    \"hash\": \"6b1d9928daae3867beddb1110a99468b4b09cf34\",\n    \"hex\": 264192,\n    \"major\": 4,\n    \"minor\": 8,\n    \"patch\": 0,\n    \"status\": \"stable\",\n    \"string\": \"4.8-stable (official)\",\n    \"timestamp\": 0\n  },\n  \"main_scene\": \"res://scenes/level.tscn\",\n  \"project_name\": \"Lumenwood Grove GD\",\n  \"project_path\": \"F:/Projects/3DFlow-AMD-eval/godot_proof_standard/game/\",\n  \"renderer\": \"gl_compatibility\",\n  \"viewport_height\": 720,\n  \"viewport_width\": 1280,\n  \"window_height\": 0,\n  \"window_width\": 0\n}"
+   }
+  ]
+ },
+ "play_scene": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"mode\": \"main\",\n  \"playing\": true\n}"
+   }
+  ]
+ },
+ "player_before": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"node_path\": \"/root/Level/Player\",\n  \"properties\": {\n    \"position\": {\n      \"x\": 0,\n      \"y\": 0.550097703933716,\n      \"z\": -8\n    }\n  },\n  \"type\": \"CharacterBody3D\"\n}"
+   }
+  ]
+ },
+ "move_press": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"event\": {\n    \"action\": \"move_forward\",\n    \"pressed\": true,\n    \"strength\": 1,\n    \"type\": \"action\"\n  },\n  \"sent\": true\n}"
+   }
+  ]
+ },
+ "move_release": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"event\": {\n    \"action\": \"move_forward\",\n    \"pressed\": false,\n    \"strength\": 1,\n    \"type\": \"action\"\n  },\n  \"sent\": true\n}"
+   }
+  ]
+ },
+ "player_after": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"node_path\": \"/root/Level/Player\",\n  \"properties\": {\n    \"position\": {\n      \"x\": -0.403357446193695,\n      \"y\": 0.550943672657013,\n      \"z\": -4.02530288696289\n    }\n  },\n  \"type\": \"CharacterBody3D\"\n}"
+   }
+  ]
+ },
+ "screenshot": {
+  "content": [
+   {
+    "type": "text",
+    "text": "Game screenshot saved: user://mcp_play.png (1091x614)"
+   }
+  ]
+ },
+ "stop_scene": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\n  \"stopped\": true\n}"
+   }
+  ]
+ }
+}

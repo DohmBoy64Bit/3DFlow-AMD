@@ -1,0 +1,39 @@
+{
+  "concepts": {
+    "07_thornwarden": [
+      {
+        "file": "concepts\\07_thornwarden.png",
+        "seed": 2026110801,
+        "seconds": 100.9,
+        "source": "07_thornwarden_t0_00001_.png"
+      }
+    ]
+  },
+  "assets": {
+    "07_thornwarden": {
+      "workflow": "03_lowpoly_asset_trellis2_core.json",
+      "backend": "core",
+      "seconds": 798.8,
+      "final_glb": "props\\raw\\07_thornwarden.glb",
+      "final_mb": 9.94,
+      "target_tris": 10000,
+      "maps": {
+        "basecolor": "props\\raw\\07_thornwarden_basecolor.png",
+        "roughness": "props\\raw\\07_thornwarden_roughness.png",
+        "metallic": "props\\raw\\07_thornwarden_metallic.png",
+        "normal": "props\\raw\\07_thornwarden_normal.png"
+      },
+      "previews": [
+        "props\\raw\\previews\\07_thornwarden_back.png",
+        "props\\raw\\previews\\07_thornwarden_front.png",
+        "props\\raw\\previews\\07_thornwarden_three_quarter.png"
+      ]
+    }
+  },
+  "_seconds": 910.8,
+  "_steps": [
+    "concepts",
+    "assets"
+  ],
+  "_failed": null
+}

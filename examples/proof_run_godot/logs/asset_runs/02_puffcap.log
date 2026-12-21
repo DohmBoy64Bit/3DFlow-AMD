@@ -1,0 +1,22 @@
+GodotGamePipeline runner: concepts, assets (project F:\Projects\3DFlow-AMD-eval\godot_proof, template cozy_forest_action)
+== concepts
+submitted concept:02_puffcap:t0 -> prompt_id badcc2bb-b296-46eb-91b6-97f94cf51cd8 (queue 8)
+status=success completed=True elapsed=100.9s
+  output node 9 [images]: {"filename": "02_puffcap_t0_00001_.png", "subfolder": "game\\concepts", "type": "output", "metadata": {"kind": "image", "width": 1024, "height": 1024}}
+  concept 02_puffcap take 1: 02_puffcap.png (100.9s)
+== assets
+submitted asset:02_puffcap -> prompt_id 2630940c-c6ae-4b5e-83ce-0b70e8d37665 (queue 9)
+status=success completed=True elapsed=687.9s
+  output node 220 [images]: {"filename": "02_puffcap_normal_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 219 [images]: {"filename": "02_puffcap_views_albedo_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 1152, "height": 1632}}
+  output node 218 [images]: {"filename": "02_puffcap_metallic_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 215 [3d]: {"filename": "02_puffcap_ultratex_only_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+  output node 216 [images]: {"filename": "02_puffcap_basecolor_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 217 [images]: {"filename": "02_puffcap_roughness_00001.png", "subfolder": "game\\texture", "type": "output", "metadata": {"kind": "image", "width": 2048, "height": 2048}}
+  output node 214 [3d]: {"filename": "02_puffcap_final_00001_.glb", "subfolder": "game\\assets", "type": "output"}
+$ C:\Program Files\Blender Foundation\Blender 5.2\blender.exe --background --factory-startup --python F:\Projects\3DFlow-AMD-eval\repo\scripts\blender_preview.py -- F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\02_puffcap.glb F:\Projects\3DFlow-AMD-eval\godot_proof\props\raw\previews\02_puffcap --views front,three_quarter,back --res 768 --samples 24 --keep-materials --exposure 0.9 --json F:\Proj
+    IMGSTATS {"02_puffcap_front.png": {"mean": 111.8, "p99": 192.0, "frac_gt_250": 0.0, "max": 199}, "02_puffcap_three_quarter.png": {"mean": 114.0, "p99": 192.0, "frac_gt_250": 0.0, "max": 201}, "02_puffcap_back.png": {"mean": 107.2, "p99": 17
+    STATS {"file": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\02_puffcap.glb", "armatures": [], "actions": [], "bbox_min": [-0.378266841173172, -0.3610519468784332, -0.5023667216300964], "bbox_max": [0.37719663977622986, 0.3971450
+    OBJSTATS [{"name": "Mesh_0", "verts": 2240, "polys": 2500, "tris": 2500, "materials": ["Material_0"], "uv_layers": 1, "vertex_groups": 0, "modifiers": []}]
+  asset 02_puffcap: props\raw\02_puffcap.glb (6.5 MB, 690.2s, modular)
+DONE in 801.3s -> F:\Projects\3DFlow-AMD-eval\godot_proof\game_pipeline\runner_log.json

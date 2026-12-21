@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "_how_to_use": "Preset: small non-combat exploration / collect-a-thon in a moonlit tidepool garden. Copy to your project root as game_template.json and edit.",
+  "template_name": "moonlit_exploration",
+  "project_name": "Tidepool Lanterns",
+  "one_line_description": "A gentle 3D exploration game: a little shell-collecting crab lights five moon lanterns around a quiet tidepool garden to open the way home.",
+  "design": {
+    "genre": "tiny 3D cozy exploration / collect-a-thon",
+    "duration_target": "about one day of AI/human work",
+    "camera": {"type": "third_person_follow", "distance_m": 4.5, "height_m": 2.8, "fov_deg": 48, "look_ahead_m": 0.8, "pitch_deg": -28.0},
+    "setting": "One small moonlit tidepool garden: a sandy shore start, stepping stones around three pools, a shell arch and a raised lantern terrace.",
+    "core_loop": "Explore the garden, collect moon shells, light all five lanterns by touching them in any order, reach the lantern terrace and open the results panel; falling into a pool gently resets the hero to the last stone.",
+    "controls": {"move": "WASD (camera-relative)", "aim": "mouse", "jump": "Space", "attack": "LMB (optional wave)", "block": "RMB (unused)"},
+    "combat": {"hero_hp": 100, "combo_hits": 1, "combo_buffer_s": 0.0, "attack1_s": 0.2, "attack2_s": 0.0, "attack3_s": 0.0, "block_damage_multiplier": 1.0, "hit_protection_s": 0.0, "enemy_contact_damage": 0, "enemy_attack_damage": 0, "boss_contact_damage": 0, "boss_phase2_hp_fraction": 0.0, "boss_phase2_speed_multiplier": 1.0},
+    "loot": "Moon Shells: glowing spiral shells that count toward the final score; Lanterns: five lantern posts that light up when touched.",
+    "win_condition": "Light all five lanterns and reach the lantern terrace; show time, shells and lanterns on the results panel.",
+    "loss_condition": "Pools reset the hero to the last safe stone; there is no hard fail state.",
+    "hud": ["lanterns lit counter", "shells counter", "objective line"],
+    "scope_exclusions": ["combat", "enemies", "inventory", "dialogue", "multiplayer"],
+    "risks": [
+      {"risk": "Player misses a lantern in the dark.", "fallback": "Add warm point lights and emissive amber lantern glows."},
+      {"risk": "Stepping stones hard to traverse.", "fallback": "Widen stones and add checkpoints."}
+    ]
+  },
+  "style": {
+    "style_prefix": "Gentle stylized moonlit coastal fantasy game asset, chunky simplified silhouette, softly rounded low-poly forms with broad bevels, clean hand-painted color blocking, cool blue-teal night tones, pearl cream and soft sand materials, warm amber lantern accents, matte painted surfaces, inviting miniature-diorama proportions, readable from a distant game camera, charming rather than realistic, ",
+    "framing_text": " One single isolated object, fully visible with generous margin, three-quarter front view, orthographic-like modeling reference, plain uniform light warm-gray background, soft even ambient lighting, no cast shadow, no ground shadow, no floor plane, no text, no logo, no watermark, no extra objects, no cropped parts, no surrounding scenery.",
+    "negative_prompt": "Photorealistic materials, thin delicate parts, extra objects, cropped object, text, logos, watermark, dramatic lighting, cast shadows, ground shadow, surrounding scenery.",
+    "palette": ["deep teal", "pearl cream", "soft sand", "moon blue", "warm amber"],
+    "reference_image": "style-reference.png"
+  },
+  "generation": {"concept_size": 1024, "concept_steps": 25, "concept_cfg": 1.0, "sampler": "euler", "scheduler": "simple", "takes_per_asset": 2, "seed_base": 2026130201, "tpose_steps": 4, "tpose_cfg": 1.0, "tpose_takes": 3},
+  "hero": {
+    "name": "Pip",
+    "role": "A small cheerful hermit-crab explorer with a spiral shell backpack; walks and hops across stones.",
+    "design_prompt": "a cute round hermit-crab hero with a pearly cream body, two big dark eyes on short stalks, two chunky claws and a spiral moon-blue shell backpack with a tiny amber starfish on it",
+    "tpose_edit_prompt": "Edit only the pose and viewing angle of the exact character in the supplied image; do not redesign it. Preserve exactly its round crab body, spiral shell backpack, colours and chunky proportions. Turn it to face the camera in a symmetrical front view with both claws held straight out to the sides, plain light warm-gray background, no extra objects, no cast shadow.",
+    "tpose_negative_prompt": "realistic anatomy, long limbs, cropped body, held object, cape, extra objects, text, watermark, cast shadow, scenery",
+    "concept_seeds": [2026130201, 2026130202, 2026130203, 2026130204],
+    "tpose_seeds": [2026130401, 2026130402, 2026130403],
+    "target_tris": 20000,
+    "rigging": "external; proof uses code-driven stand-in motion",
+    "weapon": {"required": false, "name": "", "description": "", "image_prompt": "", "size_m": [0, 0, 0], "target_tris": 0, "collision": "none"}
+  },
+  "assets": [
+    {"id": "01_moon_shell", "name": "Moon Shell", "kind": "pickup", "role": "Collectible spiral shell.", "image_prompt": "a small pearly cream spiral moon shell with soft blue-teal ridges and a gentle inner glow, single simple object", "size_m": [0.3, 0.25, 0.3], "target_tris": 1200, "collision": "none", "animation": "code-driven gentle spin and bob", "texture_backend": "core"},
+    {"id": "02_lantern_post", "name": "Lantern Post", "kind": "prop", "role": "Touch-to-light lantern post.", "image_prompt": "a chunky curved driftwood post holding a round pearl-glass lantern with a warm amber glow and a simple rope wrap at the base", "size_m": [0.8, 2.2, 0.8], "target_tris": 2500, "collision": "box", "animation": "code-driven gentle light pulse", "texture_backend": "core"},
+    {"id": "03_tidepool_rock", "name": "Tidepool Rock", "kind": "prop", "role": "Stepping stone and pool edge rock.", "image_prompt": "a smooth rounded blue-grey stepping stone with a soft cream rim and a few tiny barnacle dots, gently flattened top", "size_m": [1.4, 0.45, 1.4], "target_tris": 1500, "collision": "convex_hull", "animation": "static", "texture_backend": "core"},
+    {"id": "04_shell_arch", "name": "Shell Arch", "kind": "prop", "role": "Decorative arch marking the lantern terrace entrance.", "image_prompt": "a chunky curved archway made from two large pearl-cream spiral shells leaning together with teal barnacle bases", "size_m": [3.0, 3.4, 1.4], "target_tris": 5000, "collision": "none", "animation": "static", "texture_backend": "modular"},
+    {"id": "05_kelp_planter", "name": "Kelp Planter", "kind": "prop", "role": "Soft swaying kelp clump beside pools.", "image_prompt": "a small clump of rounded teal-green kelp leaves growing from a little sand mound with two tiny cream shells, not too thin", "size_m": [1.0, 1.4, 1.0], "target_tris": 2000, "collision": "none", "animation": "code-driven gentle sway", "texture_backend": "modular"}
+  ],
+  "terrain": {"type": "slab_with_path", "size_m": [30.0, 0.5, 30.0], "path": {"start_m": [0, 0, -12], "end_m": [0, 0, 11], "width_m": 3.2, "color": "#d8c8a8"}, "ground_color": "#e2d3b4", "edge_color": "#1f5d6b", "bevel_m": 0.12, "collision": true, "notes": "Sandy slab with a curved stepping-stone path and shallow teal pool insets at the sides; raised lantern terrace at z=+11."},
+  "godot": {"version": "4.8", "edition": "mono", "language": "csharp", "project_dir": "game", "renderer": "gl_compatibility", "viewport": [1280, 720], "main_scene": "res://scenes/level.tscn", "input_actions": {"move_forward": ["W"], "move_back": ["S"], "move_left": ["A"], "move_right": ["D"], "jump": ["Space"], "attack": ["MouseLeft"], "block": ["MouseRight"], "restart": ["R"]}},
+  "pipeline": {"concept_workflow": "01_concept_qwen_image21.json", "hero_tpose_workflow": "02_hero_tpose_qwen_edit2511.json", "lowpoly_workflow_core": "03_lowpoly_asset_trellis2_core.json", "lowpoly_workflow_modular": "03b_lowpoly_asset_trellis2_modular.json", "texture_backend": "core", "output_dir": "game_pipeline", "blender_cleanup_script": "scripts/game_blender_cleanup.py", "terrain_script": "scripts/game_blender_terrain.py"},
+  "ai": {"agent_name": "{{AI_AGENT}}", "project_root": "{{PROJECT}}", "prompts_dir": "prompts", "rules_file": "prompts/_rules.md", "notes": "LLM-agnostic template; fill or adapt then follow prompts/01..10."}
+}

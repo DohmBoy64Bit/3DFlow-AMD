@@ -391,6 +391,34 @@ venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --output-dir trellis
   outputs appear in `comfyui/output/trellis2/03_trellis2/` (`mesh_*.glb`, and `textured_*.glb` for 03c/03d).
   Then continue with Stage 4 (`cp_refined.glb` = mesh) and Stage 8 (`cp_textured.glb` = textured GLB for builtin).
 
+## 5c. GodotGamePipeline module (LLM-agnostic local game creation)
+
+A third module adapted from PixelArtistry's Kimi Game Pipeline; full reference:
+`docs/GODOTGAME_PIPELINE.md`. Setup tools once, then start a project:
+
+```powershell
+python setup.py --only trellis2                 # TRELLIS.2 models (if not done yet)
+python setup.py --only ultratex_modular         # optional: UltraTex Modular for 03b
+python setup.py --only game                     # Godot 4.8 standard + mono + Godot MCP Pro into ./tools
+python setup.py --only mr_mak                   # optional: Mr. Mak Workspace harness + our skill
+
+# in your project folder
+Copy-Item workflows\GodotGamePipeline\templates\presets\cozy_forest_action.json game_template.json
+Copy-Item -Recurse workflows\GodotGamePipeline\prompts prompts
+python scripts\game_template.py validate game_template.json
+python scripts\game_template.py render-design game_template.json game-design.md
+python scripts\game_godot_project.py --project . scaffold
+python scripts\game_godot_project.py --project . install-mcp      # project-scoped; then reload/restart your AI client
+python scripts\run_game_pipeline.py --project . --only validate,design,concepts,assets,cleanup,terrain,lineup
+```
+
+Game-agnostic templates: blank `playbooks`: `workflows/GodotGamePipeline/templates/game_template.json` + presets
+`cozy_forest_action.json`, `arena_wave.json`, `moonlit_exploration.json`; `game_template.py` validates and renders the
+design. LLM-agnostic prompts: `prompts/README.md`, `_rules.md`, `01_game_design.md` … `10_weapon_attach_fix.md`
+(main default: Godot MCP Pro tools; `godot-cli` optional fallback). Godot 4.8 edition/language (`mono`+`csharp` or
+`standard`/`mono`+`gdscript`) comes from the template `godot` block. ComfyUI workflows: `01_concept_qwen_image21`,
+`02_hero_tpose_qwen_edit2511`, `03_lowpoly_asset_trellis2_core`, optional `03b_lowpoly_asset_trellis2_modular`.
+
 ## 6. Troubleshooting
 
 | Symptom | Fix |
@@ -400,6 +428,10 @@ venv\Scripts\python.exe -I scripts\run_pipeline_trellis2.py --output-dir trellis
 | GPU not visible in torch | wrong `--gfx` extra during setup; delete `venv/` and re-run `python setup.py --only venv,comfyui,...` with `--gfx <your arch>` (e.g. gfx1100, gfx1101, gfx1201) |
 | `PROMPT REJECTED` / missing node class | run `scripts\check.py --live`; a node failed to import — see `logs/comfy_server.log`; restart server after installing nodes |
 | `TRELLIS.2 stage needs the optional trellis2 model pack` | run `python setup.py --only trellis2` (downloads the four `Comfy-Org/TRELLIS.2` files sequentially, ~8.5 GB), restart the server if it was already running |
+| Godot MCP tools missing after `install-mcp` | reload or restart the AI client so it reads the new MCP config (`scripts/game_godot_project.py --project . status` shows `.mcp.json`/addon presence; `doctor` diagnoses); the Godot editor must be open on the project with the plugin enabled |
+| `godot-mcp-pro` server not found | provide your purchased package: `python setup.py --only game --godot-mcp-pro <folder>` (not redistributed) |
+| C# build fails (`NETSDK1045`) | install .NET SDK 10+ (Godot 4.8 mono targets `net10.0`); or pick `godot.language: "gdscript"` with `godot.edition: "standard"` |
+| `ultratex_modular` workflow missing UTX nodes | run `python setup.py --only ultratex_modular` and restart ComfyUI; or use `texture_backend: "core"` |
 | `LATO.2 is not set up` | run `venv\Scripts\python.exe comfyui\custom_nodes\ComfyUI-LATO2\install_lato2.py --models-dir comfyui\models\lato2 --python venv\Scripts\python.exe`, restart server, run `LATO2SetupCheck` |
 | Blender path error in Trimmer/BakeForger | set `blender_path` in `config.local.json` (or pass `--blender-path` to `comfy_run.py`; the runner substitutes the config value automatically) |
 | Out of VRAM / extremely slow iteration | another heavy job is running, or a model download was active while sampling; run one heavy job at a time and always launch the server through `serve.py` (`--cache-none`). On a 16 GB card with a busy desktop, restart the server between heavy graphs (`scripts\serve.py restart` or `run_pipeline.py --restart-between-steps`): a 300 s/it A-pose edit is usually the 19.5 GB 2511 stack competing for VRAM/RAM |

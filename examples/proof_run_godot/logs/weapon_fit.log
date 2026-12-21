@@ -1,0 +1,27 @@
+07:35:04 | INFO: Data are loaded, start creating Blender stuff
+07:35:04 | INFO: Blender create Mesh node Mesh_0
+07:35:04 | INFO: glTF import finished in 0.14s
+Warning: Active object is not a selected mesh
+07:35:04 | INFO: Data are loaded, start creating Blender stuff
+07:35:04 | INFO: Blender create Mesh node Mesh_0
+07:35:04 | INFO: glTF import finished in 0.01s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+07:35:04 | INFO: Starting glTF 2.0 export
+07:35:04 | INFO: Extracting primitive: Mesh_0
+07:35:04 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+07:35:04 | INFO: Primitives created: 1
+07:35:04 | INFO: Extracting primitive: Mesh_0.001
+07:35:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+07:35:05 | INFO: Primitives created: 1
+07:35:06 | INFO: Finished glTF 2.0 export in 1.5879125595092773 s
+00:03.687  cycles           | WARNING CUEW initialization failed: Error opening the library
+F:\Projects\3DFlow-AMD-eval\repo\scripts\game_blender_weapon_fit.py:341: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world = bpy.data.worlds.new("W"); sc.world = world; world.use_nodes = True
+00:07.594  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\godot_proof\previews\hero_weapon_fit_front.png'
+00:11.047  render           | Saved: 'F:\Projects\3DFlow-AMD-eval\godot_proof\previews\hero_weapon_fit_side.png'
+
+WEAPONFITSTATS {"hand_source": "rigged hand bone RightHand", "hand_bone": "RightHand", "hand_center_m": [-0.3717, -0.0312, 0.5548], "handle_radius_m": 0.0412, "weapon_dims_m": [0.3103, 0.62, 0.1198], "weapon_grip_center_local": [0.0, 0.1736, 0.0599], "weapon_tip_dir_local": [0.0, -1.0, 0.0], "grip_distance_m": 0.0, "hero_vertices_inside_handle": 0, "rest_body_contacts": 0, "rest_min_body_gap_m": 0.1725, "not_mirrored": true, "scale_preserved": true, "blade_direction_world": [-0.677, -0.29, -0.677], "guard_pose": "right arm rotated in-script to point the blade up/forward (T-pose guard pose)", "clips": {"Block": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.1648, "tip_above_hand_frames": 0, "tip_forward_of_hand_frames": 9}, "Combo": {"frames_checked": 9, "max_body_contacts": 10, "min_body_gap_m": 0.0005, "tip_above_hand_frames": 1, "tip_forward_of_hand_frames": 8}, "Death": {"frames_checked": 9, "max_body_contacts": 17, "min_body_gap_m": 0.0002, "tip_above_hand_frames": 0, "tip_forward_of_hand_frames": 8}, "HeavyAttack": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.0066, "tip_above_hand_frames": 3, "tip_forward_of_hand_frames": 8}, "HitReact": {"frames_checked": 9, "max_body_contacts": 15, "min_body_gap_m": 0.0004, "tip_above_hand_frames": 3, "tip_forward_of_hand_frames": 9}, "Idle": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.1648, "tip_above_hand_frames": 0, "tip_forward_of_hand_frames": 9}, "Jump": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.0613, "tip_above_hand_frames": 4, "tip_forward_of_hand_frames": 6}, "LightAttack": {"frames_checked": 9, "max_body_contacts": 8, "min_body_gap_m": 0.0003, "tip_above_hand_frames": 3, "tip_forward_of_hand_frames": 9}, "Roar": {"frames_checked": 9, "max_body_contacts": 17, "min_body_gap_m": 0.0001, "tip_above_hand_frames": 5, "tip_forward_of_hand_frames": 9}, "Run": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.0255, "tip_above_hand_frames": 2, "tip_forward_of_hand_frames": 9}, "Walk": {"frames_checked": 9, "max_body_contacts": 0, "min_body_gap_m": 0.1364, "tip_above_hand_frames": 0, "tip_forward_of_hand_frames": 8}, "Guard_synthetic": {"frames_checked": 1, "max_body_contacts": 0, "min_body_gap_m": 0.0661, "tip_above_hand_frames": 1, "tip_forward_of_hand_frames": 1}}, "checks": {"grip_within_2cm": true, "not_mirrored": true, "rest_no_body_contact": true, "clips_checked": true, "block_clip_present": true, "clips_idle_locomotion_block_contact_free": true, "clip_tip_above_hand_in_block": true, "clip_tip_forward_in_block": true, "clip_tip_forward_in_attacks": true}}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 02:38:20)
+
+Blender quit

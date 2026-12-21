@@ -1,0 +1,39 @@
+{
+  "concepts": {
+    "03_lumenbud": [
+      {
+        "file": "concepts\\03_lumenbud.png",
+        "seed": 2026110401,
+        "seconds": 123.7,
+        "source": "03_lumenbud_t0_00001_.png"
+      }
+    ]
+  },
+  "assets": {
+    "03_lumenbud": {
+      "workflow": "03_lowpoly_asset_trellis2_core.json",
+      "backend": "core",
+      "seconds": 643.4,
+      "final_glb": "props\\raw\\03_lumenbud.glb",
+      "final_mb": 6.52,
+      "target_tris": 1500,
+      "maps": {
+        "basecolor": "props\\raw\\03_lumenbud_basecolor.png",
+        "roughness": "props\\raw\\03_lumenbud_roughness.png",
+        "metallic": "props\\raw\\03_lumenbud_metallic.png",
+        "normal": "props\\raw\\03_lumenbud_normal.png"
+      },
+      "previews": [
+        "props\\raw\\previews\\03_lumenbud_back.png",
+        "props\\raw\\previews\\03_lumenbud_front.png",
+        "props\\raw\\previews\\03_lumenbud_three_quarter.png"
+      ]
+    }
+  },
+  "_seconds": 776.6,
+  "_steps": [
+    "concepts",
+    "assets"
+  ],
+  "_failed": null
+}

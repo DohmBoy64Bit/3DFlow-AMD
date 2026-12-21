@@ -1,0 +1,64 @@
+{
+ "workflow": "02_hero_tpose_qwen_edit2511",
+ "rows": [
+  [
+   "g1",
+   "g2",
+   "g3"
+  ]
+ ],
+ "groups": {
+  "g1": {
+   "title": "02 · MODEL STACK — Qwen-Image-Edit-2511 int8 + Lightning 4-step LoRA",
+   "color": "#6f8f2e",
+   "nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "g2": {
+   "title": "02 · INPUT — hero concept → Kontext scale → encode + prompts",
+   "color": "#9a8a2e",
+   "nodes": [
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+   ]
+  },
+  "g3": {
+   "title": "02 · T-POSE EDIT — 4 steps, cfg 1.0 → decode → save",
+   "color": "#1c8a8a",
+   "nodes": [
+    "17",
+    "18",
+    "19"
+   ]
+  }
+ },
+ "titles": {
+  "1": "Edit-2511 UNet · int8_convrot",
+  "2": "+ Lightning 4-step LoRA",
+  "3": "AuraFlow shift 3.1",
+  "4": "CFGNorm",
+  "5": "CLIP · Qwen2.5-VL 7B",
+  "6": "VAE · Qwen Image",
+  "10": "Hero concept (cp_hero_concept.png)",
+  "11": "Image Scale · Kontext",
+  "12": "VAE Encode",
+  "13": "Pos prompt · T-pose edit (proportions locked)",
+  "14": "Neg prompt · generic constraints",
+  "15": "Ref · timestep zero (pos)",
+  "16": "Ref · timestep zero (neg)",
+  "17": "KSampler · 4 st · cfg 1",
+  "18": "VAE Decode",
+  "19": "SAVE · game/hero/hero_tpose"
+ }
+}

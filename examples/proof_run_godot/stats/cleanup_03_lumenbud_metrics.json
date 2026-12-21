@@ -1,0 +1,32 @@
+{
+ "asset": "03_lumenbud",
+ "name": "Lumenbud",
+ "kind": "pickup",
+ "input_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\raw\\03_lumenbud.glb",
+ "out_glb": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\game\\assets\\props\\Lumenbud.glb",
+ "out_blend": "F:\\Projects\\3DFlow-AMD-eval\\godot_proof\\props\\blend\\03_lumenbud.blend",
+ "input_tris": 1487,
+ "output_tris": 1482,
+ "target_tris": 1500,
+ "decimated": false,
+ "scale_factor": 0.58919,
+ "target_size_m_godot_xyz": [
+  0.42,
+  0.55,
+  0.42
+ ],
+ "output_size_m_godot_xyz": [
+  0.593,
+  0.55,
+  0.5194
+ ],
+ "components_before": 78,
+ "floating_fragments_removed": 5,
+ "material": "03_lumenbud_mat",
+ "had_textures": true,
+ "collision": "none",
+ "collision_object": null,
+ "collision_tris": 0,
+ "origin": "bottom centre (Z=0, Blender Z-up), front -Y -> +Z in Godot",
+ "seconds": 0.66
+}

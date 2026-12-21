@@ -1,0 +1,189 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "3": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "4": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "strength": 1.0,
+   "pre_cfg": false
+  }
+ },
+ "5": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "6": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cp_hero_concept.png"
+  }
+ },
+ "11": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "11",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "5",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "Edit only the pose and viewing angle of the exact character in the supplied image; do not redesign the character. Preserve EXACTLY the approved concept's chunky cute proportions and design: an oversized head, the same hood/helmet shape, short torso, short arms and short legs, large round hands and chunky boots. Keep the head and limb proportions exactly as in the input image; do not shrink the head, lengthen the arms or legs, lengthen the torso, slim the body, or make the anatomy more realistic. Turn the character to face the camera straight on in a symmetrical full-body front view. Put both arms straight out to opposite sides, perfectly horizontal at shoulder height, with straight elbows and open hands; keep empty background between the arms and torso. Keep the legs straight with a small clear gap between the legs and feet, feet flat and pointing forward. Preserve the original colours, materials and hand-painted look. No weapon, shield or held object; no cape, scarf, loose cloth or anything bridging body parts. Plain uniform light warm-gray background, soft even lighting, no ground shadow, no floor plane, no text, no extra objects, full body fully inside the frame with generous margin."
+  }
+ },
+ "14": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "5",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "ordinary realistic human proportions, slim body, narrow torso, long arms, long legs, small head, cropped body, weapon, shield, held object, cape, scarf, long loose hair, extra objects, text, logo, watermark, ground shadow, cast shadow, scenery"
+  }
+ },
+ "15": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "13",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "16": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "14",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "17": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "15",
+    0
+   ],
+   "negative": [
+    "16",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 2026110405,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "18": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "17",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  }
+ },
+ "19": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "18",
+    0
+   ],
+   "filename_prefix": "game/hero/hero_tpose"
+  }
+ }
+}
