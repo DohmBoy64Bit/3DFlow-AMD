@@ -26,6 +26,9 @@ workflows/
                                   (graph/qwen_image_edit2511.json) driven by scripts/qwen_image_edit.py, optional
                                   BiRefNet transparent cutout; graph/ instead of api/ because prompt/matte nodes are
                                   filled per run (worked logo example: examples/logo_edit/)
+  <ImageGenQwen>/               <- companion generation module: Qwen Image 2.1 text-to-image / reference-conditioned
+                                  graph (graph/qwen_image21_ref.json) + scripts/qwen_image_generate.py, optional
+                                  BiRefNet RGBA cutout and matte clean-up (worked example: examples/logo_gen/)
 
 scripts/
   layout_ui.py                <- discovers every workflows/*/layout/*.json (--list, --all, --pipeline, --workflow)
