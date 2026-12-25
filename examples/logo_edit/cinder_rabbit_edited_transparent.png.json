@@ -1,0 +1,19 @@
+{
+ "input": "C:\\Users\\SeanS\\Downloads\\CinderRabbit.png",
+ "output": "F:\\Projects\\3DFlow-AMD\\examples\\logo_edit\\cinder_rabbit_edited_transparent.png",
+ "transparent": true,
+ "seed": 2026122501,
+ "steps": 4,
+ "cfg": 1.0,
+ "prompt": "Edit this logo image. Keep the composition, the rabbit, the lettering and the colors otherwise identical. Remove ONLY the orange circuit-board trace lines with the small round node dots extending outward from the circle on both the left and right sides of the image; erase those circuit traces completely so the black background on both sides of the circular ring is clean and empty. Keep the glowing orange circular ring/arc behind the rabbit, the rabbit, its fire tail, the sparks, and the two-line logo text. Replace the small, thin, widely-spaced white subtitle text \"AI AGENT HARNESS\" below \"Cinder Rabbit\" with the new tagline \"AI AGENT WORKSPACE\", set in a bold, italic, condensed display sans-serif that matches the heavy italic style of the \"Cinder Rabbit\" title; style the tagline in bright white/silver with a subtle warm orange accent so it belongs to the Cinder Rabbit wordmark, centered neatly under the title. Keep \"Cinder Rabbit\" spelled exactly the same and unchanged (Cinder in silver-white, Rabbit in orange). Remove the thin orange horizontal lines that flanked the old subtitle so the new tagline stands cleanly on its own. Solid pure black flat background, crisp clean vector edges, no extra text, no watermark, no new objects. Keep the exact same wide 3:2 banner layout.",
+ "negative": "",
+ "elapsed_s": 174.28,
+ "raw_file": "raw_00001_.png",
+ "comfyui_version": "0.49.0",
+ "output_size": [
+  1536,
+  1024
+ ],
+ "mode": "RGBA",
+ "raw_output": "F:\\Projects\\3DFlow-AMD\\examples\\logo_edit\\cinder_rabbit_edited_rgb.png"
+}

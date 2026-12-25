@@ -1,0 +1,7 @@
+ComfyUI 0.49.0 · cuda:0 AMD  Radeon RX 7800 XT : native
+uploaded CinderRabbit.png -> qwen_edit_input_CinderRabbit.png
+queued 0420e9cc-0104-4c3e-8f46-c15cb6f70e4f
+done in 174.3s
+raw -> examples\logo_edit\cinder_rabbit_raw_seed1.png
+resized (1536, 1024) -> input size (1536, 1024)
+saved examples\logo_edit\cinder_rabbit_rgba_seed1.png ([1536, 1024] RGBA)

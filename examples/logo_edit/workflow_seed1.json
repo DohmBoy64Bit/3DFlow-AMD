@@ -1,0 +1,241 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "3": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "4": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "strength": 1.0,
+   "pre_cfg": false
+  }
+ },
+ "5": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "6": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "qwen_edit_input_CinderRabbit.png"
+  }
+ },
+ "11": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "11",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "5",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": "Edit this logo image. Keep the composition, the rabbit, the lettering and the colors otherwise identical. Remove ONLY the orange circuit-board trace lines with the small round node dots extending outward from the circle on both the left and right sides of the image; erase those circuit traces completely so the black background on both sides of the circular ring is clean and empty. Keep the glowing orange circular ring/arc behind the rabbit, the rabbit, its fire tail, the sparks, and the two-line logo text. Replace the small, thin, widely-spaced white subtitle text \"AI AGENT HARNESS\" below \"Cinder Rabbit\" with the new tagline \"AI AGENT WORKSPACE\", set in a bold, italic, condensed display sans-serif that matches the heavy italic style of the \"Cinder Rabbit\" title; style the tagline in bright white/silver with a subtle warm orange accent so it belongs to the Cinder Rabbit wordmark, centered neatly under the title. Keep \"Cinder Rabbit\" spelled exactly the same and unchanged (Cinder in silver-white, Rabbit in orange). Remove the thin orange horizontal lines that flanked the old subtitle so the new tagline stands cleanly on its own. Solid pure black flat background, crisp clean vector edges, no extra text, no watermark, no new objects. Keep the exact same wide 3:2 banner layout."
+  }
+ },
+ "14": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "5",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "image1": [
+    "11",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "15": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "13",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "16": {
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "inputs": {
+   "conditioning": [
+    "14",
+    0
+   ],
+   "reference_latents_method": "index_timestep_zero"
+  }
+ },
+ "17": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "15",
+    0
+   ],
+   "negative": [
+    "16",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 2026122501,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "18": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "17",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  }
+ },
+ "19": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "18",
+    0
+   ],
+   "filename_prefix": "image_edit/cinder_rabbit_s1b/raw"
+  }
+ },
+ "20": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "21": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "20",
+    0
+   ],
+   "image": [
+    "18",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "21b": {
+  "class_type": "InvertMask",
+  "inputs": {
+   "mask": [
+    "21",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "18",
+    0
+   ],
+   "alpha": [
+    "21b",
+    0
+   ]
+  }
+ },
+ "23": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "22",
+    0
+   ],
+   "filename_prefix": "image_edit/cinder_rabbit_s1b/rgba"
+  }
+ }
+}

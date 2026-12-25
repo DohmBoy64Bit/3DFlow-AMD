@@ -22,6 +22,10 @@ workflows/
   <GodotGamePipeline>/          <- third complete module: game-asset ComfyUI graphs (concept/hero T-pose/low-poly
                                   TRELLIS.2 + core or modular UltraTex), fillable game templates + presets, ten
                                   LLM-agnostic prompts, Mr. Mak skill, scripts/game_*.py + run_game_pipeline.py
+  <ImageEditQwen>/              <- lightweight companion module: free-form Qwen-Image-Edit-2511 Lightning graph
+                                  (graph/qwen_image_edit2511.json) driven by scripts/qwen_image_edit.py, optional
+                                  BiRefNet transparent cutout; graph/ instead of api/ because prompt/matte nodes are
+                                  filled per run (worked logo example: examples/logo_edit/)
 
 scripts/
   layout_ui.py                <- discovers every workflows/*/layout/*.json (--list, --all, --pipeline, --workflow)

@@ -52,16 +52,18 @@ Blender script by hand): [`docs/HUMAN_GUIDE.md`](docs/HUMAN_GUIDE.md).
 | Path | Contents |
 |---|---|
 | `setup.py` | Installs venv + ROCm PyTorch 2.15.0+rocm10.2.0, ComfyUI v0.49.0, requirements, 8 custom nodes, all models, LATO.2 (ZGltYQ/ComfyUI-LATO2), detects Blender, writes `config.local.json`. |
-| `scripts/` | `run_pipeline.py` (one-command runner), `run_pipeline_trellis2.py` (TRELLIS.2 module runner), `run_game_pipeline.py` + `game_*.py` (GodotGamePipeline asset runner, template/Godot/Blender/MCP helpers), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `build_trellis2_workflows.py`, `build_trellis2_layouts.py`, `build_game_workflows.py`, `build_game_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
+| `scripts/` | `run_pipeline.py` (one-command runner), `run_pipeline_trellis2.py` (TRELLIS.2 module runner), `run_game_pipeline.py` + `game_*.py` (GodotGamePipeline asset runner, template/Godot/Blender/MCP helpers), `qwen_image_edit.py` (free-form Qwen-Image-Edit-2511 image editing + optional BiRefNet transparent cutout), `serve.py`, `comfy_run.py`, `check.py`, `blender_preview.py`, `blender_quadriflow.py`, `blender_uv_chart.py`, `blender_bake_ao.py`, `blender_animate.py`, `blender_anim_proof.py`, `cleanup_islands.py`, `contact_sheets.py`, `make_context_sheet.py`, `build_workflows.py`, `build_layouts.py`, `build_trellis2_workflows.py`, `build_trellis2_layouts.py`, `build_game_workflows.py`, `build_game_layouts.py`, `layout_ui.py`, `api_to_ui.py`, `flowlib.py` |
 | `workflows/CharacterPipeline/` | `api/` (API-format ComfyUI graphs), `ui/` (laid-out UI workflows ready to open in ComfyUI), `layout/` (layout specs), `manifest.json` |
 | `workflows/CharacterPipeline-Trellis2/` | Self-contained TRELLIS.2 module: shared stages mirrored + `03a`–`03d` native TRELLIS.2 graphs (coarse/full × ultratex/builtin painter), laid-out UI, layout specs, `manifest.json` |
 | `workflows/GodotGamePipeline/` | LLM-agnostic game module: four ComfyUI game graphs (concept, hero T-pose, low-poly asset × core UltraTex / UltraTex Modular), fillable `templates/game_template.json` + presets, ten prompts, Mr. Mak skill; laid-out UI, layout specs, `manifest.json` |
+| `workflows/ImageEditQwen/` | Free-form image editing graph (`graph/qwen_image_edit2511.json`, Qwen-Image-Edit-2511 int8 + Lightning 4-step) driven by `scripts/qwen_image_edit.py`, with optional BiRefNet transparent cutout; worked logo example in `examples/logo_edit/` |
 | `workflows/ModuleTemplate/` | Skeleton + example for adding another pipeline (props, image-only, ...) — see `docs/MODULES.md` |
 | `01_concept` … `10_animation`, `final/`, `logs/`, `previews/` | Stage outputs, final deliverables, logs, proof renders (created at runtime; git-ignored) |
 | `docs/` | `HUMAN_GUIDE.md`, `MODULES.md`, `CHARACTERPIPELINE_TRELLIS2.md`, `GODOTGAME_PIPELINE.md`, `PROOF.md` (proof-run evidence ledger) |
 | `examples/proof_run/` | Small artefacts of the proof run: previews, stats JSONs, clips JSON, logs |
 | `examples/proof_run_trellis2/` | Small artefacts of the CharacterPipeline-Trellis2 proof runs (all four option combinations) |
 | `examples/proof_run_godot/` | Small artefacts of the GodotGamePipeline proof (workflow UI previews, concept/hero images, asset previews, Lumenwood Grove game sources/screenshots, MCP logs, playtest results) |
+| `examples/logo_edit/` | ImageEditQwen worked example (Cinder Rabbit logo edit: prompt, raw edit, transparent RGBA result, background previews, submitted API workflow) |
 | `trellis2/` | CharacterPipeline-Trellis2 runtime outputs (created by `run_pipeline_trellis2.py`; git-ignored) |
 | `CLAUDE.md` | Agent-facing instructions for this pipeline on AMD (hardware, stack, rules, quirks) |
 
@@ -104,6 +106,16 @@ cleanup/terrain/lineup scripts are deterministic (optional Blender MCP path docu
 the mono build or GDScript on the standard or mono build; Godot MCP Pro tools are the default interface (CLI optional).
 Setup: `python setup.py --only game` (Godot 4.8 + MCP Pro under `tools/`) and optionally `--only mr_mak`. Details:
 [`docs/GODOTGAME_PIPELINE.md`](docs/GODOTGAME_PIPELINE.md).
+
+### ImageEditQwen module (free-form image editing + transparent cutout)
+
+`workflows/ImageEditQwen/graph/qwen_image_edit2511.json` is the same proven Qwen-Image-Edit-2511 int8 + Lightning
+4-step stack used by the hero T-pose graph, parameterised for any input image and edit instruction by
+`scripts/qwen_image_edit.py`. The CLI uploads the source to ComfyUI, fills the prompt/seed/save prefix, can append the
+core BiRefNet `RemoveBackground` → `InvertMask` → `JoinImageWithAlpha` nodes for a transparent RGBA PNG, resizes back
+to the input size and writes metadata. Worked example: `examples/logo_edit/` (Cinder Rabbit logo: circuit traces
+removed, subtitle replaced with `AI AGENT WORKSPACE`, black background made transparent). Details:
+[`workflows/ImageEditQwen/README.md`](workflows/ImageEditQwen/README.md).
 
 Every workflow exists twice: `api/<name>.json` (API format, as submitted) and `ui/<name>.json` (UI format for ComfyUI's
 graph editor, laid out in coloured stage groups, copied to `comfyui/user/default/workflows/CharacterPipeline/`).
