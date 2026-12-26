@@ -1,0 +1,172 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "3",
+    0
+   ],
+   "prompt": "Design a wide GitHub README banner logo using the layout of the first reference image and the exact rabbit character from the second reference image. Keep the same 3:1 horizontal composition: place the rabbit character on the far left, standing upright in its confident, slightly mischievous hand-on-hip pose, one ear straight up and the other ear bent sideways, charcoal-black body with soft ember-orange tips on both ears, subtle orange-glow eyes, a small glowing ember mark on the chest and subtle orange toe accents. The rabbit occupies the left 22% of the banner, uncropped from ear tips to feet. On the right side, centered vertically in the remaining space, create a bold, stylized wordmark \"Cinder Rabbit\" in a modern high-impact geometric display typeface: heavy weight, slightly condensed, with a stylized molten-ember look, vivid orange-to-amber gradient and crisp sharp flame-cut highlights, all on one line with perfect kerning, exactly spelled. Directly below the wordmark, centered, place the stylized tagline \"Peter was never the Same\" in a refined lighter modern sans-serif, slightly tracked, warm orange-amber, exactly spelled and capitalized. Balanced, clean, professional flat 2D vector brand lockup, crisp anti-aliased edges, solid pure flat black background with no texture, no extra elements, no mockup, no watermark, no border, no frame.",
+   "negative_prompt": "",
+   "vae": [
+    "4",
+    0
+   ],
+   "resolution": 896,
+   "images.image_1": [
+    "30",
+    0
+   ],
+   "images.image_2": [
+    "31",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "5",
+    2
+   ],
+   "seed": 2026122504,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "7",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ],
+   "filename_prefix": "image_gen/cinder_banner_s1/raw"
+  }
+ },
+ "30": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "qwen_edit_input_CinderRabbit_GithubBanner.png"
+  }
+ },
+ "31": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "qwen_edit_input_ref_rabbit_v2_black.png"
+  }
+ },
+ "20": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "21": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "20",
+    0
+   ],
+   "image": [
+    "8",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "21b": {
+  "class_type": "InvertMask",
+  "inputs": {
+   "mask": [
+    "21",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "8",
+    0
+   ],
+   "alpha": [
+    "21b",
+    0
+   ]
+  }
+ },
+ "23": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "22",
+    0
+   ],
+   "filename_prefix": "image_gen/cinder_banner_s1/rgba"
+  }
+ }
+}

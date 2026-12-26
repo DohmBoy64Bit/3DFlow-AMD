@@ -1,0 +1,34 @@
+{
+ "output": "F:\\Projects\\3DFlow-AMD\\examples\\logo_gen\\cinder_rabbit_banner_logo_transparent.png",
+ "reference": "C:\\Users\\SeanS\\Downloads\\CinderRabbit_GithubBanner.png",
+ "references": [
+  "C:\\Users\\SeanS\\Downloads\\CinderRabbit_GithubBanner.png",
+  "F:\\Projects\\3DFlow-AMD\\examples\\logo_gen\\ref_rabbit_v2_black.png"
+ ],
+ "matte_smoothstep": [
+  0.4,
+  0.85
+ ],
+ "transparent": true,
+ "seed": 2026122504,
+ "steps": 25,
+ "cfg": 1.0,
+ "resolution": 896,
+ "prompt": "Design a wide GitHub README banner logo using the layout of the first reference image and the exact rabbit character from the second reference image. Keep the same 3:1 horizontal composition: place the rabbit character on the far left, standing upright in its confident, slightly mischievous hand-on-hip pose, one ear straight up and the other ear bent sideways, charcoal-black body with soft ember-orange tips on both ears, subtle orange-glow eyes, a small glowing ember mark on the chest and subtle orange toe accents. The rabbit occupies the left 22% of the banner, uncropped from ear tips to feet. On the right side, centered vertically in the remaining space, create a bold, stylized wordmark \"Cinder Rabbit\" in a modern high-impact geometric display typeface: heavy weight, slightly condensed, with a stylized molten-ember look, vivid orange-to-amber gradient and crisp sharp flame-cut highlights, all on one line with perfect kerning, exactly spelled. Directly below the wordmark, centered, place the stylized tagline \"Peter was never the Same\" in a refined lighter modern sans-serif, slightly tracked, warm orange-amber, exactly spelled and capitalized. Balanced, clean, professional flat 2D vector brand lockup, crisp anti-aliased edges, solid pure flat black background with no texture, no extra elements, no mockup, no watermark, no border, no frame.",
+ "negative": "",
+ "elapsed_s": 186.3,
+ "raw_file": "raw_00001_.png",
+ "comfyui_version": "0.49.0",
+ "output_size": [
+  1536,
+  512
+ ],
+ "mode": "RGBA",
+ "raw_output": "F:\\Projects\\3DFlow-AMD\\examples\\logo_gen\\cinder_rabbit_banner_logo_raw.png",
+ "matte": "deterministic black-background key: max(RGB) smoothstep(3,24) + RGB unpremultiplied",
+ "alpha": {
+  "transparent": 0.851,
+  "opaque": 0.14,
+  "mid": 0.009
+ }
+}

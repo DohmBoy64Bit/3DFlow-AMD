@@ -1,0 +1,105 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "3",
+    0
+   ],
+   "prompt": "Cinder Rabbit Logo Concept. Clean modern vector / flat design logo on a pure solid white background, sharp geometric shapes, crisp clean edges, solid flat colors, high contrast, print-ready scalable brand mark, vertical centered composition with generous white margins. Top: minimalist stylized upright rabbit character in charcoal-black silhouette, confident slightly mischievous pose, one ear tilted, soft ember-orange cinder accents on the ear tips, around the eyes, and a small glowing ember mark on the chest, simple modern face with subtle orange-glow eyes. Directly below the rabbit, the heading text \"Cinder Rabbit\" in a bold modern geometric sans-serif, dark charcoal, exactly spelled. Below the name, the tagline text \"peter was never the same\" in a lighter refined sans-serif, medium gray, lowercase, exactly spelled. Clean balanced logo lockup, flat 2D vector illustration, no background texture, no mockup, no extra text, no watermark, no border, no background shadows.",
+   "negative_prompt": "",
+   "resolution": 1024,
+   "images": {}
+  }
+ },
+ "7": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "11",
+    0
+   ],
+   "seed": 2026122502,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "7",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ],
+   "filename_prefix": "image_gen/cinder_concept_s1/raw"
+  }
+ },
+ "11": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1024,
+   "height": 1280,
+   "batch_size": 1
+  }
+ }
+}

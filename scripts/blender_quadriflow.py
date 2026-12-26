@@ -41,6 +41,15 @@ def main():
     obj = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     before = stats(obj.data)
+    # QuadriFlow's manifold pre-check rejects very small/skinny meshes (e.g. ~1 m tall with thin ears);
+    # temporarily scale the mesh to ~10 Blender units, remesh, then scale the quad mesh back exactly.
+    max_dim = max(obj.dimensions) if max(obj.dimensions) > 1e-6 else 1.0
+    qf_scale = 10.0 / max_dim
+    if abs(qf_scale - 1.0) > 0.05:
+        obj.scale = (qf_scale, qf_scale, qf_scale)
+        bpy.context.view_layer.update()
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        bpy.context.view_layer.update()
     # QuadriFlow
     kwargs = dict(mode='FACES', target_faces=o["faces"], use_preserve_sharp=False, use_preserve_boundary=False, smooth_normals=True)
     try:
@@ -50,9 +59,14 @@ def main():
     obj = bpy.context.view_layer.objects.active
     obj.name = "CharacterLowPolyQF"
     after = stats(obj.data)
+    if abs(qf_scale - 1.0) > 0.05:
+        obj.scale = (1.0 / qf_scale, 1.0 / qf_scale, 1.0 / qf_scale)
+        bpy.context.view_layer.update()
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        bpy.context.view_layer.update()
     # cleanup: delete any loose, shade smooth
     for p in obj.data.polygons: p.use_smooth = True
-    res_d = {"input": o["inp"], "target_faces": o["faces"], "seed": o["seed"], "before": before, "after": after, "seconds": round(time.time() - t0, 1), "op": str(res)}
+    res_d = {"input": o["inp"], "target_faces": o["faces"], "seed": o["seed"], "before": before, "after": after, "seconds": round(time.time() - t0, 1), "op": str(res), "scale_workaround": round(qf_scale, 3)}
     print("QFSTATS", json.dumps(res_d))
     os.makedirs(os.path.dirname(o["prefix"]) or ".", exist_ok=True)
     json.dump(res_d, open(o["prefix"] + "_quadriflow.json", "w"), indent=1)

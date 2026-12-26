@@ -1,0 +1,8 @@
+ComfyUI 0.49.0 · cuda:0 AMD  Radeon RX 7800 XT : native
+uploaded reference CinderRabbit_GithubBanner.png -> qwen_edit_input_CinderRabbit_GithubBanner.png
+uploaded reference ref_rabbit_v2_black.png -> qwen_edit_input_ref_rabbit_v2_black.png
+queued 23b8ec2e-47c8-496d-8304-16a3522deaa2
+done in 186.3s
+raw -> examples\logo_gen\cinder_rabbit_banner_logo_raw.png
+matte tightened with smoothstep(0.4, 0.85) + RGB unpremultiplied
+saved examples\logo_gen\cinder_rabbit_banner_logo_transparent.png ([1536, 512] RGBA)

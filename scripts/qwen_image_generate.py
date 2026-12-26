@@ -36,22 +36,23 @@ def parse_size(text: str):
 
 
 def build_workflow(tpl: dict, prompt: str, negative: str, seed: int, steps: int, cfg: float, resolution: int,
-                   ref_name: str | None, width: int, height: int, prefix: str, transparent: bool,
+                   ref_names: list[str], width: int, height: int, prefix: str, transparent: bool,
                    bg_model: str, bg_resolution: int) -> dict:
     wf = json.loads(json.dumps(tpl))
+    wf.pop("10", None)
     wf["5"]["inputs"]["prompt"] = prompt
     wf["5"]["inputs"]["negative_prompt"] = negative
     wf["5"]["inputs"]["resolution"] = int(resolution)
     wf["7"]["inputs"].update({"seed": int(seed), "steps": int(steps), "cfg": float(cfg)})
     wf["9"]["inputs"]["filename_prefix"] = prefix + "/raw"
-    if ref_name:
-        wf["10"]["inputs"]["image"] = ref_name
-        wf["5"]["inputs"]["images.image_1"] = ["10", 0]
+    if ref_names:
+        for i, ref_name in enumerate(ref_names):
+            node_id = str(30 + i)
+            wf[node_id] = {"class_type": "LoadImage", "inputs": {"image": ref_name}}
+            wf["5"]["inputs"][f"images.image_{i + 1}"] = [node_id, 0]
         wf["5"]["inputs"]["vae"] = ["4", 0]
         wf["7"]["inputs"]["latent_image"] = ["5", 2]
     else:
-        wf.pop("10", None)
-        wf["5"]["inputs"].pop("images.image_1", None)
         wf["5"]["inputs"].pop("vae", None)
         wf["5"]["inputs"]["images"] = {}
         wf["11"] = {"class_type": "EmptyLatentImage", "inputs": {"width": int(width), "height": int(height), "batch_size": 1}}
@@ -71,7 +72,7 @@ def main() -> int:
     ap.add_argument("--prompt", default="")
     ap.add_argument("--prompt-file", default="")
     ap.add_argument("--negative", default="")
-    ap.add_argument("--reference", default="", help="optional reference image for images.image_1")
+    ap.add_argument("--reference", action="append", default=[], help="optional reference image for images.image_N (repeat for multiple refs; first ref sets output aspect)")
     ap.add_argument("--output", required=True)
     ap.add_argument("--raw-output", default="")
     ap.add_argument("--transparent", action="store_true")
@@ -88,6 +89,8 @@ def main() -> int:
     ap.add_argument("--bg-resolution", type=int, default=1024)
     ap.add_argument("--matte-smoothstep", nargs=2, type=float, default=None, metavar=("LO", "HI"),
                     help="tighten the BiRefNet alpha: remap alpha through smoothstep(LO,HI) and unpremultiply RGB (e.g. 0.40 0.85 for crisp vector-logo edges)")
+    ap.add_argument("--key-black", nargs=2, type=float, default=None, metavar=("LO", "HI"),
+                    help="derive transparency from a pure-black generated background instead of BiRefNet: alpha = smoothstep(LO,HI) of max(R,G,B) and RGB unpremultiplied (e.g. 3 24 for flat logos on black)")
     ap.add_argument("--timeout", type=float, default=1800.0)
     ap.add_argument("--workflow-template", default=str(DEFAULT_TEMPLATE))
     ap.add_argument("--save-workflow", default="")
@@ -103,12 +106,14 @@ def main() -> int:
     comfy = Comfy(args.port)
     info = comfy.get_json("/system_stats")
     log(f"ComfyUI {info['system']['comfyui_version']} · {info['devices'][0]['name']}")
-    ref_name = None
-    if args.reference:
-        ref_name = comfy.upload_image(Path(args.reference))
-        log(f"uploaded reference {Path(args.reference).name} -> {ref_name}")
+    ref_names: list[str] = []
+    for ref in args.reference:
+        name = comfy.upload_image(Path(ref))
+        ref_names.append(name)
+        log(f"uploaded reference {Path(ref).name} -> {name}")
+    use_birefnet = args.transparent and args.key_black is None
     wf = build_workflow(tpl, prompt, args.negative, args.seed, args.steps, args.cfg, args.resolution,
-                        ref_name, args.width, args.height, args.prefix, args.transparent, args.bg_model, args.bg_resolution)
+                        ref_names, args.width, args.height, args.prefix, use_birefnet, args.bg_model, args.bg_resolution)
     if args.save_workflow:
         save_bytes(Path(args.save_workflow), json.dumps(wf, indent=1).encode("utf-8"))
     outputs, elapsed = comfy.run(wf, args.timeout)
@@ -118,7 +123,7 @@ def main() -> int:
     if args.raw_output:
         save_bytes(Path(args.raw_output), raw_bytes)
         log(f"raw -> {args.raw_output}")
-    if args.transparent:
+    if use_birefnet:
         rgba_img = outputs["23"]["images"][0]
         final_bytes = comfy.fetch_output(rgba_img["filename"], rgba_img.get("subfolder", ""), rgba_img.get("type", "output"))
     else:
@@ -128,7 +133,7 @@ def main() -> int:
     target_size = None
     if args.size.lower() == "reference" and args.reference:
         from PIL import Image
-        target_size = Image.open(args.reference).size
+        target_size = Image.open(args.reference[0]).size
     elif args.size.lower() not in ("native", "reference"):
         target_size = parse_size(args.size)
     if target_size:
@@ -139,6 +144,19 @@ def main() -> int:
             im = im.resize(target_size, Image.Resampling.LANCZOS)
             im.save(out_path)
             log(f"resized {native} -> {target_size}")
+    if args.transparent and args.key_black is not None:
+        import numpy as np
+        from PIL import Image
+        lo, hi = args.key_black
+        if hi <= lo:
+            ap.error("--key-black LO must be smaller than HI")
+        raw_rgb = np.asarray(Image.open(out_path).convert("RGB")).astype(np.float32)
+        a2 = np.clip((raw_rgb.max(axis=2) - lo) / (hi - lo), 0.0, 1.0)
+        straight = np.clip(raw_rgb / np.maximum(a2, 0.02)[:, :, None], 0, 255)
+        straight = np.where(a2[:, :, None] > 0.01, straight, 0.0)
+        out = np.concatenate([straight, a2[:, :, None] * 255.0], axis=2).astype(np.uint8)
+        Image.fromarray(out, "RGBA").save(out_path)
+        log(f"transparency keyed from black background with max(RGB) smoothstep({lo}, {hi}) + RGB unpremultiplied")
     if args.transparent and args.matte_smoothstep:
         import numpy as np
         from PIL import Image
@@ -156,8 +174,9 @@ def main() -> int:
         Image.fromarray(out, "RGBA").save(out_path)
         log(f"matte tightened with smoothstep({lo}, {hi}) + RGB unpremultiplied")
     meta = {
-        "output": str(out_path.resolve()), "reference": str(Path(args.reference).resolve()) if args.reference else None,
-        "matte_smoothstep": args.matte_smoothstep,
+        "output": str(out_path.resolve()), "reference": str(Path(args.reference[0]).resolve()) if args.reference else None,
+        "references": [str(Path(r).resolve()) for r in args.reference],
+        "matte_smoothstep": args.matte_smoothstep, "key_black": args.key_black,
         "transparent": bool(args.transparent), "seed": args.seed, "steps": args.steps, "cfg": args.cfg,
         "resolution": args.resolution, "prompt": prompt, "negative": args.negative,
         "elapsed_s": round(elapsed, 2), "raw_file": raw_img["filename"],

@@ -2,11 +2,14 @@
 
 Generates a new image with the local ComfyUI 0.49 stack: `qwen_image_2.1_int8_convrot.safetensors` +
 `QwenImage21Cache` + `qwen3vl_8b_int8_convrot.safetensors` + `qwen_image_2.1_vae_bf16.safetensors` (same stack as
-CharacterPipeline stage 01 and the 02a A-pose edit). With `--reference` the image is passed to
-`TextEncodeQwenImage21` as `images.image_1`, so Qwen Image 2.1 generates a **new** image conditioned on the reference
-(e.g. a fresh logo based on an existing logo). `--transparent` appends ComfyUI's core BiRefNet
+CharacterPipeline stage 01 and the 02a A-pose edit). `--reference` can be repeated: every image is uploaded and passed
+to `TextEncodeQwenImage21` as `images.image_1`, `images.image_2`, … (the first reference sets the output aspect ratio),
+so Qwen Image 2.1 can generate a **new** image conditioned on one or more references (e.g. a fresh logo based on a
+layout reference + a character reference). `--transparent` appends ComfyUI's core BiRefNet
 `RemoveBackground` → `InvertMask` → `JoinImageWithAlpha` (RGBA PNG); `--matte-smoothstep LO HI` tightens the alpha
-and unpremultiplies RGB against a black background for crisp vector-logo edges.
+and unpremultiplies RGB against a black background for crisp vector-logo edges. For flat logos generated on a pure
+black background, `--key-black LO HI` skips BiRefNet and derives alpha directly as smoothstep(LO,HI) of max(R,G,B),
+unpremultiplying RGB (e.g. `--key-black 3 24`).
 
 ## Files
 
@@ -30,15 +33,22 @@ C:\Users\SeanS\vecshape\.venv\Scripts\python.exe scripts\qwen_image_generate.py 
   --seed 2026122501 --steps 25 --resolution 1024
 ```
 
-Without `--reference` the script does text-to-image (`--width`/`--height`, `--size native|WxH`). Other options:
-`--negative`, `--cfg`, `--resolution` (0 keeps reference native multiple of 32), `--bg-model`, `--bg-resolution`,
-`--save-workflow`, `--workflow-template`.
+Without `--reference` the script does text-to-image (`--width`/`--height`, `--size native|WxH`). Multiple references:
+add `--reference A --reference B ...`. Other options: `--negative`, `--cfg`, `--resolution` (0 keeps reference native
+multiple of 32), `--bg-model`, `--bg-resolution`, `--key-black LO HI`, `--matte-smoothstep LO HI`, `--save-workflow`,
+`--workflow-template`.
 
-## Worked example — new Cinder Rabbit logo from the supplied reference
+## Worked examples
 
-`examples/logo_gen/`: prompt, raw Qwen Image 2.1 output, final 1536×1024 RGBA transparent logo, checkerboard/white/dark
-previews, the exact API workflow submitted, log and metadata. Qwen Image 2.1 (25 steps, cfg 1.0, 1024 reference
-resolution, seed 2026122501) took 452.6 s on the RX 7800 XT and produced a 1248×832 native 3:2 design (new leaping
-ember-rabbit mark in a broken ring, silver/orange `Cinder Rabbit` wordmark and the `peter was never the same` tagline
-from the reference). The BiRefNet alpha was tightened with smoothstep(0.40, 0.85) + RGB unpremultiply and the image
-was resized with Lanczos to 1536×1024: 79.9 % fully transparent, 18.9 % opaque, 1.2 % soft edge.
+1. `examples/logo_gen/cinder_rabbit_new_logo_transparent.png` — new horizontal Cinder Rabbit logo generated from one
+   reference logo (25 steps, cfg 1.0, 1024 reference resolution, seed 2026122501, 452.6 s; 1248×832 native, resized to
+   1536×1024; BiRefNet matte tightened with smoothstep 0.40–0.85).
+2. `examples/logo_gen/cinder_rabbit_banner_logo_transparent.png` — 1536×512 transparent 3:1 README banner built with
+   **two references** (the GitHub banner layout on transparent/black + the v2 rabbit character on black), prompt
+   `banner_prompt.txt`, seed 2026122504, 25 steps, resolution 896 (native 1536×512), 186.3 s on RX 7800 XT. Output: v2
+   rabbit on the left, bold stylized orange `Cinder Rabbit` wordmark and `Peter was never the Same` tagline on the
+   right. Transparency via `--key-black`-style deterministic matte (max(RGB) smoothstep 3–24 + RGB unpremultiply):
+   85.1 % transparent, 14.0 % opaque, 0.9 % soft edge; previews over checkerboard/white/dark inspected. Also saved at
+   1200×400.
+3. `examples/logo_gen/cinder_rabbit_logo_concept_v2.png` — vertical white-background concept generated text-to-image
+   from the supplied brand brief (rabbit + tilted ear + wordmark + tagline), 1024×1280, 25 steps.
